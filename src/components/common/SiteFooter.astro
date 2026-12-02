@@ -1,0 +1,13 @@
+---
+import LegalLinks from './LegalLinks.astro';
+
+export interface Props {
+  newTab?: boolean;
+}
+
+const { newTab = false } = Astro.props;
+---
+
+<footer class="site-footer">
+  <LegalLinks newTab={newTab} />
+</footer>

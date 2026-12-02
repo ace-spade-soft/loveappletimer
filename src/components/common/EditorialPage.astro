@@ -1,0 +1,67 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { SITE } from '../../config/site.ts';
+import {
+  articleNode,
+  breadcrumbNode,
+  buildGraph,
+  publisherNode,
+  webPageNode,
+  websiteNode,
+  type JsonLdNode,
+} from '../../lib/seo/schema.ts';
+
+export interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const entry = await getEntry('articles', id);
+if (!entry) throw new Error(`Missing article entry "${id}".`);
+
+const { Content } = await render(entry);
+const { title, description, heading, kind, draft, publishedDate, modifiedDate } = entry.data;
+const path = `/${id}`;
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: heading, path },
+];
+
+const nodes: JsonLdNode[] = [
+  websiteNode(),
+  publisherNode(),
+  webPageNode({ path, title, description, breadcrumb: true }),
+  breadcrumbNode(path, breadcrumbs),
+];
+// Article markup only with real publication dates on published guides.
+const isArticle = kind === 'guide' && !draft && publishedDate !== undefined;
+if (isArticle) {
+  nodes.push(
+    articleNode({
+      path,
+      headline: heading,
+      description,
+      image: SITE.defaultSocialImage.src,
+      datePublished: publishedDate,
+      dateModified: modifiedDate,
+    }),
+  );
+}
+---
+
+<ArticleLayout
+  seo={{
+    title,
+    description,
+    path,
+    ogType: isArticle ? 'article' : 'website',
+    article: isArticle ? { publishedTime: publishedDate, modifiedTime: modifiedDate } : undefined,
+    jsonLd: buildGraph(nodes),
+  }}
+  heading={heading}
+  breadcrumbs={breadcrumbs}
+  draft={draft}
+>
+  <Content />
+</ArticleLayout>

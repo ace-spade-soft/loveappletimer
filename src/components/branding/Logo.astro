@@ -1,0 +1,19 @@
+---
+import TomatoMark from './TomatoMark.astro';
+import { SITE } from '../../config/site.ts';
+
+export interface Props {
+  href: string;
+  /** Accessible name describing the destination. */
+  label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<a class="logo" href={href} aria-label={label}>
+  <TomatoMark />
+  <span class="logo-wordmark" aria-hidden="true">
+    {SITE.wordmark}
+  </span>
+</a>

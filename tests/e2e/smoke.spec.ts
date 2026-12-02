@@ -1,0 +1,59 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const ROUTES = ['/', '/pomodoro-technique', '/love-apple', '/privacy', '/terms'];
+
+test.describe('route skeleton', () => {
+  for (const route of ROUTES) {
+    test(`${route} renders a heading and passes axe`, async ({ page }) => {
+      const response = await page.goto(route);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator('h1')).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    });
+  }
+
+  test('unknown routes return a real 404', async ({ page }) => {
+    const response = await page.goto('/does-not-exist');
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveText('Page not found');
+  });
+
+  test('logo links to the love apple story and tomato to the guide', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.timer-brand a.logo')).toHaveAttribute('href', '/love-apple');
+    await expect(
+      page.getByRole('link', { name: 'The Pomodoro Technique' }).first(),
+    ).toHaveAttribute('href', '/pomodoro-technique');
+  });
+
+  test('timer controls are separate and in fixed order', async ({ page }) => {
+    await page.goto('/');
+    const controls = page.getByRole('group', { name: 'Timer controls' }).getByRole('button');
+    await expect(controls).toHaveCount(3);
+    await expect(controls.nth(0)).toHaveAccessibleName('Start');
+    await expect(controls.nth(1)).toHaveAccessibleName('Pause');
+    await expect(controls.nth(2)).toHaveAccessibleName('Reset');
+  });
+
+  test('fullscreen control stays hidden until feature detection enables it', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('button', { name: 'Enter fullscreen', includeHidden: true }),
+    ).toBeHidden();
+  });
+
+  test('legal links open in a new tab from the timer', async ({ page }) => {
+    await page.goto('/');
+    for (const name of ['Privacy', 'Terms of Service']) {
+      await expect(page.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+    }
+    await expect(page.getByRole('link', { name: 'Contact' })).toHaveAttribute(
+      'href',
+      'mailto:hello@loveappletimer.com',
+    );
+  });
+});

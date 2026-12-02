@@ -1,0 +1,36 @@
+# Love Apple Timer — Themes
+Version 2.0 · 2026-12-02
+
+## Registry defaults
+All themes have four focus sessions per cycle. IDs are stable; display name `love apple` is lowercase; internal ID `love-apple` replaces `classic`. Default first visit: love-apple. Colors and overlay values are design starting points subject to contrast QA.
+
+| ID / name | Identity | Clock font | Foreground | Overlay | Ambient | Notification | Focus/short/long | Panel |
+|---|---|---|---|---|---|---|---|---|
+| love-apple / love apple | Home | Cormorant Garamond | #FFF4EB | .25 | none | bell | 25/5/15 | #30251E |
+| rain / Rain | Comfort | Inter Light 300 | #F1F5F2 | .35 | rain | chime | 25/5/15 | #182521 |
+| ocean / Ocean | Freedom | Outfit Light | #F5F1E8 | .25 | ocean | chime | 25/5/15 | #182630 |
+| cafe / Cafe | Companionship | Cormorant Garamond | #F5EBDD | .35 | cafe | bell | 25/5/15 | #2B211B |
+| office / Office | Clarity | IBM Plex Mono Regular | #F4F5F6 | .30 | office | wood | 50/10/20 | #20262C |
+| forest / Forest | Stillness | DM Sans Light | #E8EDDF | .30 | woodland | zen | 25/5/15 | #1B2920 |
+| plain / Plain | Simplicity | Inter Light | auto | 0 | none | wood | 25/5/15 | adaptive |
+
+## Art direction
+Each photo needs independently composed landscape and portrait versions, no baked UI, people, text, logos or animation. Reserve negative space behind clock; portrait foreground interest primarily lower third. Static photography, soft light, realistic materials. References are composition guides, not production assets.
+- Love Apple: warm Italian home kitchen, countertop with tomato timer, sliced tomatoes, basil, garlic, olive oil, spaghetti; desktop stove/pot and blue-white tiles; portrait warm window and countertop. No people.
+- Rain: warm wood interior, coffee mug, rainy window overlooking misty evergreen forest, muted green/slate, no seasonal decorations or thunder. Avoid excessive indoor plants.
+- Ocean: rugged coast at dawn, muted peach, ocean blue and sand; portrait sky and horizon with waves below.
+- Cafe: Italian espresso bar, dry sunny morning, historic stone buildings, cobblestone piazza and fountain through open window, espresso cup; no prominent people.
+- Office: contemporary private office, oak, slate/blue, city buildings balanced with trees and sky, coffee mug; no cubicles.
+- Forest: Pacific Northwest evergreen forest, moss, gentle stream and soft golden light; no furniture, buildings or mug.
+- Plain: default #171717, no image or overlay. Presets #171717, #FFF4EB, #172436, #B8C5B1, #18382C, #E75246. Native hex color picker.
+
+## Customization
+All themes: clock font, foreground, ambient sound, notification family, timing. Photo themes: curated background selector and dimming; Plain: background color instead. No arbitrary uploads or custom names. Background choices are curated photo assets; Plain stays solid. Foreground null = automatic (curated photo default or highest-contrast light/dark for Plain); explicit #RRGGBB applies to clock, session label, wordmark, slogan and controls; colored tomato unchanged. Presets #FFFFFF, #FFF4EB, #242424, #51392B, #18382C, #172436, #E75246, #64748B. Warn about low contrast; use local scrims or accessible fallback for essential controls/text. Never silently overwrite user's saved choice. Plain panel inversion only when resulting panel is dark and accessible, otherwise #202020. Photo panel uses dark theme tint at ~97% opacity; independent accessible text. UI font Inter. Verify tabular digits and unslashed zero for Office; choose suitable fallback if necessary.
+
+Sparse nested overrides; normalize equal-to-default fields away. One custom variant per base, label `Custom Rain`, `Custom Love Apple`, etc. Restore selected theme only; no global changes. Global volumes, mute, notification enable, slogans and wake lock never affect theme identity. Active session timing and locked cycle length preserved as in TDD.
+
+## Deliverables and QA
+Six clean landscape/portrait pairs, responsive AVIF/WebP/fallback, thumbnails, focal points and contrast tests; WOFF2 font subsets and licenses; notification pairs and five ambient loops; social cards per published route. Test 180:00, font loading, all overrides, restore, low contrast, orientation, audio and asset request budgets. See AUDIO, UI-UX and ASSET-LICENSES.
+
+## Candidate routes
+Rain `/pomodoro-timer-with-rain`; Ocean `/pomodoro-timer-with-ocean-sounds`; Cafe `/pomodoro-timer-with-cafe-sounds`; Office `/deep-work-timer`; Forest `/nature-pomodoro-timer`; Plain `/minimalist-pomodoro-timer`; Love Apple `/` and candidate `/25-5-pomodoro-timer`. Publish only after SEO gates; no separate aesthetic page initially.

@@ -1,0 +1,64 @@
+---
+import type { GetStaticPaths } from 'astro';
+import TimerLayout from '../layouts/TimerLayout.astro';
+import TimerShell from '../components/timer/TimerShell.astro';
+import ExploreLinks from '../components/common/ExploreLinks.astro';
+import SiteFooter from '../components/common/SiteFooter.astro';
+import { getPublishedLandingPages } from '../config/landing-pages.ts';
+import { assertValidLandingPages } from '../lib/seo/landing-validation.ts';
+import type { TimerLandingPage } from '../types/landing-page.ts';
+import {
+  buildGraph,
+  publisherNode,
+  webApplicationNode,
+  webPageNode,
+  websiteNode,
+} from '../lib/seo/schema.ts';
+
+export const getStaticPaths = (() => {
+  const pages = getPublishedLandingPages();
+  assertValidLandingPages(pages);
+  return pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: TimerLandingPage;
+}
+
+const { page } = Astro.props;
+const path = `/${page.slug}`;
+const focusMinutes = page.preset?.focusMinutes ?? 25;
+
+const jsonLd = buildGraph([
+  websiteNode(),
+  publisherNode(),
+  webApplicationNode(),
+  webPageNode({ path, title: page.seo.title, description: page.seo.description, isToolPage: true }),
+]);
+---
+
+<TimerLayout
+  seo={{
+    title: page.seo.title,
+    description: page.seo.description,
+    path,
+    jsonLd,
+    image: {
+      src: page.seo.socialImage,
+      width: 1200,
+      height: 630,
+      type: 'image/jpeg',
+      alt: page.seo.socialImageAlt,
+    },
+  }}
+>
+  <TimerShell
+    heading={page.seo.heading}
+    sessionLabel="Focus"
+    countdown={`${String(focusMinutes).padStart(2, '0')}:00`}
+  />
+  <section class="below-fold" aria-label={`About ${page.seo.heading}`}>
+    <ExploreLinks />
+  </section>
+  <SiteFooter newTab />
+</TimerLayout>

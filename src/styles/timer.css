@@ -1,0 +1,133 @@
+.timer-page {
+  background: var(--timer-bg);
+  color: var(--timer-fg);
+}
+
+.timer-viewport {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(var(--space-6), env(safe-area-inset-top))
+    max(var(--space-6), env(safe-area-inset-right)) max(var(--space-6), env(safe-area-inset-bottom))
+    max(var(--space-6), env(safe-area-inset-left));
+}
+
+.timer-brand {
+  justify-self: start;
+}
+
+.timer-slogan {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--timer-fg-muted);
+}
+
+.timer-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.page-heading {
+  margin: 0 0 var(--space-4);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--timer-fg-muted);
+}
+
+.session-label {
+  margin: 0;
+  font-size: 0.9375rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.countdown {
+  margin: 0;
+  font-family: var(--font-clock);
+  font-size: clamp(4.5rem, 22vw, 12.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  line-height: 1.05;
+}
+
+.timer-controls {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.control,
+.utility {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.control {
+  border: 1.5px solid currentColor;
+}
+
+.control:disabled,
+.utility:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.utility {
+  border: 0;
+}
+
+.utility-controls {
+  display: flex;
+  justify-content: space-evenly;
+  gap: var(--space-2);
+}
+
+@media (min-width: 600px) {
+  .utility-controls {
+    justify-content: flex-end;
+  }
+}
+
+/* Short landscape viewports: allow scrolling rather than clipping. */
+@media (max-height: 480px) {
+  .timer-viewport {
+    min-height: auto;
+  }
+
+  .countdown {
+    font-size: clamp(3.5rem, 18vh, 8rem);
+  }
+}
+
+.below-fold {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.explore ul {
+  padding-left: var(--space-6);
+}
+
+.explore a,
+.timer-page .site-footer a {
+  color: inherit;
+}
+
+.timer-page .site-footer {
+  padding: var(--space-4) var(--space-6) max(var(--space-6), env(safe-area-inset-bottom));
+}

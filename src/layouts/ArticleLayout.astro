@@ -1,0 +1,53 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Logo from '../components/branding/Logo.astro';
+import SiteFooter from '../components/common/SiteFooter.astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import type { Props as SEOProps } from '../components/seo/SEOHead.astro';
+import type { BreadcrumbItem } from '../lib/seo/schema.ts';
+import '../styles/article.css';
+
+export interface Props {
+  seo: SEOProps;
+  heading: string;
+  breadcrumbs: readonly BreadcrumbItem[];
+  draft?: boolean;
+}
+
+const { seo, heading, breadcrumbs, draft = false } = Astro.props;
+---
+
+<BaseLayout seo={seo} bodyClass="article-page">
+  <header class="article-header">
+    <Logo href="/" label="Love Apple Timer home" />
+    <nav aria-label="Main">
+      <ul class="article-nav">
+        <li>
+          <a href="/">Timer</a>
+        </li>
+        <li>
+          <a href="/pomodoro-technique">Pomodoro Technique</a>
+        </li>
+        <li>
+          <a href="/love-apple">The Love Apple</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" class="article-main">
+    <Breadcrumbs items={breadcrumbs} />
+    <article class="article-body">
+      <h1>{heading}</h1>
+      {draft && (
+        <p class="draft-notice" role="note">
+          Draft: this page is a placeholder pending content and review.
+        </p>
+      )}
+      <slot />
+    </article>
+    <p class="article-cta">
+      <a href="/">Start the timer</a>
+    </p>
+  </main>
+  <SiteFooter />
+</BaseLayout>

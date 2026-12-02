@@ -1,0 +1,46 @@
+{
+  "name": "loveappletimer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Love Apple Timer — a free, immersive, browser-based Pomodoro timer.",
+  "engines": {
+    "node": ">=24.11.0 <25"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit",
+    "test:watch": "vitest --project unit",
+    "test:seo": "vitest run --project seo",
+    "test:e2e": "playwright test",
+    "lhci": "lhci autorun",
+    "ci": "npm run check && npm run lint && npm run format:check && npm test && npm run build && npm run test:seo && npm run test:e2e"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.0",
+    "node-html-parser": "9.0.7",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

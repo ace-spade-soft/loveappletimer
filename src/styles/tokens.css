@@ -1,0 +1,28 @@
+:root {
+  /* Brand palette: brand and editorial accents only, not imposed on environments. */
+  --color-tomato: #e75246;
+  --color-leaf: #43845b;
+  --color-cream: #fff4eb;
+  --color-charcoal: #242424;
+
+  /* Timer environment (theme-driven from milestone 4; Love Apple defaults). */
+  --timer-bg: #30251e;
+  --timer-fg: #fff4eb;
+  --timer-fg-muted: rgb(255 244 235 / 0.82);
+
+  /* Self-hosted Inter and clock fonts arrive with the theme work (milestone 4). */
+  --font-ui:
+    Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-clock: var(--font-ui);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --touch-target: 44px;
+  --radius-full: 999px;
+  --focus-ring: 2px solid currentColor;
+}

@@ -1,0 +1,22 @@
+---
+import { getPublishedLandingPages } from '../../config/landing-pages.ts';
+
+const landingPages = getPublishedLandingPages();
+---
+
+<nav class="explore" aria-labelledby="explore-heading">
+  <h2 id="explore-heading">Explore</h2>
+  <ul>
+    <li>
+      <a href="/pomodoro-technique">The Pomodoro Technique</a>
+    </li>
+    <li>
+      <a href="/love-apple">The Story of the Love Apple</a>
+    </li>
+    {landingPages.map((page) => (
+      <li>
+        <a href={`/${page.slug}`}>{page.seo.heading}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

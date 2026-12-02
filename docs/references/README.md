@@ -1,0 +1,2 @@
+# Reference assets
+Mobile Love Apple is the approved portrait reference. Other images are selected design iterations identified by source filenames, not pixel-perfect specifications; desktop settings and mobile settings are illustrative. Written UI-UX and THEMES override any inconsistencies. Do not use these UI-bearing images as production backgrounds. Audio contains eight provisionally approved notification prototypes; not mastered production files. Environmental prototypes intentionally excluded.

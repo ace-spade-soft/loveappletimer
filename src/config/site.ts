@@ -1,0 +1,33 @@
+/** Site-wide constants. Single source for URLs, identity and contact. */
+export const SITE = {
+  url: 'https://loveappletimer.com',
+  name: 'Love Apple Timer',
+  wordmark: 'love apple',
+  lang: 'en',
+  locale: 'en_US',
+  contactEmail: 'hello@loveappletimer.com',
+  /** Charcoal from the brand palette; used for the browser UI theme color. */
+  themeColor: '#242424',
+  publisher: {
+    type: 'Organization',
+    name: 'Love Apple Timer',
+  },
+  /**
+   * Dedicated 1200x630 social card. PROVISIONAL: derived from the provisional
+   * Love Apple background pending rights approval (see docs/ASSET-LICENSES.md).
+   */
+  defaultSocialImage: {
+    src: '/social/love-apple-timer.jpg',
+    width: 1200,
+    height: 630,
+    type: 'image/jpeg',
+    alt: 'Love Apple Timer: a sunlit Italian kitchen countertop with a tomato kitchen timer, sliced tomatoes and basil.',
+  },
+} as const;
+
+export const BRAND_COLORS = {
+  tomato: '#E75246',
+  leaf: '#43845B',
+  cream: '#FFF4EB',
+  charcoal: '#242424',
+} as const;

@@ -1,0 +1,23 @@
+---
+import type { BreadcrumbItem } from '../../lib/seo/schema.ts';
+
+export interface Props {
+  items: readonly BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="breadcrumbs">
+  <ol>
+    {items.map((item, index) =>
+      index === items.length - 1 ? (
+        <li aria-current="page">{item.name}</li>
+      ) : (
+        <li>
+          <a href={item.path}>{item.name}</a>
+        </li>
+      ),
+    )}
+  </ol>
+</nav>

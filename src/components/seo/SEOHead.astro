@@ -1,0 +1,76 @@
+---
+import { SITE } from '../../config/site.ts';
+import { isIndexablePath } from '../../config/indexing.ts';
+import { absoluteUrl, normalizePath } from '../../lib/seo/urls.ts';
+import { serializeJsonLd } from '../../lib/seo/schema.ts';
+
+export interface SocialImage {
+  src: string;
+  width: number;
+  height: number;
+  type: string;
+  alt: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Canonical path for this page, e.g. `/pomodoro-technique`. */
+  path: string;
+  ogType?: 'website' | 'article';
+  image?: SocialImage;
+  article?: { publishedTime?: Date | undefined; modifiedTime?: Date | undefined } | undefined;
+  jsonLd?: Record<string, unknown> | undefined;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogType = 'website',
+  image = SITE.defaultSocialImage,
+  article,
+  jsonLd,
+} = Astro.props;
+
+const canonical = absoluteUrl(path);
+const indexable = isIndexablePath(normalizePath(path));
+const robots = indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow';
+const imageUrl = absoluteUrl(image.src);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+<meta name="theme-color" content={SITE.themeColor} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:secure_url" content={imageUrl} />
+<meta property="og:image:type" content={image.type} />
+<meta property="og:image:width" content={String(image.width)} />
+<meta property="og:image:height" content={String(image.height)} />
+<meta property="og:image:alt" content={image.alt} />
+{ogType === 'article' && article?.publishedTime && (
+  <meta property="article:published_time" content={article.publishedTime.toISOString()} />
+)}
+{ogType === 'article' && article?.modifiedTime && (
+  <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />
+)}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={image.alt} />
+
+{jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}

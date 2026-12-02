@@ -1,0 +1,27 @@
+import type { GlobalPreferences } from '../types/theme.ts';
+import { SLOGAN_IDS } from './slogans.ts';
+
+export const DEFAULT_THEME_ID = 'love-apple';
+
+/** Global defaults (docs/TDD.md §3). keepAwake false is a proposed default. */
+export function defaultGlobalPreferences(): GlobalPreferences {
+  return {
+    ambientMuted: true,
+    ambientVolume: 0.5,
+    notificationVolume: 0.6,
+    keepAwake: false,
+    notificationEnabled: true,
+    slogansEnabled: true,
+    enabledSloganIds: [...SLOGAN_IDS],
+  };
+}
+
+/** Validation bounds (docs/TDD.md §6). Timing values are whole integers. */
+export const TIMING_BOUNDS = {
+  focusMinutes: { min: 1, max: 180 },
+  shortBreakMinutes: { min: 1, max: 60 },
+  longBreakMinutes: { min: 1, max: 120 },
+  sessionsPerCycle: { min: 1, max: 12 },
+} as const;
+
+export const OVERLAY_BOUNDS = { min: 0, max: 0.8 } as const;

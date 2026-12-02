@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects.
+# - www -> apex and http -> https are configured at the zone level
+#   (Bulk Redirects / "Always Use HTTPS"); _redirects cannot match on hostname.
+# - With build.format 'file', Pages serves /page.html at /page and redirects
+#   /page/ and /page.html to /page. Verify on the first preview deployment.

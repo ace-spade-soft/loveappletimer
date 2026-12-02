@@ -1,0 +1,20 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+
+const path = '/404';
+---
+
+<ArticleLayout
+  seo={{
+    title: 'Page Not Found | LoveAppleTimer',
+    description: 'This page could not be found. Return to the Love Apple Timer.',
+    path,
+  }}
+  heading="Page not found"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Page not found', path },
+  ]}
+>
+  <p>We couldn't find that page. Your timer is right where you left it.</p>
+</ArticleLayout>

@@ -1,0 +1,27 @@
+---
+import { SITE } from '../../config/site.ts';
+
+export interface Props {
+  /** Legal links open in a new tab from the timer so the countdown view stays put. */
+  newTab?: boolean;
+}
+
+const { newTab = false } = Astro.props;
+const target = newTab ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+<ul class="legal-links">
+  <li>
+    <a href="/privacy" {...target}>
+      Privacy
+    </a>
+  </li>
+  <li>
+    <a href="/terms" {...target}>
+      Terms of Service
+    </a>
+  </li>
+  <li>
+    <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
+  </li>
+</ul>

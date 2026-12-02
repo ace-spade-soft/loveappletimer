@@ -1,0 +1,90 @@
+import type { ThemeDefinition } from '../types/theme.ts';
+
+/**
+ * Theme registry (docs/THEMES.md). Immutable; validated at build time and in
+ * tests. Photo themes use automatic foreground (null), which resolves to the
+ * background's curated color listed in THEMES.md.
+ */
+const photo = (
+  id: string,
+  name: string,
+  backgroundId: string,
+  clockFontId: string,
+  overlayOpacity: number,
+  audio: ThemeDefinition['audio'],
+  timer: ThemeDefinition['timer'] = {
+    focusMinutes: 25,
+    shortBreakMinutes: 5,
+    longBreakMinutes: 15,
+    sessionsPerCycle: 4,
+  },
+): ThemeDefinition => ({
+  id,
+  name,
+  thumbnailId: backgroundId,
+  appearance: {
+    backgroundId,
+    backgroundColor: null,
+    clockFontId,
+    overlayOpacity,
+    foregroundColor: null,
+  },
+  audio,
+  timer,
+});
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export const THEMES: readonly ThemeDefinition[] = deepFreeze([
+  photo('love-apple', 'love apple', 'love-apple-kitchen', 'cormorant-garamond', 0.25, {
+    ambientSoundId: 'none',
+    notificationSoundId: 'bell',
+  }),
+  photo('rain', 'Rain', 'rain-window', 'inter-light', 0.35, {
+    ambientSoundId: 'rain',
+    notificationSoundId: 'chime',
+  }),
+  photo('ocean', 'Ocean', 'ocean-coast', 'outfit-light', 0.25, {
+    ambientSoundId: 'ocean',
+    notificationSoundId: 'chime',
+  }),
+  photo('cafe', 'Cafe', 'cafe-piazza', 'cormorant-garamond', 0.35, {
+    ambientSoundId: 'cafe',
+    notificationSoundId: 'bell',
+  }),
+  photo(
+    'office',
+    'Office',
+    'office-city',
+    'ibm-plex-mono',
+    0.3,
+    { ambientSoundId: 'office', notificationSoundId: 'wood' },
+    { focusMinutes: 50, shortBreakMinutes: 10, longBreakMinutes: 20, sessionsPerCycle: 4 },
+  ),
+  photo('forest', 'Forest', 'forest-stream', 'dm-sans-light', 0.3, {
+    ambientSoundId: 'woodland',
+    notificationSoundId: 'zen',
+  }),
+  {
+    id: 'plain',
+    name: 'Plain',
+    thumbnailId: 'solid',
+    appearance: {
+      backgroundId: 'solid',
+      backgroundColor: '#171717',
+      clockFontId: 'inter-light',
+      overlayOpacity: 0,
+      foregroundColor: null,
+    },
+    audio: { ambientSoundId: 'none', notificationSoundId: 'wood' },
+    timer: { focusMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15, sessionsPerCycle: 4 },
+  },
+]);
+
+export const PLAIN_THEME_ID = 'plain';

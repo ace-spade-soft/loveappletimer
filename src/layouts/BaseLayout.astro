@@ -1,0 +1,24 @@
+---
+import SEOHead, { type Props as SEOProps } from '../components/seo/SEOHead.astro';
+import { SITE } from '../config/site.ts';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+export interface Props {
+  seo: SEOProps;
+  bodyClass?: string;
+}
+
+const { seo, bodyClass } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <SEOHead {...seo} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

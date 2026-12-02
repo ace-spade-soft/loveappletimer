@@ -1,0 +1,15 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import type { Props as SEOProps } from '../components/seo/SEOHead.astro';
+import '../styles/timer.css';
+
+export interface Props {
+  seo: SEOProps;
+}
+
+const { seo } = Astro.props;
+---
+
+<BaseLayout seo={seo} bodyClass="timer-page">
+  <slot />
+</BaseLayout>
