@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 170">
+<style>
+text{font-family:Inter,system-ui,sans-serif;text-anchor:middle;fill:#242424}
+.in{fill:#FFF4EB;font-size:17px;font-weight:600}
+.small{font-size:15px;font-weight:400}
+.out{fill:#51392B;font-size:15px}
+.title{font-size:19px;text-anchor:start;font-weight:600}
+.axis{font-size:15px;fill:#51392B}
+</style>
+<text x="10" y="26" class="title">One standard cycle: 130 minutes</text>
+<rect x="10.0" y="46" width="123.9" height="64" rx="7" fill="#E75246"/><text x="72.0" y="74" class="in">Focus</text><text x="72.0" y="96" class="in small">25 min</text><rect x="136.9" y="46" width="22.4" height="64" rx="7" fill="#9CC2A6"/><text x="148.1" y="132" class="out">5</text><rect x="162.3" y="46" width="123.9" height="64" rx="7" fill="#E75246"/><text x="224.3" y="74" class="in">Focus</text><text x="224.3" y="96" class="in small">25 min</text><rect x="289.2" y="46" width="22.4" height="64" rx="7" fill="#9CC2A6"/><text x="300.4" y="132" class="out">5</text><rect x="314.6" y="46" width="123.9" height="64" rx="7" fill="#E75246"/><text x="376.6" y="74" class="in">Focus</text><text x="376.6" y="96" class="in small">25 min</text><rect x="441.5" y="46" width="22.4" height="64" rx="7" fill="#9CC2A6"/><text x="452.7" y="132" class="out">5</text><rect x="466.9" y="46" width="123.9" height="64" rx="7" fill="#E75246"/><text x="528.9" y="74" class="in">Focus</text><text x="528.9" y="96" class="in small">25 min</text><rect x="593.8" y="46" width="73.2" height="64" rx="7" fill="#43845B"/><text x="630.4" y="74" class="in">Long</text><text x="630.4" y="96" class="in small">15 min</text>
+<text x="10" y="162" class="axis" style="text-anchor:start">Short breaks: 5 min</text>
+<text x="667" y="162" class="axis" style="text-anchor:end">Long break: 15 min</text>
+</svg>

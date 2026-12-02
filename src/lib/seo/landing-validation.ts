@@ -8,10 +8,14 @@ import { isTimingField } from '../validation.ts';
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * Build-time validation for the landing registry. Content and social asset
- * reference checks are added with the editorial work (milestone 6).
+ * Build-time validation for the landing registry: slugs, reserved routes,
+ * themes, timer presets, related links and (when provided) content references.
+ * Social images are checked against the built output by the SEO tests.
  */
-export function validateLandingPages(pages: readonly TimerLandingPage[]): string[] {
+export function validateLandingPages(
+  pages: readonly TimerLandingPage[],
+  refs: { contentIds?: ReadonlySet<string> } = {},
+): string[] {
   const errors: string[] = [];
   const slugs = new Set<string>();
   const published = new Set(pages.filter((p) => p.published).map((p) => p.slug));
@@ -22,6 +26,9 @@ export function validateLandingPages(pages: readonly TimerLandingPage[]): string
       errors.push(`Slug "${page.slug}" collides with a reserved route.`);
     if (slugs.has(page.slug)) errors.push(`Duplicate slug "${page.slug}".`);
     slugs.add(page.slug);
+    if (refs.contentIds && !refs.contentIds.has(page.contentId)) {
+      errors.push(`"${page.slug}" references missing content "${page.contentId}".`);
+    }
     if (!getTheme(page.themeId))
       errors.push(`"${page.slug}" references unknown theme "${page.themeId}".`);
     for (const [field, value] of Object.entries(page.preset ?? {})) {
@@ -38,7 +45,10 @@ export function validateLandingPages(pages: readonly TimerLandingPage[]): string
   return errors;
 }
 
-export function assertValidLandingPages(pages: readonly TimerLandingPage[]): void {
-  const errors = validateLandingPages(pages);
+export function assertValidLandingPages(
+  pages: readonly TimerLandingPage[],
+  refs: { contentIds?: ReadonlySet<string> } = {},
+): void {
+  const errors = validateLandingPages(pages, refs);
   if (errors.length > 0) throw new Error(`Invalid landing page registry:\n${errors.join('\n')}`);
 }

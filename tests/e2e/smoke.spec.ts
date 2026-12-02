@@ -1,3 +1,4 @@
+import { SITE } from '../../src/config/site.ts';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -60,7 +61,7 @@ test.describe('route skeleton', () => {
     }
     await expect(page.getByRole('link', { name: 'Contact' })).toHaveAttribute(
       'href',
-      'mailto:hello@loveappletimer.com',
+      `mailto:${SITE.contactEmail}`,
     );
   });
 });

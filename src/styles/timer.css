@@ -251,6 +251,26 @@ html[data-restoring] .timer-slogan {
 
 /* ---- Below the fold ------------------------------------------------------ */
 
+.landing-copy {
+  line-height: 1.65;
+}
+
+.landing-copy h2 {
+  margin-top: var(--space-8);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.landing-copy a {
+  color: inherit;
+}
+
+.timer-page .draft-notice {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-tomato);
+  background: rgb(231 82 70 / 0.12);
+}
+
 .below-fold {
   max-width: 40rem;
   margin: 0 auto;

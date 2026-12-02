@@ -12,9 +12,19 @@ export interface Props {
   heading: string;
   breadcrumbs: readonly BreadcrumbItem[];
   draft?: boolean;
+  /** Real publication/modification dates only; omitted for drafts. */
+  published?: Date | undefined;
+  modified?: Date | undefined;
 }
 
-const { seo, heading, breadcrumbs, draft = false } = Astro.props;
+const { seo, heading, breadcrumbs, draft = false, published, modified } = Astro.props;
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 ---
 
 <BaseLayout seo={seo} bodyClass="article-page">
@@ -38,15 +48,25 @@ const { seo, heading, breadcrumbs, draft = false } = Astro.props;
     <Breadcrumbs items={breadcrumbs} />
     <article class="article-body">
       <h1>{heading}</h1>
+      {published && (
+        <p class="article-dates">
+          Published <time datetime={published.toISOString()}>{formatDate(published)}</time>
+          {modified && modified.getTime() !== published.getTime() && (
+            <>
+              {' · '}Updated <time datetime={modified.toISOString()}>{formatDate(modified)}</time>
+            </>
+          )}
+        </p>
+      )}
       {draft && (
         <p class="draft-notice" role="note">
-          Draft: this page is a placeholder pending content and review.
+          Draft: this page is awaiting review and is not published yet.
         </p>
       )}
       <slot />
     </article>
     <p class="article-cta">
-      <a href="/">Start the timer</a>
+      <a href="/">Open the timer</a>
     </p>
   </main>
   <SiteFooter />

@@ -5,7 +5,9 @@ export const SITE = {
   wordmark: 'love apple',
   lang: 'en',
   locale: 'en_US',
-  contactEmail: 'hello@loveappletimer.com',
+  // FOLLOW-UP: interim contact address (owner decision 2026-12-02). Replace with
+  // a domain alias (e.g. hello@loveappletimer.com) once configured.
+  contactEmail: 'ace.spades.studios@gmail.com',
   /** Charcoal from the brand palette; used for the browser UI theme color. */
   themeColor: '#242424',
   publisher: {

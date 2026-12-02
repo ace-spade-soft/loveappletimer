@@ -1,10 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
 import TimerLayout from '../layouts/TimerLayout.astro';
 import TimerShell from '../components/timer/TimerShell.astro';
 import ExploreLinks from '../components/common/ExploreLinks.astro';
 import SiteFooter from '../components/common/SiteFooter.astro';
-import { getPublishedLandingPages } from '../config/landing-pages.ts';
+import { getBuildableLandingPages } from '../config/landing-pages.ts';
 import { assertValidLandingPages } from '../lib/seo/landing-validation.ts';
 import type { TimerLandingPage } from '../types/landing-page.ts';
 import {
@@ -15,9 +16,13 @@ import {
   websiteNode,
 } from '../lib/seo/schema.ts';
 
-export const getStaticPaths = (() => {
-  const pages = getPublishedLandingPages();
-  assertValidLandingPages(pages);
+export const getStaticPaths = (async () => {
+  const pages = getBuildableLandingPages(import.meta.env.DEV);
+  const contentIds = new Set<string>();
+  for (const page of pages) {
+    if (await getEntry('landingPages', page.contentId)) contentIds.add(page.contentId);
+  }
+  assertValidLandingPages(pages, { contentIds });
   return pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
 }) satisfies GetStaticPaths;
 
@@ -27,6 +32,10 @@ interface Props {
 
 const { page } = Astro.props;
 const path = `/${page.slug}`;
+const entry = await getEntry('landingPages', page.contentId);
+if (!entry) throw new Error(`Missing landing content "${page.contentId}".`);
+const { Content } = await render(entry);
+const preview = !page.published;
 
 const jsonLd = buildGraph([
   websiteNode(),
@@ -43,6 +52,7 @@ const jsonLd = buildGraph([
     description: page.seo.description,
     path,
     jsonLd,
+    noindex: preview,
     image: {
       src: page.seo.socialImage,
       width: 1200,
@@ -53,8 +63,14 @@ const jsonLd = buildGraph([
   }}
 >
   <TimerShell page={{ kind: 'landing', themeId: page.themeId, preset: page.preset }} />
-  <section class="below-fold" aria-labelledby="page-heading">
+  <section class="below-fold landing-copy" aria-labelledby="page-heading">
+    {preview && (
+      <p class="draft-notice" role="note">
+        Development preview: this route is unpublished and not built for production.
+      </p>
+    )}
     <h1 id="page-heading">{page.seo.heading}</h1>
+    <Content />
     <ExploreLinks />
   </section>
   <SiteFooter newTab />

@@ -27,7 +27,6 @@ export function publisherNode(): JsonLdNode {
     '@id': SCHEMA_IDS.publisher,
     name: SITE.publisher.name,
     url: absoluteUrl('/'),
-    email: SITE.contactEmail,
   };
 }
 

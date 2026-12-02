@@ -62,6 +62,8 @@ if (isArticle) {
   heading={heading}
   breadcrumbs={breadcrumbs}
   draft={draft}
+  published={draft ? undefined : publishedDate}
+  modified={draft ? undefined : modifiedDate}
 >
   <Content />
 </ArticleLayout>

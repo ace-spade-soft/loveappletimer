@@ -33,9 +33,39 @@ const jsonLd = buildGraph([
 
 <TimerLayout seo={{ title, description, path, jsonLd }}>
   <TimerShell page={{ kind: 'home' }} />
-  <section class="below-fold" aria-labelledby="page-heading">
+  <section class="below-fold landing-copy" aria-labelledby="page-heading">
     <h1 id="page-heading">Free Online Pomodoro Timer</h1>
-    <p>{description}</p>
+    <p>
+      Love Apple Timer is a free online Pomodoro timer with calming focus environments. Choose a
+      theme, adjust it to your liking and press Start. There is no account, no sign-up and nothing
+      to install.
+    </p>
+
+    <h2>How to start</h2>
+    <ol>
+      <li>
+        Press <strong>Start</strong> to begin a 25-minute focus session.
+      </li>
+      <li>Work on one task until the timer ends. A short break starts automatically.</li>
+      <li>
+        Keep going: the timer moves between focus sessions and breaks until you pause or reset it.
+      </li>
+    </ol>
+
+    <h2>The standard cycle</h2>
+    <p>
+      Each cycle has four 25-minute focus sessions with 5-minute short breaks in between, followed
+      by a 15-minute long break: 130 minutes in total. Every theme lets you change these lengths and
+      the number of focus sessions per cycle in the settings.
+    </p>
+
+    <h2>Make it yours</h2>
+    <p>
+      Pick an environment, from a sunlit Italian kitchen to a quiet forest stream or a plain color,
+      and change its clock font, colors, background dimming, sounds and timing. Your choices are
+      saved in your browser, and each theme remembers its own customizations.
+    </p>
+
     <ExploreLinks />
   </section>
   <SiteFooter newTab />

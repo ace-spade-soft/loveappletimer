@@ -17,4 +17,13 @@ const articles = defineCollection({
   }),
 });
 
-export const collections = { articles };
+/** Below-the-fold copy for theme landing routes; SEO metadata lives in the typed registry. */
+const landingPages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/landing-pages' }),
+  schema: z.object({
+    /** Editorial status of the copy itself (publication is controlled by the registry). */
+    draft: z.boolean(),
+  }),
+});
+
+export const collections = { articles, landingPages };

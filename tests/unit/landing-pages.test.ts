@@ -36,6 +36,25 @@ describe('landing page registry', () => {
     expect(errors).toHaveLength(3);
   });
 
+  it('rejects missing content and unknown themes', () => {
+    const errors = validateLandingPages([page({ contentId: 'nope', themeId: 'disco' })], {
+      contentIds: new Set(['rain']),
+    });
+    expect(errors).toEqual([
+      '"pomodoro-timer-with-rain" references missing content "nope".',
+      '"pomodoro-timer-with-rain" references unknown theme "disco".',
+    ]);
+  });
+
+  it('rejects out-of-range timer presets', () => {
+    expect(validateLandingPages([page({ preset: { focusMinutes: 0 } })])).toHaveLength(1);
+    expect(validateLandingPages([page({ preset: { focusMinutes: 50 } })])).toEqual([]);
+  });
+
+  it('keeps every route unpublished until its gates pass', () => {
+    expect(LANDING_PAGES.filter((p) => p.published)).toEqual([]);
+  });
+
   it('rejects related links to unpublished pages', () => {
     const errors = validateLandingPages([
       page({ slug: 'a', relatedSlugs: ['b'] }),

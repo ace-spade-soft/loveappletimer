@@ -1,6 +1,14 @@
 .article-page {
-  background: var(--color-cream);
-  color: var(--color-charcoal);
+  /* Dark warm editorial palette: Love Apple's panel brown with cream text
+     (13.8:1). Every text color below meets WCAG AA on this background. */
+  --article-bg: #30251e;
+  --article-text: var(--color-cream);
+  --article-muted: #d9cfc6;
+  --article-link: #f4a394;
+  --article-line: rgb(255 244 235 / 0.16);
+
+  background: var(--article-bg);
+  color: var(--article-text);
 }
 
 .article-header {
@@ -68,7 +76,12 @@
 .draft-notice {
   padding: var(--space-3) var(--space-4);
   border-left: 4px solid var(--color-tomato);
-  background: rgb(231 82 70 / 0.08);
+  background: rgb(231 82 70 / 0.14);
+}
+
+.article-cta {
+  margin: calc(var(--space-8) * 2) 0 var(--space-8);
+  text-align: center;
 }
 
 .article-cta a {
@@ -77,11 +90,64 @@
   min-height: var(--touch-target);
   padding: 0 var(--space-6);
   border-radius: var(--radius-full);
-  background: var(--color-charcoal);
-  color: var(--color-cream);
+  background: var(--article-text);
+  color: var(--article-bg);
   text-decoration: none;
 }
 
 .site-footer {
   padding: var(--space-6);
+}
+
+.article-dates {
+  margin-top: calc(-1 * var(--space-2));
+  font-size: 0.875rem;
+  color: var(--article-muted);
+}
+
+.article-body img {
+  height: auto;
+  /* Light mat so diagrams and illustrations drawn for paper stay legible. */
+  padding: var(--space-3);
+  border-radius: 0.75rem;
+  background: var(--article-text);
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.article-body figcaption,
+.article-body .caption {
+  font-size: 0.875rem;
+  color: var(--article-muted);
+}
+
+.article-body a {
+  color: var(--article-link);
+}
+
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.article-body th,
+.article-body td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--article-line);
+  text-align: left;
+}
+
+.sources {
+  font-size: 0.9375rem;
+}
+
+.article-body h2 {
+  margin-top: var(--space-8);
+}
+
+.article-body blockquote {
+  margin-left: 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--article-line);
+  color: var(--article-muted);
 }

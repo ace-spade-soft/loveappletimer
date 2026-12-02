@@ -21,6 +21,8 @@ export interface Props {
   image?: SocialImage;
   article?: { publishedTime?: Date | undefined; modifiedTime?: Date | undefined } | undefined;
   jsonLd?: Record<string, unknown> | undefined;
+  /** Force noindex (e.g. development previews of unpublished routes). */
+  noindex?: boolean | undefined;
 }
 
 const {
@@ -31,10 +33,11 @@ const {
   image = SITE.defaultSocialImage,
   article,
   jsonLd,
+  noindex = false,
 } = Astro.props;
 
 const canonical = absoluteUrl(path);
-const indexable = isIndexablePath(normalizePath(path));
+const indexable = !noindex && isIndexablePath(normalizePath(path));
 const robots = indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow';
 const imageUrl = absoluteUrl(image.src);
 ---

@@ -56,7 +56,7 @@ Minor defaults and deviations, recorded per AGENTS.md:
 - **www → apex and http → https** must be configured at the Cloudflare zone level; `_redirects` cannot match hostnames.
 - **Draft pages:** `/pomodoro-technique`, `/love-apple`, `/privacy` and `/terms` exist so the logo, tomato and legal links work, but they render placeholder text, `noindex`, and are excluded from the sitemap via [src/config/indexing.ts](src/config/indexing.ts). Remove a path there when its content passes review; the SEO test fails if robots metadata and the sitemap disagree. Lighthouse reports SEO < 100 on these pages until then (configured as a warning).
 - **Article JSON-LD** is emitted only for published guides with real dates. Drafts get WebPage and BreadcrumbList only. The author is the publishing organization; no individual author is invented.
-- **Publisher:** Organization "Love Apple Timer" (no legal entity details yet).
+- **Publisher:** Organization "Love Apple Timer" in JSON-LD; the legal pages name the operator as loveappletimer.com, Washington State, USA.
 - **Landing registry** ([src/config/landing-pages.ts](src/config/landing-pages.ts)) is empty: sound-specific routes need real audio and SEO validation first. `[slug].astro` generates nothing until entries are published.
 - **Icons:** Lucide SVG paths are copied inline (v1.86.0, ISC; license in `src/components/common/icons/`) instead of adding a dependency.
 - **Provisional assets:** the tomato mark/favicon, the six landscape backgrounds and the social card are provisional. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
@@ -113,3 +113,31 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 - **Any browser:** a closed, discarded or suspended tab cannot play alerts. When it comes back, the timer catches up silently.
 - **Background tabs:** alerts are scheduled on the audio clock, but a browser may still suspend audio in long-hidden tabs, especially to save power on mobile.
 - **Wake lock** may be refused, for example in battery saver mode. The timer works either way.
+
+### Milestone 6: editorial, legal and landing drafts
+
+All drafts. Nothing new is indexable: the editorial and legal pages render with `noindex` and stay out of the sitemap until published.
+
+- **Articles** (`src/content/articles/`): the Pomodoro Technique guide and the Love Apple story are full drafts with numbered sources. The facts were researched on 2026-12-02 from primary or peer-reviewed sources where possible: Cirillo's own 2006/2007 text, the publisher's page, van Andel et al. 2022 (_PeerJ_) and the cited studies. They avoid claims that common web copy gets wrong or that sources don't support: no "1987" or "in Rome" for Cirillo, Mattioli's 1544 first mention versus his 1554 "pomi d'oro", every "why love?" theory presented as unproven, the pewter story called unproven, and research on benefits presented as modest and mixed. Remaining `[VERIFY]` items are listed in HTML comments at the top of each file. The Pomodoro guide includes an original SVG cycle diagram (`src/assets/editorial/pomodoro-cycle.svg`) and a visible FAQ (no FAQ schema). The Love Apple story still needs a licensed historical illustration.
+- **Legal** (`privacy.md`, `terms.md`): drafts written from what the code actually stores and sends. Owner decisions on 2026-12-02, all flagged for follow-up in each file's review comment:
+  - The operator is listed as "loveappletimer.com", Washington State, USA, with no street address.
+  - Governing law is the State of Washington.
+  - The interim contact address is `ace.spades.studios@gmail.com` (set in `src/config/site.ts`; replace with a domain alias later).
+  - The hosting provider is not named; a generic "Technical data" note says servers receive IP addresses to deliver pages.
+  - Analytics are stated as "none" and flagged for update if that changes.
+  - Effective date: December 3, 2026. The lawyer's review is still open. The trademark wording follows Cirillo's official sites.
+  - The contact email was removed from the JSON-LD publisher node; it is optional there and mostly attracts scrapers. It still appears in the visible Contact links.
+- **Homepage** below-the-fold copy now covers how to start, the standard cycle and customization (CONTENT.md brief).
+- **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. Unpublished routes are generated **only in `astro dev`**, with a draft banner and `noindex`, for review. The Rain page (`/pomodoro-timer-with-rain`) is drafted and stays unpublished until its gates pass: a licensed rain recording plus keyword/SERP validation (KEYWORDS.md §5). A provisional social card for it is in `public/social/`.
+
+- **Editorial palette:** article, legal and 404 pages use a fixed dark warm palette: Love Apple's panel brown `#30251E`, cream text (13.8:1) and a light tomato link color (7.5:1). Images sit on a light mat so diagrams stay legible. Following the visitor's active theme is a possible later enhancement (option B).
+
+#### Publishing an article or legal page
+
+1. Resolve its `[VERIFY]`/`[PLACEHOLDER]` items and remove the review comment.
+2. Set `draft: false` and add a real `publishedDate` (and `modifiedDate` on later edits).
+3. Remove its path from `src/config/indexing.ts`. The SEO tests then expect it to be indexable and listed in the sitemap.
+
+#### Publishing a landing route
+
+Pass the SEO.md/KEYWORDS.md gates, make sure the theme's sound is a real licensed recording, set `draft: false` in its content file and `published: true` in the registry, then update the unit test that asserts nothing is published.
