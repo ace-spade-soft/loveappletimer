@@ -18,6 +18,10 @@
 /theme-vars.css
   Cache-Control: public, max-age=0, must-revalidate
 
+/site.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=3600
+
 /sitemap*.xml
   Cache-Control: public, max-age=3600
 

@@ -438,3 +438,23 @@
   font-size: 0.875rem;
   color: var(--panel-muted);
 }
+
+.button-small {
+  position: relative;
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 0.875rem;
+}
+
+/* Keep a 44px touch target around the smaller visual button. */
+.button-small::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+.button-small[aria-pressed='true'] {
+  background: var(--panel-text);
+  color: #1c1917;
+}

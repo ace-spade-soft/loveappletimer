@@ -29,6 +29,12 @@ import {
 import type { TimingConfig } from '../types/theme.ts';
 import type { AppActions, ResolvedView } from './app-context.ts';
 import { initSettings } from './settings-controller.ts';
+import { ALERT_URLS } from '../config/alert-files.ts';
+import { alertKindFor } from '../lib/audio/alerts.ts';
+import { AudioEngine, isAmbientAvailable } from '../lib/audio/engine.ts';
+import { getFullscreenApi } from '../lib/browser/fullscreen.ts';
+import { createTabOwnership } from '../lib/browser/tab-ownership.ts';
+import { createWakeLockController, type WakeLockApi } from '../lib/browser/wake-lock.ts';
 
 const SESSION_LABELS: Record<SessionType, string> = {
   focus: 'Focus',
@@ -76,6 +82,7 @@ const els = {
   reset: required<HTMLButtonElement>(root, '[data-action="reset"]'),
   mute: required<HTMLButtonElement>(root, '[data-action="mute"]'),
   settings: required<HTMLButtonElement>(root, '[data-action="settings"]'),
+  fullscreen: required<HTMLButtonElement>(root, '[data-action="fullscreen"]'),
   backdrop: required<HTMLElement>(root, '[data-backdrop]'),
   resetDialog: required<HTMLDialogElement>(root, '[data-reset-dialog]'),
 };
@@ -125,7 +132,10 @@ const controller = createTimerController({
         ? store.updateLocal((s) => ({ ...s, timer }))
         : store.update((s) => ({ ...s, timer })),
     onTick: (remainingMs, timer) => renderCountdown(remainingMs, timer),
-    onCompletions: (_all, live) => announce(live),
+    onCompletions: (_all, live) => {
+      announce(live);
+      playCompletionAlert(live);
+    },
   },
 });
 
@@ -133,6 +143,97 @@ function applyTiming(): void {
   const state = store.get();
   controller.applyConfig(effectiveTiming(state, presetFor(state)));
 }
+
+// ---- Audio, tab ownership and wake lock ---------------------------------------
+
+/** Environmental placeholders exist in development builds only. */
+const PLACEHOLDERS = import.meta.env.DEV;
+const audio = AudioEngine.isSupported()
+  ? new AudioEngine({ alertUrls: ALERT_URLS, placeholdersEnabled: PLACEHOLDERS })
+  : null;
+const ownership = createTabOwnership({
+  tabId: writerId,
+  onChange: (owner) => audio?.setOwner(owner),
+  canTakeOver: () => audio?.isUnlocked ?? false,
+});
+
+// Resuming is asynchronous: schedule the pending alert once audio is running.
+if (audio) audio.onRunning = () => syncAlert();
+
+function audioGesture(): void {
+  audio?.unlock();
+  ownership.claim();
+}
+
+function activeAudio() {
+  const state = store.get();
+  return { state, audioConfig: view(state, state.theme.activeThemeId).config.audio };
+}
+
+function syncAmbient(): void {
+  const { state, audioConfig } = activeAudio();
+  audio?.setAmbient(
+    audioConfig.ambientSoundId,
+    state.global.ambientVolume,
+    state.global.ambientMuted,
+  );
+}
+
+/** Keep the next alert scheduled on the audio clock for the running session. */
+function syncAlert(): void {
+  if (!audio) return;
+  const timer = controller.getState();
+  const { state, audioConfig } = activeAudio();
+  const family = audioConfig.notificationSoundId;
+  if (
+    timer.status === 'running' &&
+    timer.endTimestamp !== null &&
+    state.global.notificationEnabled &&
+    family !== 'none'
+  ) {
+    audio.scheduleAlert(
+      timer.sessionId,
+      family,
+      alertKindFor(timer.sessionType),
+      state.global.notificationVolume,
+      timer.endTimestamp,
+    );
+  } else {
+    audio.cancelScheduledAlert();
+  }
+}
+
+function playCompletionAlert(live: SessionCompletion | null): void {
+  if (!audio || !live) return;
+  const { state, audioConfig } = activeAudio();
+  if (!state.global.notificationEnabled || audioConfig.notificationSoundId === 'none') return;
+  audio.handleCompletion(
+    live.sessionId,
+    audioConfig.notificationSoundId,
+    alertKindFor(live.sessionType),
+    state.global.notificationVolume,
+  );
+}
+
+const wakeLock = createWakeLockController(
+  'wakeLock' in navigator ? (navigator.wakeLock as unknown as WakeLockApi) : undefined,
+);
+
+function syncWakeLock(): void {
+  wakeLock.update(
+    store.get().global.keepAwake &&
+      controller.getState().status === 'running' &&
+      document.visibilityState === 'visible',
+  );
+}
+
+// Browsers block audio until the user interacts. If sound was left on, the
+// first interaction anywhere on the page resumes it.
+const resumeOnInteraction = () => {
+  if (audio && !audio.isUnlocked && !store.get().global.ambientMuted) audioGesture();
+};
+document.addEventListener('pointerdown', resumeOnInteraction, true);
+document.addEventListener('keydown', resumeOnInteraction, true);
 
 // ---- Rendering --------------------------------------------------------------
 
@@ -320,12 +421,25 @@ function render(state: PersistedState, previous?: PersistedState): void {
 }
 
 store.subscribe(render);
+store.subscribe(() => {
+  syncAmbient();
+  syncAlert();
+  syncWakeLock();
+});
 render(store.get());
+syncAmbient();
+syncAlert();
+syncWakeLock();
 announce(null);
 
 // ---- Actions ----------------------------------------------------------------
 
-els.start.addEventListener('click', () => controller.start());
+els.start.addEventListener('click', () => {
+  audioGesture();
+  const { state, audioConfig } = activeAudio();
+  if (state.global.notificationEnabled) audio?.preloadAlerts(audioConfig.notificationSoundId);
+  controller.start();
+});
 els.pause.addEventListener('click', () => controller.pause());
 els.reset.addEventListener('click', () => {
   if (isCycleUnderway(controller.getState())) {
@@ -345,8 +459,23 @@ function doReset(): void {
 }
 
 els.mute.addEventListener('click', () => {
+  audioGesture();
   actions.editGlobal({ ambientMuted: !store.get().global.ambientMuted });
 });
+
+const fullscreen = getFullscreenApi();
+if (fullscreen.supported) {
+  const renderFullscreen = () => {
+    const active = fullscreen.isActive();
+    els.fullscreen.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+    required<HTMLElement>(els.fullscreen, '[data-icon-enter]').hidden = active;
+    required<HTMLElement>(els.fullscreen, '[data-icon-exit]').hidden = !active;
+  };
+  fullscreen.onChange(renderFullscreen);
+  els.fullscreen.addEventListener('click', () => fullscreen.toggle());
+  els.fullscreen.hidden = false;
+  renderFullscreen();
+}
 
 const actions: AppActions = {
   getState: () => store.get(),
@@ -373,6 +502,28 @@ const actions: AppActions = {
   editGlobal(patch) {
     store.update((s) => ({ ...s, global: { ...s.global, ...patch } }));
   },
+  unlockAudio: audioGesture,
+  previewAlerts() {
+    audioGesture();
+    const { state, audioConfig } = activeAudio();
+    audio?.previewAlerts(audioConfig.notificationSoundId, state.global.notificationVolume);
+  },
+  toggleAmbientPreview() {
+    if (!audio) return false;
+    audioGesture();
+    if (audio.isPreviewingAmbient) {
+      audio.stopAmbientPreview();
+      return false;
+    }
+    audio.previewAmbient(activeAudio().audioConfig.ambientSoundId);
+    return audio.isPreviewingAmbient;
+  },
+  stopPreviews: () => audio?.stopPreviews(),
+  onAmbientPreviewEnd(listener) {
+    if (audio) audio.onPreviewEnd = listener;
+  },
+  isAmbientAvailable: (id) => isAmbientAvailable(id, PLACEHOLDERS),
+  wakeLockSupported: wakeLock.supported,
   prefetchTheme(themeId) {
     prefetchBackground(view(store.get(), themeId).config.appearance.backgroundId);
   },
@@ -389,9 +540,13 @@ for (const button of [els.mute, els.settings]) button.disabled = false;
 
 // ---- Reconciliation and cross-tab sync --------------------------------------
 
-const reconcile = () => controller.reconcile();
+const reconcile = () => {
+  audio?.dropStaleAlert();
+  controller.reconcile();
+};
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') reconcile();
+  syncWakeLock();
 });
 window.addEventListener('pageshow', reconcile);
 window.addEventListener('focus', reconcile);

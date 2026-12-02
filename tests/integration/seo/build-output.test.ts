@@ -132,6 +132,30 @@ describe('generated HTML', () => {
   }
 });
 
+describe('home-screen installation', () => {
+  it('links a valid manifest with existing icons on every page', () => {
+    for (const { route, root } of pages) {
+      expect(root.querySelector('link[rel="manifest"]')?.getAttribute('href'), route).toBe(
+        '/site.webmanifest',
+      );
+      expect(root.querySelector('link[rel="apple-touch-icon"]'), route).not.toBeNull();
+    }
+    const manifest = JSON.parse(readFileSync(join(DIST, 'site.webmanifest'), 'utf8')) as {
+      start_url: string;
+      scope: string;
+      display: string;
+      icons: { src: string; sizes: string; purpose?: string }[];
+    };
+    expect(manifest).toMatchObject({ start_url: '/', scope: '/', display: 'standalone' });
+    const sizes = manifest.icons.map((i) => i.sizes);
+    expect(sizes).toContain('192x192');
+    expect(sizes).toContain('512x512');
+    expect(manifest.icons.some((i) => i.purpose === 'maskable')).toBe(true);
+    for (const icon of manifest.icons) expect(publicFile(icon.src), icon.src).toBe(true);
+    expect(publicFile('apple-touch-icon.png')).toBe(true);
+  });
+});
+
 describe('sitemap and robots', () => {
   it('robots.txt references the generated sitemap', () => {
     const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');

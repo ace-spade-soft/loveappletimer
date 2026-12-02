@@ -21,6 +21,15 @@ interface SettingsOptions {
 type FormControl = HTMLInputElement | HTMLSelectElement;
 
 const TIMING_FIELDS = Object.keys(TIMING_BOUNDS) as (keyof TimingConfig)[];
+const SOUND_FIELDS = new Set([
+  'ambientSoundId',
+  'ambientMuted',
+  'ambientVolume',
+  'notificationSoundId',
+  'notificationEnabled',
+  'notificationVolume',
+]);
+const RECORDING_IDS = new Set(['rain', 'ocean', 'cafe', 'office', 'woodland']);
 
 function formatDuration(ms: number): string {
   const minutes = Math.round(ms / MINUTE_MS);
@@ -70,8 +79,24 @@ export function initSettings({ dialog, opener, actions }: SettingsOptions): void
     pressedOutside = false;
   });
   dialog.addEventListener('close', () => {
+    actions.stopPreviews();
     (returnFocus ?? opener).focus();
   });
+
+  // ---- Sound previews -------------------------------------------------------
+  const ambientPreview = dialog.querySelector<HTMLButtonElement>('[data-preview-ambient]');
+  const setAmbientPreview = (playing: boolean) => {
+    if (!ambientPreview) return;
+    ambientPreview.setAttribute('aria-pressed', String(playing));
+    ambientPreview.textContent = playing ? 'Stop preview' : 'Preview ambient';
+  };
+  ambientPreview?.addEventListener('click', () =>
+    setAmbientPreview(actions.toggleAmbientPreview()),
+  );
+  actions.onAmbientPreviewEnd(() => setAmbientPreview(false));
+  dialog
+    .querySelector('[data-preview-alerts]')
+    ?.addEventListener('click', () => actions.previewAlerts());
 
   // One accordion open at a time (fallback where <details name> is unsupported).
   const sections = Array.from(dialog.querySelectorAll<HTMLDetailsElement>('details[name]'));
@@ -86,6 +111,7 @@ export function initSettings({ dialog, opener, actions }: SettingsOptions): void
   dialog.addEventListener('change', (event) => {
     const target = event.target as FormControl;
     const name = target.name;
+    if (SOUND_FIELDS.has(name)) actions.unlockAudio(); // this change is a user gesture
     const value = target.value;
     const checked = target instanceof HTMLInputElement && target.checked;
 
@@ -269,8 +295,28 @@ export function initSettings({ dialog, opener, actions }: SettingsOptions): void
       `Full cycle: ${formatDuration(cycleDurationMs(timer))} (${timer.sessionsPerCycle} focus sessions, then a long break)`,
     );
     setBool('keepAwake', state.global.keepAwake);
+    const keepAwake = control<HTMLInputElement>('keepAwake');
+    if (keepAwake) keepAwake.disabled = !actions.wakeLockSupported;
+    setOutput(
+      '[data-keep-awake-note]',
+      actions.wakeLockSupported
+        ? 'Where your browser supports it.'
+        : 'Not supported in this browser.',
+    );
 
     setValue('ambientSoundId', audio.ambientSoundId);
+    const ambientNote = dialog.querySelector<HTMLElement>('[data-ambient-note]');
+    const available = actions.isAmbientAvailable(audio.ambientSoundId);
+    const placeholder = import.meta.env.DEV && RECORDING_IDS.has(audio.ambientSoundId);
+    if (ambientNote) {
+      ambientNote.hidden = available && !placeholder;
+      ambientNote.textContent = !available
+        ? 'This sound is not available yet.'
+        : import.meta.env.DEV
+          ? 'Development placeholder, not the final recording.'
+          : '';
+    }
+    if (ambientPreview) ambientPreview.disabled = !available || audio.ambientSoundId === 'none';
     setValue('notificationSoundId', audio.notificationSoundId);
     setBool('ambientMuted', state.global.ambientMuted);
     setBool('notificationEnabled', state.global.notificationEnabled);

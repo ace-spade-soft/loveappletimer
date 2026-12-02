@@ -39,8 +39,15 @@ test.describe('route skeleton', () => {
     await expect(controls.nth(2)).toHaveAccessibleName('Reset');
   });
 
-  test('fullscreen control stays hidden until feature detection enables it', async ({ page }) => {
+  test('fullscreen control stays hidden where fullscreen is unsupported', async ({ page }) => {
+    await page.addInitScript(() => {
+      // Disable both the standard and the WebKit-prefixed API.
+      for (const name of ['fullscreenEnabled', 'webkitFullscreenEnabled']) {
+        Object.defineProperty(Document.prototype, name, { get: () => false, configurable: true });
+      }
+    });
     await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeEnabled();
     await expect(
       page.getByRole('button', { name: 'Enter fullscreen', includeHidden: true }),
     ).toBeHidden();

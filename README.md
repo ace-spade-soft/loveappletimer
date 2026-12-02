@@ -60,7 +60,6 @@ Minor defaults and deviations, recorded per AGENTS.md:
 - **Landing registry** ([src/config/landing-pages.ts](src/config/landing-pages.ts)) is empty: sound-specific routes need real audio and SEO validation first. `[slug].astro` generates nothing until entries are published.
 - **Icons:** Lucide SVG paths are copied inline (v1.86.0, ISC; license in `src/components/common/icons/`) instead of adding a dependency.
 - **Provisional assets:** the tomato mark/favicon, the six landscape backgrounds and the social card are provisional. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
-- **Manifest, apple-touch icon and favicon.ico** are deferred to milestone 5 along with the PWA work.
 - **Not yet configured:** CDN deployment and preview-deployment noindex headers (verify that Cloudflare Pages adds `X-Robots-Tag: noindex` on `*.pages.dev` previews).
 
 ### Milestones 2–3: themes, persistence, timer engine
@@ -92,6 +91,25 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 - **Plain panel:** inverts the background color only when the result reaches 7:1 against white text, otherwise `#202020`.
 - **Settings:** native modal `<dialog>` (focus trap, Escape), focus returns to the opener, a backdrop click closes it, and the accordions are `<details name>` with a script fallback for one open at a time. Theme cards are native radio inputs. Changes save immediately; sliders update live while dragging.
 - **Restore button** reads "Restore Rain defaults" (and so on) to make clear that only the selected theme is affected.
-- **Sound controls** (ambient and alert choice, mute, volumes, alert on/off) are saved now. Playback, previews, fullscreen, wake lock and the manifest are milestone 5.
-- **Cross-tab:** basic `storage`-event sync adopts newer state from another tab without writing it back. Web Locks and audio ownership come in milestone 5.
+- **Cross-tab:** `storage`-event sync adopts newer state from another tab without writing it back.
 - **E2E** tests use Playwright's fake clock, so full 25-minute sessions and cycles run in milliseconds.
+
+### Milestone 5: audio and browser features
+
+- **One Web Audio context** for ambient sound and alerts, created on the first user gesture (Start, the mute button, a sound setting or a preview). If ambient sound was left on in an earlier visit, the first click or key press anywhere on the page resumes it, because browsers block autoplay.
+- **Session alerts** use the provided pairs from `src/assets/audio/notifications/` (fingerprinted). Assumption: `*-focus.mp3` plays when focus completes (falling notes) and `*-break.mp3` when a break completes (rising notes). Use "Preview alerts" to check. Both files of the theme's family download when a session starts, never on page load. Lighthouse confirms no audio requests on first visit.
+- **Alerts in background tabs:** the next alert is scheduled on the audio clock at the session deadline, so it sounds on time even when the browser throttles timers in a hidden tab. If the timer code notices the completion first, it plays then, never both. A completion found late (device asleep, tab suspended) never plays: missed alerts are not replayed. If the audio clock itself was suspended, the pending alert is dropped on resume.
+- **Mute** affects ambient sound only. Alerts have their own on/off switch and volume (on by default). "Preview alerts" plays even when alerts are off, because the user asked for it.
+- **Ambient:** brown, pink and white noise are generated in the browser into 8-second seamless stereo loops: no downloads, levels matched, no click at the loop point (unit-tested). Rain, Ocean, Cafe, Office and Woodland use synthesized placeholders in `astro dev` only. Production builds remove that code entirely, label those options "(coming soon)" and play nothing for them. One sound plays at a time, with at most two during the 1 s crossfade. Ambient keeps playing when the timer is paused or reset.
+- **Previews:** "Preview ambient" temporarily replaces the current ambient for up to 12 s, then the previous playback resumes. Previews stop when the drawer closes or another preview starts.
+- **Tabs:** only the tab you last interacted with plays sound (BroadcastChannel claim; the latest claim wins, ties go to the higher tab ID), so two open tabs don't double-chime. When the owning tab closes, another tab that already has audio unlocked takes over. Without BroadcastChannel, each tab plays its own sound. Web Locks are not used: state writes are synchronous `localStorage` operations, ordered by revision, timestamp and writer.
+- **Fullscreen** appears only where the standard or WebKit-prefixed API exists (iPhone Safari has neither, so it stays hidden there).
+- **Keep screen awake** (off by default) holds a screen wake lock only while the timer runs and the page is visible, and reacquires it when you return to the tab. The toggle is disabled with a note where the API is missing.
+- **Home-screen install:** `site.webmanifest` (standalone, `start_url /`, 192/512 and maskable icons) plus `apple-touch-icon.png`, all generated from the placeholder tomato by `node tools/generate-icons.mjs`. No service worker and no offline promise. `favicon.ico` is omitted: current browsers use the SVG favicon, and iOS uses the touch icon.
+
+#### Known browser limitations (to verify on real devices in milestone 7)
+
+- **iOS Safari:** Web Audio output follows the ring/silent switch, page volume cannot be set by the site (use the device volume), and audio stops when the screen locks. Alerts cannot sound while the phone is locked.
+- **Any browser:** a closed, discarded or suspended tab cannot play alerts. When it comes back, the timer catches up silently.
+- **Background tabs:** alerts are scheduled on the audio clock, but a browser may still suspend audio in long-hidden tabs, especially to save power on mobile.
+- **Wake lock** may be refused, for example in battery saver mode. The timer works either way.

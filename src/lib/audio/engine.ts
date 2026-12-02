@@ -1,0 +1,476 @@
+/**
+ * Browser audio (docs/AUDIO.md): one AudioContext for ambient and alerts.
+ *
+ * - Ambient: one steady-state voice, at most two during a 1 s crossfade.
+ *   Colored noise is generated locally into bounded looping buffers.
+ *   Environmental sounds use generated placeholders in development only.
+ * - Alerts: decoded on demand and scheduled on the audio clock at the session
+ *   deadline, so they sound on time even when timers are throttled in a
+ *   background tab. A completion found late (sleep, suspension) never plays.
+ */
+import type { AmbientSoundId, NotificationSoundId } from '../../types/theme.ts';
+import { LIVE_COMPLETION_WINDOW_MS } from '../timer/engine.ts';
+import type { AlertKind } from './alerts.ts';
+import { createRandom, generateLoopingNoise, type NoiseColor } from './noise.ts';
+
+export type AlertUrls = Partial<Record<NotificationSoundId, Record<AlertKind, string>>>;
+
+export interface AudioEngineOptions {
+  alertUrls: AlertUrls;
+  /** Development builds synthesize stand-ins for environmental recordings. */
+  placeholdersEnabled: boolean;
+}
+
+interface Voice {
+  id: AmbientSoundId;
+  output: GainNode;
+  stop(): void;
+}
+
+interface ScheduledAlert {
+  key: string;
+  sessionId: number;
+  source: AudioBufferSourceNode;
+  /** Audio-clock start time. */
+  when: number;
+  /** Wall-clock deadline the alert belongs to. */
+  deadline: number;
+}
+
+const CROSSFADE_S = 1;
+const MUTE_FADE_S = 0.3;
+const NOISE_SECONDS = 8;
+const AMBIENT_PREVIEW_MS = 12_000;
+
+const NOISE_FOR: Partial<Record<AmbientSoundId, NoiseColor>> = {
+  'white-noise': 'white',
+  'pink-noise': 'pink',
+  'brown-noise': 'brown',
+};
+
+const RECORDINGS: readonly AmbientSoundId[] = ['rain', 'ocean', 'cafe', 'office', 'woodland'];
+
+export function isAmbientAvailable(id: AmbientSoundId, placeholdersEnabled: boolean): boolean {
+  if (id === 'none') return true;
+  if (NOISE_FOR[id]) return true;
+  return placeholdersEnabled && RECORDINGS.includes(id);
+}
+
+export class AudioEngine {
+  private ctx: AudioContext | null = null;
+  private ambientBus: GainNode | null = null;
+  private voices: Voice[] = [];
+  private noiseBuffers = new Map<NoiseColor, AudioBuffer>();
+  private alertBuffers = new Map<string, Promise<AudioBuffer | null>>();
+  private scheduled: ScheduledAlert | null = null;
+  private pendingKey: string | null = null;
+  private activeAlert: AudioBufferSourceNode | null = null;
+  private previewSources: AudioBufferSourceNode[] = [];
+  private ambientPreview: { id: AmbientSoundId; timer: number } | null = null;
+  private desired: { id: AmbientSoundId; volume: number; muted: boolean } = {
+    id: 'none',
+    volume: 0.5,
+    muted: true,
+  };
+  private owner = true;
+
+  constructor(private readonly options: AudioEngineOptions) {}
+
+  static isSupported(): boolean {
+    return typeof window !== 'undefined' && 'AudioContext' in window;
+  }
+
+  /** Must be called from a user gesture. Creates/resumes the context. */
+  unlock(): void {
+    if (!AudioEngine.isSupported()) return;
+    if (!this.ctx) {
+      this.ctx = new AudioContext({ latencyHint: 'playback' });
+      this.ambientBus = this.ctx.createGain();
+      this.ambientBus.gain.value = 0;
+      this.ambientBus.connect(this.ctx.destination);
+      this.ctx.addEventListener('statechange', () => {
+        this.applyAmbient();
+        if (this.ctx?.state === 'running') this.onRunning?.();
+      });
+    }
+    if (this.ctx.state !== 'running') {
+      // A silent buffer helps iOS Safari fully unlock output within the gesture.
+      const silent = this.ctx.createBufferSource();
+      silent.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+      silent.connect(this.ctx.destination);
+      silent.start();
+      void this.ctx.resume().catch(() => undefined);
+    }
+    this.applyAmbient();
+  }
+
+  /** Called whenever the context starts running (after unlock or a resume). */
+  onRunning: (() => void) | null = null;
+
+  get isUnlocked(): boolean {
+    return this.ctx?.state === 'running';
+  }
+
+  /** Only the owning tab produces sound (avoids duplicate chimes across tabs). */
+  setOwner(owner: boolean): void {
+    if (this.owner === owner) return;
+    this.owner = owner;
+    if (!owner) {
+      this.cancelScheduledAlert();
+      this.stopPreviews();
+    }
+    this.applyAmbient();
+  }
+
+  // ---- Ambient --------------------------------------------------------------
+
+  setAmbient(id: AmbientSoundId, volume: number, muted: boolean): void {
+    this.desired = { id, volume, muted };
+    this.applyAmbient();
+  }
+
+  private targetAmbient(): AmbientSoundId {
+    if (!this.owner) return 'none';
+    if (this.ambientPreview) return this.ambientPreview.id;
+    const { id, muted } = this.desired;
+    if (muted || !isAmbientAvailable(id, this.options.placeholdersEnabled)) return 'none';
+    return id;
+  }
+
+  private applyAmbient(): void {
+    const ctx = this.ctx;
+    const bus = this.ambientBus;
+    if (!ctx || !bus || ctx.state !== 'running') return;
+
+    const target = this.targetAmbient();
+    const level = this.ambientPreview || !this.desired.muted ? this.desired.volume : 0;
+    bus.gain.setTargetAtTime(target === 'none' ? 0 : level, ctx.currentTime, MUTE_FADE_S / 3);
+
+    const current = this.voices.at(-1);
+    if ((current?.id ?? 'none') === target) return;
+
+    // Keep at most two voices: drop anything older than the one fading out.
+    while (this.voices.length > 1) this.voices.shift()?.stop();
+    const outgoing = this.voices.at(-1);
+    if (outgoing) {
+      outgoing.output.gain.setTargetAtTime(0, ctx.currentTime, CROSSFADE_S / 4);
+      window.setTimeout(
+        () => {
+          outgoing.stop();
+          this.voices = this.voices.filter((v) => v !== outgoing);
+        },
+        CROSSFADE_S * 1000 + 100,
+      );
+    }
+    if (target === 'none') return;
+    const voice = this.createVoice(target);
+    if (!voice) return;
+    voice.output.gain.value = 0;
+    voice.output.gain.setTargetAtTime(1, ctx.currentTime, CROSSFADE_S / 4);
+    this.voices.push(voice);
+  }
+
+  private noiseBuffer(color: NoiseColor): AudioBuffer {
+    const ctx = this.ctx as AudioContext;
+    const cached = this.noiseBuffers.get(color);
+    if (cached) return cached;
+    const length = Math.floor(ctx.sampleRate * NOISE_SECONDS);
+    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel += 1) {
+      buffer.copyToChannel(
+        generateLoopingNoise(
+          color,
+          length,
+          createRandom(97 + channel),
+        ) as Float32Array<ArrayBuffer>,
+        channel,
+      );
+    }
+    this.noiseBuffers.set(color, buffer);
+    return buffer;
+  }
+
+  private createVoice(id: AmbientSoundId): Voice | null {
+    const ctx = this.ctx;
+    const bus = this.ambientBus;
+    if (!ctx || !bus) return null;
+    const output = ctx.createGain();
+    output.connect(bus);
+    const nodes: AudioNode[] = [output];
+    const sources: AudioScheduledSourceNode[] = [];
+
+    const loop = (color: NoiseColor) => {
+      const source = ctx.createBufferSource();
+      source.buffer = this.noiseBuffer(color);
+      source.loop = true;
+      sources.push(source);
+      nodes.push(source);
+      return source;
+    };
+    const filter = (type: BiquadFilterType, frequency: number, q = 0.7) => {
+      const node = ctx.createBiquadFilter();
+      node.type = type;
+      node.frequency.value = frequency;
+      node.Q.value = q;
+      nodes.push(node);
+      return node;
+    };
+    /** Slow amplitude swell (waves, murmur) via an LFO on a gain stage. */
+    const swell = (rate: number, depth: number) => {
+      const gain = ctx.createGain();
+      gain.gain.value = 1 - depth;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = rate;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = depth;
+      lfo.connect(lfoGain).connect(gain.gain);
+      sources.push(lfo);
+      nodes.push(gain, lfo, lfoGain);
+      return gain;
+    };
+    const chain = (...stages: AudioNode[]) => {
+      for (let i = 0; i < stages.length - 1; i += 1) stages[i]?.connect(stages[i + 1] as AudioNode);
+      stages.at(-1)?.connect(output);
+    };
+
+    const color = NOISE_FOR[id];
+    if (color) {
+      chain(loop(color));
+    } else if (import.meta.env.DEV && this.options.placeholdersEnabled) {
+      // DEVELOPMENT PLACEHOLDERS ONLY. `import.meta.env.DEV` is false in
+      // production builds, so the bundler removes this branch entirely and
+      // environmental sounds stay unavailable until licensed loops exist.
+      switch (id) {
+        case 'rain':
+          chain(loop('white'), filter('highpass', 900), filter('lowpass', 6000), swell(0.07, 0.15));
+          break;
+        case 'ocean':
+          chain(loop('brown'), filter('lowpass', 1100), swell(0.09, 0.7));
+          break;
+        case 'cafe':
+          chain(loop('pink'), filter('bandpass', 700, 0.4), swell(0.23, 0.25));
+          break;
+        case 'office':
+          chain(loop('brown'), filter('lowpass', 380));
+          break;
+        case 'woodland':
+          chain(loop('pink'), filter('bandpass', 3200, 0.6), swell(0.15, 0.3));
+          break;
+        default:
+          return null;
+      }
+    } else {
+      return null;
+    }
+    for (const source of sources) source.start();
+    return {
+      id,
+      output,
+      stop: () => {
+        for (const source of sources) {
+          try {
+            source.stop();
+          } catch {
+            // Already stopped.
+          }
+        }
+        for (const node of nodes) node.disconnect();
+      },
+    };
+  }
+
+  // ---- Alerts ---------------------------------------------------------------
+
+  private loadAlert(url: string): Promise<AudioBuffer | null> {
+    const ctx = this.ctx;
+    if (!ctx) return Promise.resolve(null);
+    let pending = this.alertBuffers.get(url);
+    if (!pending) {
+      pending = fetch(url)
+        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(response)))
+        .then((data) => ctx.decodeAudioData(data))
+        .catch(() => {
+          this.alertBuffers.delete(url);
+          return null;
+        });
+      this.alertBuffers.set(url, pending);
+    }
+    return pending;
+  }
+
+  /** Warm both files of a family once the user has started a session. */
+  preloadAlerts(family: NotificationSoundId): void {
+    const urls = this.options.alertUrls[family];
+    if (!urls || !this.ctx) return;
+    void this.loadAlert(urls['focus-complete']);
+    void this.loadAlert(urls['break-complete']);
+  }
+
+  private startAlert(buffer: AudioBuffer, volume: number, when = 0): AudioBufferSourceNode | null {
+    const ctx = this.ctx;
+    if (!ctx) return null;
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain).connect(ctx.destination);
+    source.addEventListener('ended', () => {
+      source.disconnect();
+      gain.disconnect();
+    });
+    source.start(when);
+    return source;
+  }
+
+  /** Schedules the alert for the current session's deadline (replacing any previous one). */
+  scheduleAlert(
+    sessionId: number,
+    family: NotificationSoundId,
+    kind: AlertKind,
+    volume: number,
+    deadline: number,
+  ): void {
+    const url = this.options.alertUrls[family]?.[kind];
+    const key = `${sessionId}|${deadline}|${url ?? ''}|${volume}`;
+    if (this.scheduled?.key === key || this.pendingKey === key) return;
+    this.cancelScheduledAlert();
+    if (!url || !this.owner || !this.isUnlocked) return;
+    this.pendingKey = key;
+    void this.loadAlert(url).then((buffer) => {
+      if (this.pendingKey !== key) return;
+      this.pendingKey = null;
+      const ctx = this.ctx;
+      if (!buffer || !ctx || !this.owner || ctx.state !== 'running') return;
+      const delay = (deadline - Date.now()) / 1000;
+      if (delay <= 0) return; // the completion handler covers this
+      this.cancelScheduledAlert();
+      const when = ctx.currentTime + delay;
+      const source = this.startAlert(buffer, volume, when);
+      if (source) this.scheduled = { key, sessionId, source, when, deadline };
+    });
+  }
+
+  cancelScheduledAlert(): void {
+    this.pendingKey = null;
+    const scheduled = this.scheduled;
+    this.scheduled = null;
+    if (!scheduled || !this.ctx) return;
+    if (this.ctx.currentTime < scheduled.when) {
+      try {
+        scheduled.source.stop();
+      } catch {
+        // Not started or already stopped.
+      }
+    }
+  }
+
+  /**
+   * A live completion was detected. If its pre-scheduled alert already played
+   * on the audio clock, do nothing; otherwise play it now (one at a time).
+   */
+  handleCompletion(
+    sessionId: number,
+    family: NotificationSoundId,
+    kind: AlertKind,
+    volume: number,
+  ): void {
+    const scheduled = this.scheduled;
+    if (
+      scheduled?.sessionId === sessionId &&
+      this.ctx &&
+      this.ctx.currentTime >= scheduled.when - 0.05
+    ) {
+      this.scheduled = null;
+      return;
+    }
+    this.cancelScheduledAlert();
+    const url = this.options.alertUrls[family]?.[kind];
+    if (!url || !this.owner || !this.isUnlocked) return;
+    void this.loadAlert(url).then((buffer) => {
+      if (!buffer) return;
+      try {
+        this.activeAlert?.stop();
+      } catch {
+        // Already finished.
+      }
+      this.activeAlert = this.startAlert(buffer, volume);
+    });
+  }
+
+  /**
+   * Called on visibility/resume events. If the audio clock was suspended (for
+   * example, device sleep), a scheduled alert would sound late on resume: drop it.
+   */
+  dropStaleAlert(now = Date.now()): void {
+    const scheduled = this.scheduled;
+    if (!scheduled || !this.ctx) return;
+    if (
+      now - scheduled.deadline > LIVE_COMPLETION_WINDOW_MS &&
+      this.ctx.currentTime < scheduled.when
+    ) {
+      this.cancelScheduledAlert();
+    }
+  }
+
+  // ---- Previews -------------------------------------------------------------
+
+  /** Plays a family's focus-complete then break-complete motif. Ignores the alert on/off switch. */
+  previewAlerts(family: NotificationSoundId, volume: number): void {
+    const urls = this.options.alertUrls[family];
+    this.stopPreviews();
+    if (!urls || !this.isUnlocked) return;
+    void Promise.all([
+      this.loadAlert(urls['focus-complete']),
+      this.loadAlert(urls['break-complete']),
+    ]).then(([first, second]) => {
+      const ctx = this.ctx;
+      if (!ctx || !first || !second) return;
+      const start = ctx.currentTime + 0.05;
+      const a = this.startAlert(first, volume, start);
+      const b = this.startAlert(second, volume, start + first.duration + 0.4);
+      this.previewSources = [a, b].filter((s): s is AudioBufferSourceNode => s !== null);
+    });
+  }
+
+  /** Temporarily replaces ambient with a sample; previous playback resumes afterwards. */
+  previewAmbient(id: AmbientSoundId): void {
+    this.stopPreviews();
+    if (
+      !this.isUnlocked ||
+      id === 'none' ||
+      !isAmbientAvailable(id, this.options.placeholdersEnabled)
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => this.stopAmbientPreview(), AMBIENT_PREVIEW_MS);
+    this.ambientPreview = { id, timer };
+    this.applyAmbient();
+  }
+
+  get isPreviewingAmbient(): boolean {
+    return this.ambientPreview !== null;
+  }
+
+  stopAmbientPreview(): void {
+    if (!this.ambientPreview) return;
+    window.clearTimeout(this.ambientPreview.timer);
+    this.ambientPreview = null;
+    this.applyAmbient();
+    this.onPreviewEnd?.();
+  }
+
+  /** Notified when an ambient preview ends (timeout or replacement). */
+  onPreviewEnd: (() => void) | null = null;
+
+  stopPreviews(): void {
+    for (const source of this.previewSources) {
+      try {
+        source.stop();
+      } catch {
+        // Already finished.
+      }
+    }
+    this.previewSources = [];
+    this.stopAmbientPreview();
+  }
+}

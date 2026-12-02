@@ -18,6 +18,9 @@ export interface Props {
 }
 
 const { sources } = Astro.props;
+// Environmental recordings are pending licensing: development builds use
+// generated placeholders, production marks them as coming soon.
+const recordingSuffix = import.meta.env.DEV ? ' (dev placeholder)' : ' (coming soon)';
 const thumb = (id: string) => sources.find((s) => s.id === id)?.thumbnail;
 const photos = BACKGROUNDS.filter((bg) => bg.kind === 'photo');
 
@@ -220,7 +223,9 @@ const timingFields = [
             <input type="checkbox" name="keepAwake" />
             <span>Keep screen awake while the timer runs</span>
           </label>
-          <p class="field-note">Where your browser supports it.</p>
+          <p class="field-note" data-keep-awake-note>
+            Where your browser supports it.
+          </p>
         </div>
       </details>
 
@@ -231,9 +236,21 @@ const timingFields = [
             <label for="ambient-sound">Ambient sound</label>
             <select id="ambient-sound" name="ambientSoundId">
               {AMBIENT_SOUNDS.map((sound) => (
-                <option value={sound.id}>{sound.name}</option>
+                <option value={sound.id}>
+                  {sound.name}
+                  {sound.kind === 'recording' ? recordingSuffix : ''}
+                </option>
               ))}
             </select>
+            <p class="field-note" data-ambient-note hidden></p>
+            <button
+              type="button"
+              class="button button-small"
+              data-preview-ambient
+              aria-pressed="false"
+            >
+              Preview ambient
+            </button>
           </div>
           <label class="toggle">
             <input type="checkbox" name="ambientMuted" />
@@ -259,6 +276,10 @@ const timingFields = [
                 <option value={sound.id}>{sound.name}</option>
               ))}
             </select>
+            <button type="button" class="button button-small" data-preview-alerts>
+              Preview alerts
+            </button>
+            <p class="field-note">Falling notes end a focus session; rising notes end a break.</p>
           </div>
           <label class="toggle">
             <input type="checkbox" name="notificationEnabled" />
