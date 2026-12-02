@@ -11,6 +11,13 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Generated, non-fingerprinted files: always revalidate.
+/boot.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/theme-vars.css
+  Cache-Control: public, max-age=0, must-revalidate
+
 /sitemap*.xml
   Cache-Control: public, max-age=3600
 

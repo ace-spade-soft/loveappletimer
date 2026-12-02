@@ -58,9 +58,6 @@ Minor defaults and deviations, recorded per AGENTS.md:
 - **Article JSON-LD** is emitted only for published guides with real dates. Drafts get WebPage and BreadcrumbList only. The author is the publishing organization; no individual author is invented.
 - **Publisher:** Organization "Love Apple Timer" (no legal entity details yet).
 - **Landing registry** ([src/config/landing-pages.ts](src/config/landing-pages.ts)) is empty: sound-specific routes need real audio and SEO validation first. `[slug].astro` generates nothing until entries are published.
-- **Timer shell:** static markup only. Start, Pause, Reset, mute and settings are rendered `disabled` until the timer script exists (milestones 3–5). Fullscreen is `hidden` until feature detection.
-- **H1 placement:** the homepage H1 ("Free Online Pomodoro Timer") is a small, muted line above the session label. To be reviewed against the references in milestone 4.
-- **Fonts:** system font stack for now; self-hosted WOFF2 subsets arrive with the themes (milestone 4).
 - **Icons:** Lucide SVG paths are copied inline (v1.86.0, ISC; license in `src/components/common/icons/`) instead of adding a dependency.
 - **Provisional assets:** the tomato mark/favicon, the six landscape backgrounds and the social card are provisional. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
 - **Manifest, apple-touch icon and favicon.ico** are deferred to milestone 5 along with the PWA work.
@@ -81,3 +78,20 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 - **Slogans:** first visit shows the first enabled slogan ("Fall in love with focus."). A new random slogan, never the same one twice in a row, is picked whenever a focus session begins, and it stays through the following break.
 - **Landing route entry** updates the last selected theme but never writes the route preset as an override. A later homepage visit uses the theme's own timing, applied to the next session, not the current one.
 - **Cross-tab:** the state carries `revision`, `updatedAt` and `writerId`, and `isNewer` gives deterministic ordering. The sync itself (storage events, BroadcastChannel, Web Locks) is milestone 5.
+
+### Milestone 4: timer UI and settings
+
+- **H1 placement:** the H1 ("Free Online Pomodoro Timer") opens the section just below the timer viewport. The first viewport matches the approved references (no heading text over the photo), and the H1 is still visible, static and first in the heading order.
+- **Fonts:** Latin WOFF2 files from the Fontsource 5.3.0 builds of the official families (OFL 1.1, licenses in `src/assets/fonts/licenses/`): Inter 300/400/400 italic, Cormorant Garamond 400, Outfit 300, IBM Plex Mono 400, DM Sans 300. The wordmark uses Inter 400 instead of 500 to stay within the 80 KB first-load font budget (about 72 KB on a first visit). Alternative clock fonts download only when used, for example when the theme cards are shown.
+- **Office zero:** IBM Plex Mono draws a dotted zero, which is unslashed but not plain, and the font has no plain-zero alternate. Kept pending visual review; switching Office to another monospace font is a small change.
+- **Theme variables without inline styles:** `/theme-vars.css` is generated from the registry at build time, holding each theme's default CSS variables and the portrait focal points. The server-rendered page paints the route's theme with no inline `style` attributes (CSP). Customizations are applied with CSSOM `setProperty`, which CSP allows.
+- **No theme flash on reload:** `/boot.js` (under 1 KB, generated from the registry, render-blocking, same-origin so CSP-safe) reads the saved state before first paint. It marks `<html>` with the theme and background being restored. CSS then hides the server-rendered default photo, applies the restored theme's colors and hides the countdown until the timer script has restored it (with a 3 s safety timeout). Trade-off: for returning visitors on a non-default theme, the browser may still download the default photo it found in the HTML.
+- **Theme switching:** font, colors and photo change together. The switch waits for the new photo to decode, but at most 600 ms. Hovering, focusing or touching a theme card starts loading its photo early. Measured on the production build with a throttled 1.6 Mbps / 150 ms connection: 1.4 s without hover, 0.34 s after a 1 s hover, instant once preloaded. In `astro dev` the first switch is much slower because images are generated on demand.
+- **Portrait screens** crop the landscape photos at a per-photo focal point (Love Apple 15%, Office 25%, others centered) until real portrait art exists. Mobile image downloads are therefore larger than they will be with dedicated portrait files.
+- **Contrast:** each photo's light-biased average tone behind the clock (precomputed from the provisional images), darkened by the overlay, estimates the backdrop. Below 4.5:1 the drawer shows a warning and a soft local backing appears behind the text and controls. The user's chosen color is never changed. All seven default themes pass, and a unit test checks this.
+- **Plain panel:** inverts the background color only when the result reaches 7:1 against white text, otherwise `#202020`.
+- **Settings:** native modal `<dialog>` (focus trap, Escape), focus returns to the opener, a backdrop click closes it, and the accordions are `<details name>` with a script fallback for one open at a time. Theme cards are native radio inputs. Changes save immediately; sliders update live while dragging.
+- **Restore button** reads "Restore Rain defaults" (and so on) to make clear that only the selected theme is affected.
+- **Sound controls** (ambient and alert choice, mute, volumes, alert on/off) are saved now. Playback, previews, fullscreen, wake lock and the manifest are milestone 5.
+- **Cross-tab:** basic `storage`-event sync adopts newer state from another tab without writing it back. Web Locks and audio ownership come in milestone 5.
+- **E2E** tests use Playwright's fake clock, so full 25-minute sessions and cycles run in milliseconds.

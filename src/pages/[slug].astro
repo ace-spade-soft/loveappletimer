@@ -27,7 +27,6 @@ interface Props {
 
 const { page } = Astro.props;
 const path = `/${page.slug}`;
-const focusMinutes = page.preset?.focusMinutes ?? 25;
 
 const jsonLd = buildGraph([
   websiteNode(),
@@ -38,6 +37,7 @@ const jsonLd = buildGraph([
 ---
 
 <TimerLayout
+  routeThemeId={page.themeId}
   seo={{
     title: page.seo.title,
     description: page.seo.description,
@@ -52,12 +52,9 @@ const jsonLd = buildGraph([
     },
   }}
 >
-  <TimerShell
-    heading={page.seo.heading}
-    sessionLabel="Focus"
-    countdown={`${String(focusMinutes).padStart(2, '0')}:00`}
-  />
-  <section class="below-fold" aria-label={`About ${page.seo.heading}`}>
+  <TimerShell page={{ kind: 'landing', themeId: page.themeId, preset: page.preset }} />
+  <section class="below-fold" aria-labelledby="page-heading">
+    <h1 id="page-heading">{page.seo.heading}</h1>
     <ExploreLinks />
   </section>
   <SiteFooter newTab />

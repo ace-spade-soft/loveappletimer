@@ -2,18 +2,21 @@
 import SEOHead, { type Props as SEOProps } from '../components/seo/SEOHead.astro';
 import { SITE } from '../config/site.ts';
 import '../styles/tokens.css';
+import '../styles/typography.css';
 import '../styles/global.css';
 
 export interface Props {
   seo: SEOProps;
   bodyClass?: string;
+  /** Theme a landing route selects; read by the timer boot script. */
+  routeThemeId?: string | undefined;
 }
 
-const { seo, bodyClass } = Astro.props;
+const { seo, bodyClass, routeThemeId } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={SITE.lang} data-route-theme={routeThemeId}>
   <head>
     <SEOHead {...seo} />
     <slot name="head" />

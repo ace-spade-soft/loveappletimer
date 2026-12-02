@@ -1,77 +1,108 @@
 ---
 /**
- * Static timer markup rendered into HTML. Controls are disabled until the
- * timer script (milestones 3–5) hydrates them; fullscreen stays hidden until
- * feature detection confirms support.
+ * Timer markup rendered into static HTML. Controls start disabled and are
+ * enabled by the timer script; fullscreen stays hidden until feature detection.
  */
 import Logo from '../branding/Logo.astro';
 import Icon from '../common/Icon.astro';
+import Backdrop from './Backdrop.astro';
+import ResetDialog from './ResetDialog.astro';
+import SettingsDrawer from '../settings/SettingsDrawer.astro';
+import { getBackgroundSources } from '../../lib/backgrounds/images.ts';
+import { getThemeOrDefault } from '../../lib/themes/index.ts';
+import { getSloganText, SLOGAN_IDS } from '../../config/slogans.ts';
+import { formatCountdown, MINUTE_MS } from '../../lib/timer/engine.ts';
+import type { PageContext } from '../../lib/state/init.ts';
 
 export interface Props {
-  heading: string;
-  sessionLabel: string;
-  countdown: string;
-  slogan?: string | undefined;
+  page: Exclude<PageContext, { kind: 'editorial' }>;
 }
 
-const { heading, sessionLabel, countdown, slogan } = Astro.props;
+const { page } = Astro.props;
+const theme = getThemeOrDefault(page.kind === 'landing' ? page.themeId : 'love-apple');
+const focusMinutes =
+  (page.kind === 'landing' ? page.preset?.focusMinutes : undefined) ?? theme.timer.focusMinutes;
+const sources = await getBackgroundSources();
+const slogan = getSloganText(SLOGAN_IDS[0] ?? null);
 ---
 
-<main id="main" class="timer-viewport">
-  <header class="timer-brand">
-    <Logo href="/love-apple" label="love apple: the story of the love apple" />
-    {slogan && <p class="timer-slogan">{slogan}</p>}
-  </header>
+<div class="timer-app" data-timer-app data-page={JSON.stringify(page)} data-theme={theme.id}>
+  <main id="main" class="timer-viewport">
+    <Backdrop backgroundId={theme.appearance.backgroundId} sources={sources} />
 
-  <section class="timer-core" aria-labelledby="page-heading">
-    <h1 id="page-heading" class="page-heading">
-      {heading}
-    </h1>
-    <p class="session-label" data-session-label>
-      {sessionLabel}
-    </p>
-    <p class="countdown" data-countdown>
-      {countdown}
-    </p>
-    <div class="timer-controls" role="group" aria-label="Timer controls">
-      <button type="button" class="control" data-action="start" aria-label="Start" disabled>
-        <Icon name="play" />
-      </button>
-      <button type="button" class="control" data-action="pause" aria-label="Pause" disabled>
-        <Icon name="pause" />
-      </button>
-      <button type="button" class="control" data-action="reset" aria-label="Reset" disabled>
-        <Icon name="rotate-ccw" />
-      </button>
-    </div>
-    <p class="visually-hidden" aria-live="polite" data-session-announcer></p>
-  </section>
+    <header class="timer-brand">
+      <Logo href="/love-apple" label="love apple: the story of the love apple" />
+      <p class="timer-slogan" data-slogan>
+        {slogan}
+      </p>
+    </header>
 
-  <nav class="utility-controls" aria-label="Timer utilities">
-    <button
-      type="button"
-      class="utility"
-      data-action="fullscreen"
-      aria-label="Enter fullscreen"
-      hidden
-    >
-      <Icon name="maximize" />
-    </button>
-    <button
-      type="button"
-      class="utility"
-      data-action="mute"
-      aria-label="Mute ambient sound"
-      aria-pressed="true"
-      disabled
-    >
-      <Icon name="volume-x" />
-    </button>
-    <button type="button" class="utility" data-action="settings" aria-label="Settings" disabled>
-      <Icon name="settings" />
-    </button>
-    <a class="utility" href="/pomodoro-technique" aria-label="The Pomodoro Technique">
-      <Icon name="tomato" />
-    </a>
-  </nav>
-</main>
+    <section class="timer-core" aria-label="Timer">
+      <p class="session-label" data-session-label>
+        Focus
+      </p>
+      <p class="countdown" data-countdown>
+        {formatCountdown(focusMinutes * MINUTE_MS)}
+      </p>
+      <div class="timer-controls" role="group" aria-label="Timer controls">
+        <button type="button" class="control" data-action="start" aria-label="Start" disabled>
+          <Icon name="play" />
+        </button>
+        <button type="button" class="control" data-action="pause" aria-label="Pause" disabled>
+          <Icon name="pause" />
+        </button>
+        <button type="button" class="control" data-action="reset" aria-label="Reset" disabled>
+          <Icon name="rotate-ccw" />
+        </button>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-session-announcer></p>
+    </section>
+
+    <nav class="utility-controls" aria-label="Timer utilities">
+      <button
+        type="button"
+        class="utility"
+        data-action="fullscreen"
+        aria-label="Enter fullscreen"
+        hidden
+      >
+        <Icon name="maximize" />
+      </button>
+      <button
+        type="button"
+        class="utility"
+        data-action="mute"
+        aria-label="Mute ambient sound"
+        aria-pressed="true"
+        disabled
+      >
+        <span data-icon-muted>
+          <Icon name="volume-x" />
+        </span>
+        <span data-icon-unmuted hidden>
+          <Icon name="volume-2" />
+        </span>
+      </button>
+      <button
+        type="button"
+        class="utility"
+        data-action="settings"
+        aria-label="Settings"
+        aria-haspopup="dialog"
+        disabled
+      >
+        <Icon name="settings" />
+      </button>
+      <a class="utility" href="/pomodoro-technique" aria-label="The Pomodoro Technique">
+        <Icon name="tomato" />
+      </a>
+    </nav>
+  </main>
+
+  <ResetDialog />
+  <SettingsDrawer sources={sources} />
+</div>
+
+<script>
+  import '../../scripts/timer-app.ts';
+</script>

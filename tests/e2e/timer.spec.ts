@@ -1,0 +1,370 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const MIN = 60_000;
+
+async function open(page: Page, path = '/') {
+  await page.clock.install({ time: new Date('2026-12-02T09:00:00Z') });
+  await page.goto(path);
+  await expect(page.locator('[data-action="settings"]')).toBeEnabled();
+  // Stop natural time flow so assertions are deterministic on slower browsers.
+  await page.clock.pauseAt(new Date('2026-12-02T09:01:00Z'));
+}
+
+const countdown = (page: Page) => page.locator('[data-countdown]');
+const label = (page: Page) => page.locator('[data-session-label]');
+const button = (page: Page, name: string) =>
+  page.getByRole('group', { name: 'Timer controls' }).getByRole('button', { name });
+
+/** Swatch radios are visually hidden; users click their labels. */
+const swatch = (page: Page, group: string, name: string) =>
+  page
+    .getByRole('group', { name: group })
+    .locator('label', { has: page.getByRole('radio', { name, exact: true }) });
+
+async function openSettings(page: Page) {
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeVisible();
+}
+
+test.describe('timer', () => {
+  test('first visit starts a standard Pomodoro in one click', async ({ page }) => {
+    await open(page);
+    await expect(countdown(page)).toHaveText('25:00');
+    await expect(button(page, 'Start')).toBeEnabled();
+    await expect(button(page, 'Pause')).toBeDisabled();
+    await expect(button(page, 'Reset')).toBeDisabled();
+
+    await button(page, 'Start').click();
+    await expect(button(page, 'Start')).toBeDisabled();
+    await expect(button(page, 'Pause')).toBeEnabled();
+    await expect(button(page, 'Reset')).toBeEnabled();
+    await page.clock.runFor(61_000);
+    await expect(countdown(page)).toHaveText('23:59');
+    await expect(page).toHaveTitle(/^23:59 · Focus/);
+  });
+
+  test('four focus sessions lead to a long break', async ({ page }) => {
+    await open(page);
+    await button(page, 'Start').click();
+    await page.clock.runFor(25 * MIN + 500);
+    await expect(label(page)).toHaveText('Short Break');
+    await expect(page.locator('[data-session-announcer]')).toHaveText('Short break started.');
+    await page.clock.runFor((5 + 25 + 5 + 25 + 5 + 25) * MIN);
+    await expect(label(page)).toHaveText('Long Break');
+    await expect(countdown(page)).toHaveText('15:00');
+  });
+
+  test('pause freezes, resume continues, reset asks for confirmation', async ({ page }) => {
+    await open(page);
+    await button(page, 'Start').click();
+    await page.clock.runFor(10 * MIN);
+    await button(page, 'Pause').click();
+    await expect(button(page, 'Start')).toBeEnabled();
+    await page.clock.runFor(5 * MIN);
+    await expect(countdown(page)).toHaveText('15:00');
+
+    await button(page, 'Reset').click();
+    const dialog = page.getByRole('dialog', { name: 'Reset the timer?' });
+    await dialog.getByRole('button', { name: 'Keep going' }).click();
+    await expect(countdown(page)).toHaveText('15:00');
+
+    await button(page, 'Reset').click();
+    await dialog.getByRole('button', { name: 'Reset' }).click();
+    await expect(countdown(page)).toHaveText('25:00');
+    await expect(button(page, 'Reset')).toBeDisabled();
+  });
+
+  test('restores and reconciles after reload without resetting', async ({ page }) => {
+    await open(page);
+    await button(page, 'Start').click();
+    await page.clock.runFor(5 * MIN);
+    await page.reload();
+    await expect(button(page, 'Pause')).toBeEnabled();
+    await expect(countdown(page)).toHaveText('20:00');
+  });
+
+  test('keeps working when storage is unavailable', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('blocked', 'SecurityError');
+        },
+      });
+    });
+    await open(page);
+    await button(page, 'Start').click();
+    await page.clock.runFor(2_000);
+    await expect(countdown(page)).toHaveText('24:58');
+  });
+
+  test('mute toggle is global and pressed by default', async ({ page }) => {
+    await open(page);
+    const mute = page.getByRole('button', { name: 'Mute ambient sound' });
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await page.reload();
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+test.describe('settings and themes', () => {
+  test('opens to theme cards, closes with Escape and restores focus', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await expect(page.locator('input[name="theme"]')).toHaveCount(7);
+    await expect(page.locator('input[name="theme"][value="love-apple"]')).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
+  });
+
+  test('passes axe with the drawer open', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('details[data-section="appearance"] summary').click();
+    await page.clock.resume(); // axe schedules its own timers
+    const results = await new AxeBuilder({ page })
+      .include('[data-settings]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test('switching themes preserves an active countdown; later sessions use new timing', async ({
+    page,
+  }) => {
+    await open(page);
+    await button(page, 'Start').click();
+    await page.clock.runFor(MIN);
+    await openSettings(page);
+    await page.locator('[data-theme-card="office"]').click();
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'office');
+    await page.keyboard.press('Escape');
+    await expect(countdown(page)).toHaveText('24:00');
+    await page.clock.runFor(24 * MIN + 500);
+    await expect(label(page)).toHaveText('Short Break');
+    await expect(countdown(page)).toHaveText('10:00');
+  });
+
+  test('idle theme switch applies timing immediately', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('[data-theme-card="office"]').click();
+    await page.keyboard.press('Escape');
+    await expect(countdown(page)).toHaveText('50:00');
+  });
+
+  test('customization renames the theme, survives reload and restores per theme', async ({
+    page,
+  }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('[data-theme-card="rain"]').click();
+    await page.locator('details[data-section="timing"] summary').click();
+    await page.getByRole('button', { name: 'Increase focus', exact: true }).click();
+    const rainName = page.locator('[data-theme-card="rain"] [data-card-name]');
+    await expect(rainName).toHaveText('Custom Rain');
+
+    // Customize a second theme, then come back.
+    await page.locator('[data-theme-card="cafe"]').click();
+    await page.getByRole('button', { name: 'Increase focus', exact: true }).click();
+    await expect(page.locator('[data-theme-card="cafe"] [data-card-name]')).toHaveText(
+      'Custom Cafe',
+    );
+
+    await page.reload();
+    await openSettings(page);
+    await expect(rainName).toHaveText('Custom Rain');
+    await page.locator('[data-theme-card="rain"]').click();
+    await page.getByRole('button', { name: 'Restore Rain defaults' }).click();
+    await expect(rainName).toHaveText('Rain');
+    await expect(page.locator('[data-theme-card="cafe"] [data-card-name]')).toHaveText(
+      'Custom Cafe',
+    );
+  });
+
+  test('returning a field to its default removes the Custom prefix', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('details[data-section="timing"] summary').click();
+    await page.getByRole('button', { name: 'Increase short break' }).click();
+    const name = page.locator('[data-theme-card="love-apple"] [data-card-name]');
+    await expect(name).toHaveText('Custom Love Apple');
+    await page.getByRole('button', { name: 'Decrease short break' }).click();
+    await expect(name).toHaveText('love apple');
+  });
+
+  test('global preferences do not rename themes; slogans can be hidden', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('details[data-section="slogans"] summary').click();
+    await page.getByLabel('Show slogans').uncheck();
+    await expect(page.locator('[data-slogan]')).toBeHidden();
+    await page.locator('details[data-section="sound"] summary').click();
+    await page.getByLabel('Play session alerts').uncheck();
+    await expect(page.locator('[data-theme-card="love-apple"] [data-card-name]')).toHaveText(
+      'love apple',
+    );
+  });
+
+  test('closes on a backdrop click but not when a drag ends outside the panel', async ({
+    page,
+  }) => {
+    await open(page);
+    await openSettings(page);
+    const dialog = page.getByRole('dialog', { name: 'Make it yours.' });
+    // Press inside the panel (e.g. selecting text), release over the backdrop.
+    const box = (await page.locator('.settings-subtitle').boundingBox())!;
+    await page.mouse.move(box.x + 10, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(100, 300, { steps: 5 });
+    await page.mouse.up();
+    await expect(dialog).toBeVisible();
+
+    await page.mouse.click(100, 100); // genuine backdrop click
+    await expect(dialog).toBeHidden();
+  });
+
+  test('only one accordion section is open at a time', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('details[data-section="appearance"] summary').click();
+    await page.locator('details[data-section="timing"] summary').click();
+    await expect(page.locator('details[data-section="appearance"]')).not.toHaveAttribute('open');
+    await expect(page.locator('details[data-section="timing"]')).toHaveAttribute('open');
+  });
+
+  test('Plain shows color controls instead of photo controls', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('[data-theme-card="plain"]').click();
+    await page.locator('details[data-section="appearance"] summary').click();
+    await expect(page.getByRole('group', { name: 'Background color' })).toBeVisible();
+    await expect(page.getByLabel('Photo dimming')).toBeHidden();
+    await swatch(page, 'Background color', 'Cream').click();
+    await expect(page.locator('[data-theme-card="plain"] [data-card-name]')).toHaveText(
+      'Custom Plain',
+    );
+    // Automatic foreground flips to dark on a light background.
+    await expect(page.locator('[data-timer-app]')).toHaveCSS('color', 'rgb(36, 36, 36)');
+  });
+
+  test('warns about low contrast without overwriting the choice', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('details[data-section="appearance"] summary').click();
+    await swatch(page, 'Text color', 'Charcoal').click();
+    await expect(page.locator('[data-contrast-warning]')).toBeVisible();
+    await expect(page.locator('[data-timer-app]')).toHaveClass(/is-low-contrast/);
+    await expect(page.getByRole('radio', { name: 'Charcoal' })).toBeChecked();
+  });
+});
+
+test.describe('reload without theme flash', () => {
+  async function chooseRain(page: Page) {
+    await open(page);
+    await openSettings(page);
+    await page.locator('[data-theme-card="rain"]').click();
+    await page.keyboard.press('Escape');
+  }
+
+  test('before the timer script runs, the default photo and countdown stay hidden', async ({
+    page,
+  }) => {
+    await chooseRain(page);
+    // Block the timer script to observe what the boot step alone renders.
+    await page.route('**/_astro/*.js', (route) => route.abort());
+    await page.reload();
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-boot-theme', 'rain');
+    await expect(html).toHaveAttribute('data-boot-background', 'rain-window');
+    await expect(
+      page.locator('.bg-layer.is-ssr[data-background-id="love-apple-kitchen"]'),
+    ).toBeHidden();
+    await expect(page.locator('.timer-core')).toHaveCSS('visibility', 'hidden');
+    // Backdrop color already matches the restored theme.
+    await expect(page.locator('[data-timer-app]')).toHaveCSS('--timer-bg', '#182521');
+  });
+
+  test('after hydration the saved photo is shown and the default layer is gone', async ({
+    page,
+  }) => {
+    await chooseRain(page);
+    await page.reload();
+    await page.clock.resume(); // let decode + crossfade frames run in real time
+    await expect(page.locator('.bg-layer.is-active')).toHaveAttribute(
+      'data-background-id',
+      'rain-window',
+    );
+    await expect(page.locator('.bg-layer[data-background-id="love-apple-kitchen"]')).toHaveCount(0);
+    await expect(page.locator('.timer-core')).toHaveCSS('visibility', 'visible');
+    await expect(page.locator('html')).not.toHaveAttribute('data-boot-theme');
+  });
+
+  test('first visit renders the default photo with no boot markers', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('html')).not.toHaveAttribute('data-restoring');
+    await expect(page.locator('.bg-layer.is-active')).toHaveAttribute(
+      'data-background-id',
+      'love-apple-kitchen',
+    );
+  });
+});
+
+test.describe('slow photo loading', () => {
+  test('never shows the previous theme photo under a new theme', async ({ page }) => {
+    await open(page);
+    await page.clock.resume();
+    await openSettings(page);
+    await page.locator('[data-theme-card="forest"]').click();
+    await expect(page.locator('.bg-layer.is-active')).toHaveAttribute(
+      'data-background-id',
+      'forest-stream',
+    );
+    // Office photos arrive slowly.
+    await page.route('**/*office-landscape*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      await route.continue();
+    });
+    await page.locator('[data-theme-card="office"]').click();
+    await page.waitForTimeout(1_200);
+    // Immediate (non-retrying) check, before the slow photo arrives.
+    const staleLayers = page.locator('.bg-layer.is-active[data-background-id="forest-stream"]');
+    expect(await staleLayers.count()).toBe(0);
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'office');
+    await expect(page.locator('.bg-layer.is-active')).toHaveAttribute(
+      'data-background-id',
+      'office-city',
+      { timeout: 10_000 },
+    );
+  });
+});
+
+test.describe('mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('settings drawer is full width', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    const box = await page.locator('[data-settings]').boundingBox();
+    expect(box?.width).toBeCloseTo(390, 0);
+  });
+
+  test('180:00 fits a 320px screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page);
+    await openSettings(page);
+    await page.locator('details[data-section="timing"] summary').click();
+    const focus = page.getByLabel('Focus', { exact: true });
+    await focus.fill('180');
+    await focus.press('Enter');
+    await page.keyboard.press('Escape');
+    await expect(countdown(page)).toHaveText('180:00');
+    const box = await countdown(page).boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= 320).toBe(true);
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(320);
+  });
+});

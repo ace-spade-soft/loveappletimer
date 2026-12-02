@@ -1,0 +1,317 @@
+---
+/**
+ * Theme-first settings drawer (docs/UI-UX.md "Settings"). Static markup; the
+ * settings controller projects state onto these controls and writes changes.
+ */
+import Icon from '../common/Icon.astro';
+import LegalLinks from '../common/LegalLinks.astro';
+import { BACKGROUNDS, FOREGROUND_PRESETS, PLAIN_COLOR_PRESETS } from '../../config/backgrounds.ts';
+import { TIMING_BOUNDS } from '../../config/defaults.ts';
+import { CLOCK_FONTS } from '../../config/fonts.ts';
+import { SLOGANS } from '../../config/slogans.ts';
+import { AMBIENT_SOUNDS, NOTIFICATION_SOUNDS } from '../../config/sounds.ts';
+import { THEMES } from '../../config/themes.ts';
+import type { BackgroundSources } from '../../lib/backgrounds/images.ts';
+
+export interface Props {
+  sources: readonly BackgroundSources[];
+}
+
+const { sources } = Astro.props;
+const thumb = (id: string) => sources.find((s) => s.id === id)?.thumbnail;
+const photos = BACKGROUNDS.filter((bg) => bg.kind === 'photo');
+
+const timingFields = [
+  { field: 'focusMinutes', label: 'Focus', unit: 'min' },
+  { field: 'shortBreakMinutes', label: 'Short break', unit: 'min' },
+  { field: 'longBreakMinutes', label: 'Long break', unit: 'min' },
+  { field: 'sessionsPerCycle', label: 'Focus sessions per cycle', unit: '' },
+] as const;
+---
+
+<dialog class="settings" data-settings aria-labelledby="settings-title">
+  <div class="settings-panel">
+    <header class="settings-header">
+      <div>
+        <h2 id="settings-title">Make it yours.</h2>
+        <p class="settings-subtitle">Find your perfect focus environment.</p>
+      </div>
+      <button type="button" class="icon-button" data-settings-close aria-label="Close settings">
+        <Icon name="x" />
+      </button>
+    </header>
+
+    <fieldset class="theme-grid">
+      <legend class="visually-hidden">Theme</legend>
+      {THEMES.map((theme) => (
+        <label class="theme-card" data-theme-card={theme.id} data-theme={theme.id}>
+          <input type="radio" name="theme" value={theme.id} class="visually-hidden" />
+          <span class="theme-card-art">
+            {thumb(theme.appearance.backgroundId) && (
+              <img
+                src={thumb(theme.appearance.backgroundId)}
+                alt=""
+                width="320"
+                height="180"
+                loading="lazy"
+                decoding="async"
+                data-card-thumb
+              />
+            )}
+            <span class="theme-card-clock" data-card-clock aria-hidden="true">
+              {String(theme.timer.focusMinutes).padStart(2, '0')}:00
+            </span>
+            <span class="theme-card-check" aria-hidden="true">
+              ✓
+            </span>
+          </span>
+          <span class="theme-card-name" data-card-name>
+            {theme.name}
+          </span>
+          <span class="theme-card-rhythm" data-card-rhythm>
+            {theme.timer.focusMinutes} · {theme.timer.shortBreakMinutes} ·{' '}
+            {theme.timer.longBreakMinutes}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+
+    <div class="settings-sections">
+      <details name="settings-section" class="settings-section" data-section="appearance">
+        <summary>Appearance</summary>
+        <div class="section-body">
+          <fieldset class="field" data-photo-only>
+            <legend>Background</legend>
+            <div class="background-grid">
+              {photos.map((bg) => (
+                <label class="background-option">
+                  <input type="radio" name="backgroundId" value={bg.id} class="visually-hidden" />
+                  <img
+                    src={thumb(bg.id)}
+                    alt=""
+                    width="320"
+                    height="180"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>{bg.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="field" data-plain-only hidden>
+            <legend>Background color</legend>
+            <div class="swatches">
+              {PLAIN_COLOR_PRESETS.map((preset) => (
+                <label class="swatch">
+                  <input
+                    type="radio"
+                    name="backgroundColor"
+                    value={preset.value}
+                    class="visually-hidden"
+                  />
+                  <span class="swatch-color" data-swatch={preset.value} />
+                  <span class="visually-hidden">{preset.name}</span>
+                </label>
+              ))}
+              <label class="swatch swatch-custom">
+                <input type="color" name="backgroundColorCustom" value="#171717" />
+                <span class="visually-hidden">Custom background color</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="clock-font">Clock font</label>
+            <select id="clock-font" name="clockFontId">
+              {CLOCK_FONTS.map((font) => (
+                <option value={font.id}>{font.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div class="field" data-photo-only>
+            <label for="overlay">
+              Photo dimming{' '}
+              <output for="overlay" data-overlay-output>
+                0%
+              </output>
+            </label>
+            <input id="overlay" type="range" name="overlayOpacity" min="0" max="80" step="5" />
+          </div>
+
+          <fieldset class="field">
+            <legend>Text color</legend>
+            <div class="swatches">
+              <label class="swatch swatch-auto">
+                <input type="radio" name="foregroundColor" value="auto" class="visually-hidden" />
+                <span class="swatch-color">Auto</span>
+                <span class="visually-hidden">Automatic</span>
+              </label>
+              {FOREGROUND_PRESETS.map((preset) => (
+                <label class="swatch">
+                  <input
+                    type="radio"
+                    name="foregroundColor"
+                    value={preset.value}
+                    class="visually-hidden"
+                  />
+                  <span class="swatch-color" data-swatch={preset.value} />
+                  <span class="visually-hidden">{preset.name}</span>
+                </label>
+              ))}
+              <label class="swatch swatch-custom">
+                <input type="color" name="foregroundColorCustom" value="#FFFFFF" />
+                <span class="visually-hidden">Custom text color</span>
+              </label>
+            </div>
+            <p class="field-warning" data-contrast-warning role="status" hidden>
+              Low contrast: the timer may be hard to read. A soft backing is added behind the text
+              and controls.
+            </p>
+          </fieldset>
+        </div>
+      </details>
+
+      <details name="settings-section" class="settings-section" data-section="timing">
+        <summary>Timing</summary>
+        <div class="section-body">
+          {timingFields.map(({ field, label, unit }) => (
+            <div class="field stepper-field">
+              <label for={`timing-${field}`}>{label}</label>
+              <div class="stepper">
+                <button
+                  type="button"
+                  class="stepper-button"
+                  data-step={field}
+                  data-delta="-1"
+                  aria-label={`Decrease ${label.toLowerCase()}`}
+                >
+                  −
+                </button>
+                <input
+                  id={`timing-${field}`}
+                  type="number"
+                  inputmode="numeric"
+                  name={field}
+                  min={TIMING_BOUNDS[field].min}
+                  max={TIMING_BOUNDS[field].max}
+                  step="1"
+                />
+                <button
+                  type="button"
+                  class="stepper-button"
+                  data-step={field}
+                  data-delta="1"
+                  aria-label={`Increase ${label.toLowerCase()}`}
+                >
+                  +
+                </button>
+                {unit && <span class="stepper-unit">{unit}</span>}
+              </div>
+            </div>
+          ))}
+          <p class="field-note" data-cycle-total></p>
+          <p class="field-note">
+            Changes apply from the next session. A countdown in progress keeps going.
+          </p>
+          <label class="toggle">
+            <input type="checkbox" name="keepAwake" />
+            <span>Keep screen awake while the timer runs</span>
+          </label>
+          <p class="field-note">Where your browser supports it.</p>
+        </div>
+      </details>
+
+      <details name="settings-section" class="settings-section" data-section="sound">
+        <summary>Sound</summary>
+        <div class="section-body">
+          <div class="field">
+            <label for="ambient-sound">Ambient sound</label>
+            <select id="ambient-sound" name="ambientSoundId">
+              {AMBIENT_SOUNDS.map((sound) => (
+                <option value={sound.id}>{sound.name}</option>
+              ))}
+            </select>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" name="ambientMuted" />
+            <span>Mute ambient sound</span>
+          </label>
+          <div class="field">
+            <label for="ambient-volume">
+              Ambient volume <output for="ambient-volume" data-ambient-volume-output></output>
+            </label>
+            <input
+              id="ambient-volume"
+              type="range"
+              name="ambientVolume"
+              min="0"
+              max="100"
+              step="5"
+            />
+          </div>
+          <div class="field">
+            <label for="notification-sound">Session alert</label>
+            <select id="notification-sound" name="notificationSoundId">
+              {NOTIFICATION_SOUNDS.map((sound) => (
+                <option value={sound.id}>{sound.name}</option>
+              ))}
+            </select>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" name="notificationEnabled" />
+            <span>Play session alerts</span>
+          </label>
+          <div class="field">
+            <label for="notification-volume">
+              Alert volume{' '}
+              <output for="notification-volume" data-notification-volume-output></output>
+            </label>
+            <input
+              id="notification-volume"
+              type="range"
+              name="notificationVolume"
+              min="0"
+              max="100"
+              step="5"
+            />
+          </div>
+        </div>
+      </details>
+
+      <details name="settings-section" class="settings-section" data-section="slogans">
+        <summary>Slogans</summary>
+        <div class="section-body">
+          <label class="toggle">
+            <input type="checkbox" name="slogansEnabled" />
+            <span>Show slogans</span>
+          </label>
+          <fieldset class="field slogan-list">
+            <legend class="visually-hidden">Slogans to rotate</legend>
+            {SLOGANS.map((slogan) => (
+              <label class="checkbox">
+                <input type="checkbox" name="slogan" value={slogan.id} />
+                <span>{slogan.text}</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+      </details>
+    </div>
+
+    <button
+      type="button"
+      class="button button-secondary restore-button"
+      data-restore-theme
+      disabled
+    >
+      Restore theme defaults
+    </button>
+
+    <footer class="settings-footer">
+      <LegalLinks newTab />
+    </footer>
+  </div>
+</dialog>

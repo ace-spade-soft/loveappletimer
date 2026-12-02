@@ -11,7 +11,7 @@ No production rights clearance is asserted by this inventory. Keep references se
 | Social card public/social/love-apple-timer.jpg | 1200x630 crop of provisional Love Apple background | Provisional; replace with a dedicated card before launch |
 | Five environmental loops | Not yet sourced | Pending; reject static-like prototypes |
 | Colored noise | Proposed local synthesis | Pending implementation and QA |
-| Inter, Outfit, Cormorant Garamond, IBM Plex Mono, DM Sans | Proposed self-hosted font families | Obtain official files and verify exact licenses, include notices |
+| Inter, Outfit, Cormorant Garamond, IBM Plex Mono, DM Sans | Fontsource 5.3.0 builds (npm @fontsource/*) of the official families, Latin WOFF2 subsets, unmodified; in src/assets/fonts/ with OFL texts in src/assets/fonts/licenses/ | SIL OFL 1.1 verified per package; notices bundled in repo. Before release, make the notices reachable from the site |
 | Lucide icons | lucide-static v1.86.0, ISC license; nine SVG paths copied inline in src/components/common/Icon.astro; license at src/components/common/icons/LUCIDE-LICENSE.txt | License verified (ISC); bundle notice before release |
 | Tomato symbol, wordmark, favicon | Generated design references; provisional hand-coded SVG placeholder in TomatoMark.astro, public/favicon.svg and the custom tomato utility icon | Final vector and rights review pending |
 | Editorial illustrations/social cards | Not yet produced | Pending |

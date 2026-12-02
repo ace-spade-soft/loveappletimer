@@ -1,0 +1,40 @@
+---
+import { getBackground } from '../../config/backgrounds.ts';
+import { BACKGROUND_SIZES, type BackgroundSources } from '../../lib/backgrounds/images.ts';
+
+export interface Props {
+  backgroundId: string;
+  sources: readonly BackgroundSources[];
+}
+
+const { backgroundId, sources } = Astro.props;
+const initial =
+  getBackground(backgroundId)?.kind === 'photo'
+    ? sources.find((s) => s.id === backgroundId)
+    : undefined;
+---
+
+<div class="backdrop" data-backdrop aria-hidden="true">
+  {initial && (
+    <picture class="bg-layer is-active is-ssr" data-background-id={initial.id}>
+      <source type="image/avif" srcset={initial.avif} sizes={BACKGROUND_SIZES} />
+      <source type="image/webp" srcset={initial.webp} sizes={BACKGROUND_SIZES} />
+      <img
+        src={initial.fallback}
+        alt=""
+        width={initial.width}
+        height={initial.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+  )}
+  <div class="backdrop-overlay"></div>
+  <div class="backdrop-scrim"></div>
+</div>
+<script
+  type="application/json"
+  id="background-data"
+  set:html={JSON.stringify({ sizes: BACKGROUND_SIZES, sources })}
+/>

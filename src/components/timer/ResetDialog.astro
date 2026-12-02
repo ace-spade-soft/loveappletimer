@@ -1,0 +1,19 @@
+<dialog
+  class="confirm-dialog"
+  data-reset-dialog
+  aria-labelledby="reset-title"
+  aria-describedby="reset-desc"
+>
+  <form method="dialog">
+    <h2 id="reset-title">Reset the timer?</h2>
+    <p id="reset-desc">This ends the current cycle and returns to the first focus session.</p>
+    <div class="confirm-actions">
+      <button type="submit" value="cancel" class="button button-secondary" autofocus>
+        Keep going
+      </button>
+      <button type="submit" value="reset" class="button button-primary">
+        Reset
+      </button>
+    </div>
+  </form>
+</dialog>

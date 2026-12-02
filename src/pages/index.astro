@@ -14,8 +14,9 @@ import { validateThemeRegistry } from '../lib/themes/index.ts';
 
 // Fail the build on an invalid theme registry.
 const registryErrors = validateThemeRegistry();
-if (registryErrors.length > 0)
+if (registryErrors.length > 0) {
   throw new Error(`Invalid theme registry:\n${registryErrors.join('\n')}`);
+}
 
 const path = '/';
 const title = 'Free Online Pomodoro Timer | LoveAppleTimer';
@@ -31,13 +32,9 @@ const jsonLd = buildGraph([
 ---
 
 <TimerLayout seo={{ title, description, path, jsonLd }}>
-  <TimerShell
-    heading="Free Online Pomodoro Timer"
-    sessionLabel="Focus"
-    countdown="25:00"
-    slogan="Fall in love with focus."
-  />
-  <section class="below-fold" aria-label="About Love Apple Timer">
+  <TimerShell page={{ kind: 'home' }} />
+  <section class="below-fold" aria-labelledby="page-heading">
+    <h1 id="page-heading">Free Online Pomodoro Timer</h1>
     <p>{description}</p>
     <ExploreLinks />
   </section>

@@ -29,3 +29,25 @@ export function highestContrast(background: string, candidates: readonly string[
   }
   return best;
 }
+
+function toHex(channels: readonly number[]): string {
+  return `#${channels
+    .map((c) =>
+      Math.round(Math.min(255, Math.max(0, c)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
+    .toUpperCase()}`;
+}
+
+/** Composites `top` over `base` at the given opacity (0–1). */
+export function mix(base: string, top: string, opacity: number): string {
+  const a = hexToRgb(base);
+  const b = hexToRgb(top);
+  return toHex(a.map((c, i) => c * (1 - opacity) + (b[i] ?? 0) * opacity));
+}
+
+export function invert(hex: string): string {
+  return toHex(hexToRgb(hex).map((c) => 255 - c));
+}

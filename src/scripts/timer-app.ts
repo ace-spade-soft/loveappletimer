@@ -1,0 +1,403 @@
+/**
+ * Timer page entry point: restores state, runs the timer controller and
+ * projects state onto the server-rendered markup.
+ */
+import { getBackground } from '../config/backgrounds.ts';
+import { getSloganText } from '../config/slogans.ts';
+import { initialSlogan, pickNextSlogan, visibleSloganId } from '../lib/slogans.ts';
+import { initializeState, effectiveTiming, type PageContext } from '../lib/state/init.ts';
+import { createAppStore } from '../lib/state/store.ts';
+import { parseState, STORAGE_KEY, type PersistedState } from '../lib/storage/schema.ts';
+import { createStateStorage, getBrowserStorage } from '../lib/storage/storage.ts';
+import { isLowContrast, themeCssVars } from '../lib/themes/appearance.ts';
+import {
+  getThemeDisplayName,
+  getThemeOrDefault,
+  hasOverrides,
+  resolveTheme,
+  restoreThemeDefaults,
+  updateThemeOverrides,
+} from '../lib/themes/index.ts';
+import { createTimerController } from '../lib/timer/controller.ts';
+import {
+  formatCountdown,
+  isCycleUnderway,
+  type SessionCompletion,
+  type SessionType,
+  type TimerState,
+} from '../lib/timer/engine.ts';
+import type { TimingConfig } from '../types/theme.ts';
+import type { AppActions, ResolvedView } from './app-context.ts';
+import { initSettings } from './settings-controller.ts';
+
+const SESSION_LABELS: Record<SessionType, string> = {
+  focus: 'Focus',
+  'short-break': 'Short Break',
+  'long-break': 'Long Break',
+};
+
+const ANNOUNCEMENTS: Record<SessionType, string> = {
+  focus: 'Focus session started.',
+  'short-break': 'Short break started.',
+  'long-break': 'Long break started.',
+};
+
+interface BackgroundData {
+  sizes: string;
+  sources: {
+    id: string;
+    avif: string;
+    webp: string;
+    fallback: string;
+    width: number;
+    height: number;
+  }[];
+}
+
+function required<T extends Element>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
+  if (!element) throw new Error(`Missing element ${selector}`);
+  return element;
+}
+
+const root = required<HTMLElement>(document, '[data-timer-app]');
+const page = JSON.parse(root.dataset['page'] ?? '{"kind":"home"}') as PageContext;
+const backgroundData = JSON.parse(
+  required<HTMLScriptElement>(document, '#background-data').textContent ?? '{}',
+) as BackgroundData;
+
+const els = {
+  countdown: required<HTMLElement>(root, '[data-countdown]'),
+  label: required<HTMLElement>(root, '[data-session-label]'),
+  announcer: required<HTMLElement>(root, '[data-session-announcer]'),
+  slogan: required<HTMLElement>(root, '[data-slogan]'),
+  start: required<HTMLButtonElement>(root, '[data-action="start"]'),
+  pause: required<HTMLButtonElement>(root, '[data-action="pause"]'),
+  reset: required<HTMLButtonElement>(root, '[data-action="reset"]'),
+  mute: required<HTMLButtonElement>(root, '[data-action="mute"]'),
+  settings: required<HTMLButtonElement>(root, '[data-action="settings"]'),
+  backdrop: required<HTMLElement>(root, '[data-backdrop]'),
+  resetDialog: required<HTMLDialogElement>(root, '[data-reset-dialog]'),
+};
+
+const baseTitle = document.title;
+const writerId =
+  typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Math.random()).slice(2);
+const storage = createStateStorage(getBrowserStorage());
+const init = initializeState(storage.load().state, page, Date.now());
+const routeThemeId = page.kind === 'landing' ? getThemeOrDefault(page.themeId).id : null;
+
+/** The route preset applies only while its own theme is selected. */
+function presetFor(state: PersistedState): Partial<TimingConfig> | undefined {
+  return routeThemeId && state.theme.activeThemeId === routeThemeId ? init.preset : undefined;
+}
+
+const store = createAppStore({ initial: init.state, storage, writerId });
+store.update((s) => ({ ...s })); // persist reconciled/initialized state
+
+function view(state: PersistedState, themeId: string): ResolvedView {
+  const overrides = state.theme.overrides[themeId];
+  const preset = themeId === state.theme.activeThemeId ? presetFor(state) : undefined;
+  const { theme, config } = resolveTheme(themeId, overrides, preset);
+  return {
+    theme,
+    config,
+    displayName: getThemeDisplayName(themeId, overrides, preset),
+    hasOverrides: hasOverrides(overrides),
+  };
+}
+
+const initialTimer = init.state.timer;
+if (!initialTimer) throw new Error('Timer state was not initialized.');
+
+const controller = createTimerController({
+  state: initialTimer,
+  clock: { now: () => Date.now() },
+  scheduler: {
+    setTimeout: (cb, ms) => window.setTimeout(cb, ms),
+    clearTimeout: (handle) => window.clearTimeout(handle as number),
+  },
+  selectSlogan: (current) => pickNextSlogan(store.get().global.enabledSloganIds, current),
+  listeners: {
+    // Adopted cross-tab state is not written back, avoiding write ping-pong.
+    onState: (timer, reason) =>
+      reason === 'replace'
+        ? store.updateLocal((s) => ({ ...s, timer }))
+        : store.update((s) => ({ ...s, timer })),
+    onTick: (remainingMs, timer) => renderCountdown(remainingMs, timer),
+    onCompletions: (_all, live) => announce(live),
+  },
+});
+
+function applyTiming(): void {
+  const state = store.get();
+  controller.applyConfig(effectiveTiming(state, presetFor(state)));
+}
+
+// ---- Rendering --------------------------------------------------------------
+
+function renderCountdown(remainingMs: number, timer: TimerState): void {
+  const text = formatCountdown(remainingMs);
+  els.countdown.textContent = text;
+  els.countdown.classList.toggle('is-long', text.length > 5);
+  document.title =
+    timer.status === 'idle'
+      ? baseTitle
+      : `${text} · ${SESSION_LABELS[timer.sessionType]} | LoveAppleTimer`;
+}
+
+function renderTimer(timer: TimerState): void {
+  els.label.textContent = SESSION_LABELS[timer.sessionType];
+  els.start.disabled = timer.status === 'running';
+  els.pause.disabled = timer.status !== 'running';
+  els.reset.disabled = timer.status === 'idle';
+  renderCountdown(controller.getRemainingMs(), timer);
+}
+
+function announce(live: SessionCompletion | null): void {
+  if (!live) return;
+  els.announcer.textContent = ANNOUNCEMENTS[live.nextSessionType];
+}
+
+let backgroundToken = 0;
+/** Photos loading or loaded in hidden layers (prefetched on theme-card hover/focus). */
+const prepared = new Map<string, { picture: HTMLPictureElement; ready: Promise<void> }>();
+
+/** Wait at most this long for a new photo so font, colors and photo change together. */
+const THEME_SWAP_WAIT_MS = 600;
+
+function buildPicture(id: string): HTMLPictureElement | null {
+  const source = backgroundData.sources.find((s) => s.id === id);
+  if (!source) return null;
+  const picture = document.createElement('picture');
+  picture.className = 'bg-layer';
+  picture.dataset['backgroundId'] = id;
+  for (const [type, srcset] of [
+    ['image/avif', source.avif],
+    ['image/webp', source.webp],
+  ] as const) {
+    const el = document.createElement('source');
+    el.type = type;
+    el.srcset = srcset;
+    el.sizes = backgroundData.sizes;
+    picture.append(el);
+  }
+  const img = document.createElement('img');
+  img.alt = '';
+  img.width = source.width;
+  img.height = source.height;
+  img.decoding = 'async';
+  img.src = source.fallback;
+  picture.append(img);
+  return picture;
+}
+
+/** Inserts a hidden layer for a photo and starts loading it. */
+function prepare(id: string): { picture: HTMLPictureElement; ready: Promise<void> } | null {
+  const existing = prepared.get(id);
+  if (existing) return existing;
+  const picture = buildPicture(id);
+  if (!picture) return null;
+  els.backdrop.insertBefore(picture, els.backdrop.querySelector('.backdrop-overlay'));
+  const ready = (picture.querySelector('img')?.decode() ?? Promise.resolve()).catch(() => {
+    // Decoding can fail transiently; the image still displays once loaded.
+  });
+  const entry = { picture, ready };
+  prepared.set(id, entry);
+  return entry;
+}
+
+function prefetchBackground(id: string): void {
+  const active = els.backdrop.querySelector<HTMLElement>('.bg-layer.is-active');
+  if (getBackground(id)?.kind === 'photo' && active?.dataset['backgroundId'] !== id) prepare(id);
+}
+
+function retire(layer: HTMLElement | null): void {
+  if (!layer) return;
+  layer.classList.remove('is-active');
+  window.setTimeout(() => layer.remove(), 450);
+}
+
+/** Crossfades to a background; resolves once the new photo is decoded (or immediately). */
+function showBackground(backgroundId: string): Promise<void> {
+  const current = els.backdrop.querySelector<HTMLElement>('.bg-layer.is-active');
+  const isPhoto = getBackground(backgroundId)?.kind === 'photo';
+  if (current?.dataset['backgroundId'] === backgroundId) return Promise.resolve();
+  const token = ++backgroundToken;
+
+  if (!isPhoto) {
+    retire(current);
+    return Promise.resolve();
+  }
+  const entry = prepare(backgroundId);
+  if (!entry) return Promise.resolve();
+  return entry.ready.then(() => {
+    if (token !== backgroundToken) return;
+    prepared.delete(backgroundId);
+    requestAnimationFrame(() => {
+      entry.picture.classList.add('is-active');
+      retire(current);
+    });
+  });
+}
+
+let themeToken = 0;
+let hydrated = false;
+
+function applyThemeVars(state: PersistedState): void {
+  const { config } = view(state, state.theme.activeThemeId);
+  root.dataset['theme'] = state.theme.activeThemeId;
+  for (const [name, value] of Object.entries(themeCssVars(config))) {
+    root.style.setProperty(name, value);
+  }
+  root.classList.toggle('is-low-contrast', isLowContrast(config));
+}
+
+function renderTheme(state: PersistedState): void {
+  const backgroundId = view(state, state.theme.activeThemeId).config.appearance.backgroundId;
+
+  if (!hydrated) {
+    // Restoring: drop a server-rendered default photo that is not the saved one
+    // (it was hidden by the boot script), apply colors now and reveal the text.
+    hydrated = true;
+    const ssr = els.backdrop.querySelector<HTMLElement>('.bg-layer.is-ssr');
+    if (ssr && ssr.dataset['backgroundId'] !== backgroundId) ssr.remove();
+    applyThemeVars(state);
+    void showBackground(backgroundId);
+    const html = document.documentElement;
+    html.removeAttribute('data-restoring');
+    html.removeAttribute('data-boot-theme');
+    html.removeAttribute('data-boot-background');
+    return;
+  }
+
+  const token = ++themeToken;
+  const ready = showBackground(backgroundId).then(() => true);
+  const timeout = new Promise<boolean>((resolve) =>
+    window.setTimeout(() => resolve(false), THEME_SWAP_WAIT_MS),
+  );
+  void Promise.race([ready, timeout]).then((photoReady) => {
+    if (token !== themeToken) return;
+    applyThemeVars(store.get());
+    if (!photoReady) {
+      // Never show the previous theme's photo under the new theme: fade to the
+      // new theme's color until its photo arrives.
+      const active = els.backdrop.querySelector<HTMLElement>('.bg-layer.is-active');
+      if (active && active.dataset['backgroundId'] !== backgroundId) retire(active);
+    }
+  });
+}
+
+function renderGlobal(state: PersistedState): void {
+  const muted = state.global.ambientMuted;
+  els.mute.setAttribute('aria-pressed', String(muted));
+  els.mute.setAttribute('aria-label', 'Mute ambient sound');
+  required<HTMLElement>(els.mute, '[data-icon-muted]').hidden = !muted;
+  required<HTMLElement>(els.mute, '[data-icon-unmuted]').hidden = muted;
+
+  const { global, timer } = state;
+  const enabled = global.enabledSloganIds;
+  const sloganId =
+    visibleSloganId(global, timer?.sloganId ?? null) ??
+    (global.slogansEnabled ? initialSlogan(enabled) : null);
+  const text = getSloganText(sloganId);
+  els.slogan.hidden = text === null;
+  if (text !== null && els.slogan.textContent !== text) els.slogan.textContent = text;
+}
+
+function render(state: PersistedState, previous?: PersistedState): void {
+  if (!previous || state.theme !== previous.theme) {
+    renderTheme(state);
+  }
+  if (
+    !previous ||
+    state.global !== previous.global ||
+    state.timer?.sloganId !== previous.timer?.sloganId
+  ) {
+    renderGlobal(state);
+  }
+  if (state.timer && (!previous || state.timer !== previous.timer)) renderTimer(state.timer);
+}
+
+store.subscribe(render);
+render(store.get());
+announce(null);
+
+// ---- Actions ----------------------------------------------------------------
+
+els.start.addEventListener('click', () => controller.start());
+els.pause.addEventListener('click', () => controller.pause());
+els.reset.addEventListener('click', () => {
+  if (isCycleUnderway(controller.getState())) {
+    els.resetDialog.returnValue = '';
+    els.resetDialog.showModal();
+  } else {
+    doReset();
+  }
+});
+els.resetDialog.addEventListener('close', () => {
+  if (els.resetDialog.returnValue === 'reset') doReset();
+});
+
+function doReset(): void {
+  const state = store.get();
+  controller.reset(effectiveTiming(state, presetFor(state)));
+}
+
+els.mute.addEventListener('click', () => {
+  actions.editGlobal({ ambientMuted: !store.get().global.ambientMuted });
+});
+
+const actions: AppActions = {
+  getState: () => store.get(),
+  resolveActive: () => view(store.get(), store.get().theme.activeThemeId),
+  resolveTheme: (themeId) => view(store.get(), themeId),
+  selectTheme(themeId) {
+    const id = getThemeOrDefault(themeId).id;
+    store.update((s) =>
+      s.theme.activeThemeId === id ? s : { ...s, theme: { ...s.theme, activeThemeId: id } },
+    );
+    applyTiming();
+  },
+  editTheme(patch) {
+    store.update((s) => ({
+      ...s,
+      theme: updateThemeOverrides(s.theme, s.theme.activeThemeId, patch),
+    }));
+    if (patch.timer) applyTiming();
+  },
+  restoreTheme() {
+    store.update((s) => ({ ...s, theme: restoreThemeDefaults(s.theme, s.theme.activeThemeId) }));
+    applyTiming();
+  },
+  editGlobal(patch) {
+    store.update((s) => ({ ...s, global: { ...s.global, ...patch } }));
+  },
+  prefetchTheme(themeId) {
+    prefetchBackground(view(store.get(), themeId).config.appearance.backgroundId);
+  },
+  subscribe: (listener) => store.subscribe(listener),
+};
+
+initSettings({
+  dialog: required<HTMLDialogElement>(root, '[data-settings]'),
+  opener: els.settings,
+  actions,
+});
+
+for (const button of [els.mute, els.settings]) button.disabled = false;
+
+// ---- Reconciliation and cross-tab sync --------------------------------------
+
+const reconcile = () => controller.reconcile();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') reconcile();
+});
+window.addEventListener('pageshow', reconcile);
+window.addEventListener('focus', reconcile);
+window.addEventListener('storage', (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  const { state, status } = parseState(event.newValue);
+  if (status !== 'ok' || !store.adoptExternal(state)) return;
+  if (state.timer) controller.replaceState(state.timer);
+});

@@ -1,10 +1,17 @@
 .timer-page {
-  background: var(--timer-bg);
+  background: var(--color-charcoal);
+  color: var(--color-cream);
+}
+
+.timer-app {
   color: var(--timer-fg);
 }
 
+/* ---- Viewport ------------------------------------------------------------ */
+
 .timer-viewport {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
@@ -12,20 +19,86 @@
   padding: max(var(--space-6), env(safe-area-inset-top))
     max(var(--space-6), env(safe-area-inset-right)) max(var(--space-6), env(safe-area-inset-bottom))
     max(var(--space-6), env(safe-area-inset-left));
+  color: var(--timer-fg);
 }
 
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--timer-bg);
+}
+
+.bg-layer,
+.bg-layer img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bg-layer {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.bg-layer.is-active {
+  opacity: 1;
+}
+
+.bg-layer img {
+  /* object-position (portrait focal point) comes from /theme-vars.css. */
+  object-fit: cover;
+}
+
+.backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--timer-overlay, 0);
+}
+
+/* Gentle vignette behind the clock on photos only. */
+.backdrop-scrim {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, rgb(0 0 0 / 0.2), transparent 65%);
+}
+
+.backdrop:has(.bg-layer.is-active) .backdrop-scrim {
+  display: block;
+}
+
+/* Until the timer script restores saved state, hide text that would flash. */
+html[data-restoring] .timer-core,
+html[data-restoring] .timer-slogan {
+  visibility: hidden;
+}
+
+/* ---- Brand --------------------------------------------------------------- */
+
 .timer-brand {
+  position: relative;
   justify-self: start;
 }
 
-.timer-slogan {
-  margin: var(--space-1) 0 0;
-  font-size: 0.875rem;
-  font-style: italic;
-  color: var(--timer-fg-muted);
+.timer-brand .logo-wordmark {
+  font-size: 1.25rem;
 }
 
+.timer-slogan {
+  margin: 0;
+  font-size: 0.875rem;
+  font-style: italic;
+  transition: opacity 250ms ease;
+}
+
+/* ---- Timer core ---------------------------------------------------------- */
+
 .timer-core {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,38 +106,39 @@
   text-align: center;
 }
 
-.page-heading {
-  margin: 0 0 var(--space-4);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--timer-fg-muted);
-}
-
 .session-label {
   margin: 0;
+  font-family: var(--clock-font, var(--font-ui));
   font-size: 0.9375rem;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.35em;
   text-transform: uppercase;
+  /* Optical centering: trailing letter-spacing. */
+  padding-left: 0.35em;
 }
 
 .countdown {
   margin: 0;
-  font-family: var(--font-clock);
-  font-size: clamp(4.5rem, 22vw, 12.5rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 300;
+  font-family: var(--clock-font, var(--font-ui));
+  font-weight: var(--clock-weight, 300);
+  font-size: clamp(5.5rem, 26vw, 12.5rem);
+  font-variant-numeric: tabular-nums lining-nums;
   line-height: 1.05;
+  white-space: nowrap;
+}
+
+.countdown.is-long {
+  font-size: clamp(4.25rem, 20vw, 10.5rem);
 }
 
 .timer-controls {
   display: flex;
   gap: var(--space-6);
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
 }
 
 .control,
-.utility {
+.utility,
+.icon-button {
   display: inline-grid;
   place-items: center;
   width: 48px;
@@ -82,15 +156,26 @@
 
 .control:disabled,
 .utility:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: default;
 }
 
-.utility {
+.utility,
+.icon-button {
   border: 0;
 }
 
+@media (hover: hover) {
+  .control:not(:disabled):hover,
+  .utility:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+}
+
+/* ---- Utilities ----------------------------------------------------------- */
+
 .utility-controls {
+  position: relative;
   display: flex;
   justify-content: space-evenly;
   gap: var(--space-2);
@@ -98,25 +183,84 @@
 
 @media (min-width: 600px) {
   .utility-controls {
+    justify-self: end;
     justify-content: flex-end;
   }
 }
 
-/* Short landscape viewports: allow scrolling rather than clipping. */
-@media (max-height: 480px) {
-  .timer-viewport {
-    min-height: auto;
+/* ---- Low-contrast fallback: local backing, never overwriting the user's choice ---- */
+
+.is-low-contrast .timer-brand::before,
+.is-low-contrast .timer-core::before,
+.is-low-contrast .utility-controls::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.5rem -1rem;
+  border-radius: 1.5rem;
+  background: var(--contrast-scrim);
+  backdrop-filter: blur(6px);
+}
+
+.is-low-contrast .timer-core::before {
+  inset: 0 auto;
+  left: 50%;
+  width: min(100%, 36rem);
+  translate: -50% 0;
+  height: auto;
+  top: 18%;
+  bottom: 18%;
+}
+
+/* ---- Responsive ---------------------------------------------------------- */
+
+/* Portrait phones: timer group slightly above the midpoint. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .timer-core {
+    padding-bottom: 22dvh;
   }
 
   .countdown {
-    font-size: clamp(3.5rem, 18vh, 8rem);
+    font-size: clamp(4.5rem, 26vw, 7rem);
+  }
+
+  .countdown.is-long {
+    font-size: clamp(3.75rem, 20vw, 5.75rem);
   }
 }
+
+/* Short landscape viewports: compact, allow scrolling rather than clipping. */
+@media (max-height: 500px) {
+  .timer-viewport {
+    padding-top: max(var(--space-4), env(safe-area-inset-top));
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+
+  .countdown {
+    font-size: clamp(3.5rem, 24vh, 8rem);
+  }
+
+  .countdown.is-long {
+    font-size: clamp(3rem, 20vh, 6.5rem);
+  }
+
+  .timer-controls {
+    margin-top: var(--space-2);
+  }
+}
+
+/* ---- Below the fold ------------------------------------------------------ */
 
 .below-fold {
   max-width: 40rem;
   margin: 0 auto;
   padding: var(--space-8) var(--space-6);
+}
+
+.below-fold h1 {
+  margin-top: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
 }
 
 .explore ul {
@@ -130,4 +274,60 @@
 
 .timer-page .site-footer {
   padding: var(--space-4) var(--space-6) max(var(--space-6), env(safe-area-inset-bottom));
+}
+
+/* ---- Confirm dialog ------------------------------------------------------ */
+
+.confirm-dialog {
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: var(--space-6);
+  border: 0;
+  border-radius: 1rem;
+  background: var(--panel-bg, #242424);
+  color: #f7f3ee;
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.confirm-dialog p {
+  margin: 0 0 var(--space-6);
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-6);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button-primary {
+  border-color: #f7f3ee;
+  background: #f7f3ee;
+  color: #1c1917;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

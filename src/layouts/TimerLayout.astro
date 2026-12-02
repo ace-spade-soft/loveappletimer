@@ -2,14 +2,18 @@
 import BaseLayout from './BaseLayout.astro';
 import type { Props as SEOProps } from '../components/seo/SEOHead.astro';
 import '../styles/timer.css';
+import '../styles/settings.css';
 
 export interface Props {
   seo: SEOProps;
+  routeThemeId?: string | undefined;
 }
 
-const { seo } = Astro.props;
+const { seo, routeThemeId } = Astro.props;
 ---
 
-<BaseLayout seo={seo} bodyClass="timer-page">
+<BaseLayout seo={seo} bodyClass="timer-page" routeThemeId={routeThemeId}>
+  <script slot="head" is:inline src="/boot.js"></script>
+  <link slot="head" rel="stylesheet" href="/theme-vars.css" />
   <slot />
 </BaseLayout>
