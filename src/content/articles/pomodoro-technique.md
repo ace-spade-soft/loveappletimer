@@ -3,7 +3,7 @@ title: 'What Is the Pomodoro Technique? A Complete Guide'
 description: 'Where the Pomodoro Technique comes from, how a pomodoro works step by step, the standard cycle, how to adapt it and what research says about it.'
 heading: 'The Pomodoro Technique'
 kind: guide
-draft: true
+draft: false
 ---
 
 <!--

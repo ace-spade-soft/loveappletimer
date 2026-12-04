@@ -1,34 +1,34 @@
 ---
-draft: true
+draft: false
 ---
 
-<!--
-DRAFT. The sound description follows docs/AUDIO.md and must match the final
-licensed recording before this route is published.
--->
+This timer opens in our Rain environment: a cozy reading nook with a blanket, a candle and a warm mug, beside a window streaked with rain. Outside, misty evergreen hills fade into low clouds. Press the sound button and soft rainfall fills the room, steady and gentle, with no thunder.
 
-This timer opens in our Rain environment: a warm wooden room, a cup of coffee and a window streaked with rain, looking out over misty evergreens. Press the sound button to add soft rainfall, heard from indoors, against the glass: steady and gentle, with no thunder.
+## More than a rain video
+
+Rain videos are lovely, but they don't know when you should take a break. Here the rain and the timer work together:
+
+- **A real Pomodoro rhythm.** 25 minutes of focus, a 5-minute break, and a longer 15-minute break after every fourth session, all automatic.
+- **Your own lengths.** Prefer 40-minute sessions or a 10-minute break? Change any interval in the settings.
+- **Rain that stays on.** The rain keeps falling through breaks and pauses until you mute it, so starting a new session doesn't break the mood.
+- **A gentle cue.** A soft chime marks the end of each session, separate from the rain, and you can turn it off.
 
 ## How to use it
 
-1. **Press Start.** You begin with a 25-minute focus session.
-2. **Work on one thing** until the timer ends, then take the 5-minute break it starts for you.
-3. **Repeat.** After four focus sessions you get a longer 15-minute break, and the cycle begins again.
+1. Press **Start** to begin your first focus session.
+2. Turn on the rain with the sound button, and set the volume with the slider above it.
+3. Work on one task until the chime, then take the break the timer starts for you.
 
-Turn the rain on or off at any time with the sound button. It keeps playing through breaks and pauses until you mute it. Sound can only start after you interact with the page, which is how browsers handle audio.
+Browsers only allow sound after you interact with the page, so the rain starts when you press the sound button.
 
 ## Make it yours
 
-Open the settings to change the session lengths, the number of focus sessions before a long break, the clock font, the text color or how much the photo is dimmed. You can also swap the rain for another ambient sound or turn session alerts off. Your changes are saved in your browser and the theme becomes "Custom Rain". Restoring the theme's defaults takes you back to the original.
+Open the settings to change the clock font, the text color or how much the photo is dimmed, or to swap the rain for another sound. Your changes are saved in your browser, and the theme becomes "Custom Rain" until you restore its defaults.
 
-## When rain works well
+## Questions
 
-Many people like a steady background sound that covers small, unpredictable noises around them, like conversations, traffic or a busy home. Rain is a familiar, even sound that fades into the background once you start working. If you find it distracting, try brown noise or no sound at all: the best focus environment is the one that works for you.
+**Is it free?** Yes. There's no account or sign-up.
 
-## Good to know
+**Will the timer stop if I switch tabs?** No. It keeps time while you work in other tabs, and catches up if the browser pauses the page. Browsers can delay sounds in background tabs or while the device sleeps, so keep the tab open if you rely on hearing the chime.
 
-- No account or sign-up is needed, and the timer is free.
-- If you leave this page, your timer keeps running and is still there when you come back.
-- Browsers can delay or silence alerts while a tab is in the background or the device is asleep, so keep the tab open if you rely on hearing the end of a session.
-
-New to the method? Read our guide to [the Pomodoro Technique](/pomodoro-technique), or discover [why a tomato was once called a love apple](/love-apple).
+**Can I use rain with a different background?** Yes. Every theme lets you choose any of the ambient sounds.

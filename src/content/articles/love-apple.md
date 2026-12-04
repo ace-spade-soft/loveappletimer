@@ -3,7 +3,7 @@ title: 'Why Is a Tomato Called a Love Apple?'
 description: 'How the tomato reached Europe, became the golden apple of Italy and the love apple of France and England, and why nobody is quite sure where the love came from.'
 heading: 'The Story of the Love Apple'
 kind: guide
-draft: true
+draft: false
 ---
 
 <!--

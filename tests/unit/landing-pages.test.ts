@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LANDING_PAGES } from '../../src/config/landing-pages.ts';
+import { LANDING_PAGES, themeRoutes } from '../../src/config/landing-pages.ts';
 import { validateLandingPages } from '../../src/lib/seo/landing-validation.ts';
 import type { TimerLandingPage } from '../../src/types/landing-page.ts';
 
@@ -51,8 +51,20 @@ describe('landing page registry', () => {
     expect(validateLandingPages([page({ preset: { focusMinutes: 50 } })])).toEqual([]);
   });
 
-  it('keeps every route unpublished until its gates pass', () => {
-    expect(LANDING_PAGES.filter((p) => p.published)).toEqual([]);
+  it('maps themes to their pages: Love Apple to home, drafts only when included', () => {
+    const published = themeRoutes(false);
+    expect(published['love-apple']).toBe('/');
+    const withDrafts = themeRoutes(true);
+    expect(withDrafts['love-apple']).toBe('/');
+    expect(withDrafts['rain']).toBe('/pomodoro-timer-with-rain');
+    expect(withDrafts['office']).toBe('/deep-work-timer');
+    expect(withDrafts['plain']).toBe('/minimalist-pomodoro-timer');
+    expect(Object.keys(withDrafts)).toHaveLength(7);
+  });
+
+  it('publishes one page per theme except Love Apple (the homepage)', () => {
+    const published = LANDING_PAGES.filter((p) => p.published).map((p) => p.themeId);
+    expect(published.sort()).toEqual(['cafe', 'forest', 'ocean', 'office', 'plain', 'rain']);
   });
 
   it('rejects related links to unpublished pages', () => {

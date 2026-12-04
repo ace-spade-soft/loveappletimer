@@ -45,7 +45,8 @@ export const THEMES: readonly ThemeDefinition[] = deepFreeze([
   // Overlay raised from the proposed 0.25 to 0.35 after contrast QA on the
   // final kitchen photo (cream text needs 4.5:1 behind the clock).
   // Ambient: Kitchen (owner decision 2026-12-03; THEMES.md originally had none).
-  photo('love-apple', 'love apple', 'love-apple-kitchen', 'cormorant-garamond', 0.35, {
+  // Display name capitalized (owner decision 2026-12-04); the logo wordmark stays lowercase.
+  photo('love-apple', 'Love Apple', 'love-apple-kitchen', 'cormorant-garamond', 0.35, {
     ambientSoundId: 'kitchen',
     notificationSoundId: 'bell',
   }),
@@ -76,7 +77,8 @@ export const THEMES: readonly ThemeDefinition[] = deepFreeze([
   }),
   {
     id: 'plain',
-    name: 'Plain',
+    // Display name renamed from "Plain" (owner decision 2026-12-04); ID stays 'plain'.
+    name: 'Minimalist',
     thumbnailId: 'solid',
     appearance: {
       backgroundId: 'solid',

@@ -3,7 +3,7 @@ title: 'Terms of Service | LoveAppleTimer'
 description: 'The terms for using Love Apple Timer, a free online Pomodoro timer.'
 heading: 'Terms of Service'
 kind: legal
-draft: true
+draft: false
 ---
 
 <!--

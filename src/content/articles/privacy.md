@@ -3,7 +3,7 @@ title: 'Privacy Policy | LoveAppleTimer'
 description: 'How Love Apple Timer handles your data: no accounts, no cookies, settings kept in your own browser.'
 heading: 'Privacy Policy'
 kind: legal
-draft: true
+draft: false
 ---
 
 <!--

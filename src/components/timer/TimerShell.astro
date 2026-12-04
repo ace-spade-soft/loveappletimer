@@ -13,6 +13,7 @@ import { getThemeOrDefault } from '../../lib/themes/index.ts';
 import { getSloganText, SLOGAN_IDS } from '../../config/slogans.ts';
 import { formatCountdown, MINUTE_MS } from '../../lib/timer/engine.ts';
 import type { PageContext } from '../../lib/state/init.ts';
+import { themeRoutes } from '../../config/landing-pages.ts';
 
 export interface Props {
   page: Exclude<PageContext, { kind: 'editorial' }>;
@@ -24,9 +25,16 @@ const focusMinutes =
   (page.kind === 'landing' ? page.preset?.focusMinutes : undefined) ?? theme.timer.focusMinutes;
 const sources = await getBackgroundSources();
 const slogan = getSloganText(SLOGAN_IDS[0] ?? null);
+const routes = themeRoutes(import.meta.env.DEV);
 ---
 
-<div class="timer-app" data-timer-app data-page={JSON.stringify(page)} data-theme={theme.id}>
+<div
+  class="timer-app"
+  data-timer-app
+  data-page={JSON.stringify(page)}
+  data-theme={theme.id}
+  data-theme-routes={JSON.stringify(routes)}
+>
   <main id="main" class="timer-viewport">
     <Backdrop backgroundId={theme.appearance.backgroundId} sources={sources} />
 

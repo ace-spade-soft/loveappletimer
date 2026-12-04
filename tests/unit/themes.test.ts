@@ -33,7 +33,7 @@ describe('theme registry', () => {
       'forest',
       'plain',
     ]);
-    expect(getThemeOrDefault('love-apple').name).toBe('love apple');
+    expect(getThemeOrDefault('love-apple').name).toBe('Love Apple');
     expect(getThemeOrDefault('office').timer).toEqual({
       focusMinutes: 50,
       shortBreakMinutes: 10,
@@ -151,7 +151,7 @@ describe('getThemeDisplayName', () => {
   it('derives Custom names from actual differences', () => {
     expect(getThemeDisplayName('rain')).toBe('Rain');
     expect(getThemeDisplayName('rain', { timer: { focusMinutes: 30 } })).toBe('Custom Rain');
-    expect(getThemeDisplayName('love-apple')).toBe('love apple');
+    expect(getThemeDisplayName('love-apple')).toBe('Love Apple');
     expect(getThemeDisplayName('love-apple', { audio: { ambientSoundId: 'rain' } })).toBe(
       'Custom Love Apple',
     );

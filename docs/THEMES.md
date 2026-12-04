@@ -2,17 +2,17 @@
 Version 2.0 · 2026-12-02
 
 ## Registry defaults
-All themes have four focus sessions per cycle. IDs are stable; display name `love apple` is lowercase; internal ID `love-apple` replaces `classic`. Default first visit: love-apple. Colors and overlay values are design starting points subject to contrast QA.
+All themes have four focus sessions per cycle. IDs are stable; theme display name is `Love Apple` (capitalized by owner decision 2026-12-04; the logo wordmark stays lowercase `love apple`); internal ID `love-apple` replaces `classic`. Default first visit: love-apple. Colors and overlay values are design starting points subject to contrast QA.
 
 | ID / name | Identity | Clock font | Foreground | Overlay | Ambient | Notification | Focus/short/long | Panel |
 |---|---|---|---|---|---|---|---|---|
-| love-apple / love apple | Home | Cormorant Garamond | #FFF4EB | .35 (raised from .25 after contrast QA, 2026-12-03) | kitchen (owner decision 2026-12-03; was none) | bell | 25/5/15 | #30251E |
+| love-apple / Love Apple | Home | Cormorant Garamond | #FFF4EB | .35 (raised from .25 after contrast QA, 2026-12-03) | kitchen (owner decision 2026-12-03; was none) | bell | 25/5/15 | #30251E |
 | rain / Rain | Comfort | Inter Light 300 | #F1F5F2 | .35 | rain | chime | 25/5/15 | #182521 |
 | ocean / Ocean | Freedom | Outfit Light | #F5F1E8 | .25 | ocean | chime | 25/5/15 | #182630 |
 | cafe / Cafe | Companionship | Cormorant Garamond | #F5EBDD | .35 | cafe | bell | 25/5/15 | #2B211B |
 | office / Office | Clarity | IBM Plex Mono Regular | #F4F5F6 | .30 | office | wood | 50/10/20 | #20262C |
 | forest / Forest | Stillness | DM Sans Light | #E8EDDF | .30 | woodland | zen | 25/5/15 | #1B2920 |
-| plain / Plain | Simplicity | Inter Light | auto | 0 | none | wood | 25/5/15 | adaptive |
+| plain / Minimalist (display name renamed from Plain, owner decision 2026-12-04) | Simplicity | Inter Light | auto | 0 | none | wood | 25/5/15 | adaptive |
 
 ## Art direction
 Each photo needs independently composed landscape and portrait versions, no baked UI, people, text, logos or animation. Reserve negative space behind clock; portrait foreground interest primarily lower third. Static photography, soft light, realistic materials. References are composition guides, not production assets.
@@ -33,4 +33,4 @@ Sparse nested overrides; normalize equal-to-default fields away. One custom vari
 Six clean landscape/portrait pairs, responsive AVIF/WebP/fallback, thumbnails, focal points and contrast tests; WOFF2 font subsets and licenses; notification pairs and five ambient loops; social cards per published route. Test 180:00, font loading, all overrides, restore, low contrast, orientation, audio and asset request budgets. See AUDIO, UI-UX and ASSET-LICENSES.
 
 ## Candidate routes
-Rain `/pomodoro-timer-with-rain`; Ocean `/pomodoro-timer-with-ocean-sounds`; Cafe `/pomodoro-timer-with-cafe-sounds`; Office `/deep-work-timer`; Forest `/nature-pomodoro-timer`; Plain `/minimalist-pomodoro-timer`; Love Apple `/` and candidate `/25-5-pomodoro-timer`. Publish only after SEO gates; no separate aesthetic page initially.
+Rain `/pomodoro-timer-with-rain`; Ocean `/pomodoro-timer-with-ocean-sounds`; Cafe `/pomodoro-timer-with-cafe-sounds`; Office `/deep-work-timer`; Forest `/pomodoro-timer-with-forest-sounds` (renamed from /nature-pomodoro-timer, owner decision 2026-12-04: "nature" is a category, not one theme); Minimalist `/minimalist-pomodoro-timer`; Love Apple `/` and candidate `/25-5-pomodoro-timer`. Publish only after SEO gates; no separate aesthetic page initially.

@@ -31,7 +31,7 @@ Priority is assigned at cluster level: A = core launch; B = validate for early r
 | 2 | /50-10-pomodoro-timer | Validate duration intent against Office/deep work |
 | 2 | /deep-work-timer | Publish only if distinct from 50/10 |
 | 3 | /25-5-pomodoro-timer | Consolidate into home unless distinct |
-| 3 | /nature-pomodoro-timer | Validate Forest brand ambiguity |
+| 3 | /pomodoro-timer-with-forest-sounds (was /nature-pomodoro-timer) | Validate Forest brand ambiguity |
 | 3 | /minimalist-pomodoro-timer | Consolidate into home unless distinct |
 | 3 | /guides/pomodoro-breaks | Expand if guide impressions support it |
 | 3 | /guides/25-vs-50-minute-pomodoro | Expand if distinct informational intent |
@@ -75,7 +75,8 @@ Target: `/pomodoro-timer-with-rain` | Theme: Rain | Priority: B
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|
 | pomodoro timer with rain sounds | — | — | — | — | Unverified |
-| pomodoro timer with rain | — | — | — | — | Unverified |
+| pomodoro timer with rain | — | — | 35 (Mangools) | — | Owner, Mangools, 2026-12-04; SERP dominated by YouTube |
+| pomodoro rain | — | 10–60 | 45 (Mangools) | — | Owner, Mangools + Google Keyword Planner, 2026-12-04; SERP dominated by YouTube |
 | rain pomodoro timer | — | — | — | — | Unverified |
 | rain study timer | — | — | — | — | Unverified |
 | rain sounds focus timer | — | — | — | — | Unverified |
@@ -122,7 +123,7 @@ Target: `/deep-work-timer` | Theme: Office | Priority: B
 
 ### Forest
 
-Target: `/nature-pomodoro-timer` | Theme: Forest | Priority: C
+Target: `/pomodoro-timer-with-forest-sounds` (renamed from `/nature-pomodoro-timer` on 2026-12-04) | Theme: Forest | Priority: C
 
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|
@@ -282,7 +283,8 @@ Verify Search Console and Bing Webmaster Tools; submit canonical sitemap. Record
 
 | Keyword | Date / market / device | US volume | Global volume | KD / provider | CPC | Top URLs / SERP features | Overlap | Intent | Decision |
 |---|---|---:|---:|---|---:|---|---|---|---|
-| | | | | | | | | | |
+| pomodoro rain | 2026-12-04 / global ("Anywhere") / — | — | 10–60 (range) | 45 / Mangools | — | YouTube-dominated | — | Ambient listening (video) | Rain stays the first themed test (wave 2); publish after copy and rights review, then measure in Search Console |
+| pomodoro timer with rain | 2026-12-04 / global ("Anywhere") / — | — | — | 35 / Mangools | — | YouTube-dominated | — | Ambient listening (video) / tool | Same page as above |
 
 ## 8. Sources
 

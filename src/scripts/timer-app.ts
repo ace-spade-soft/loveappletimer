@@ -94,16 +94,17 @@ const els = {
   resetDialog: required<HTMLDialogElement>(root, '[data-reset-dialog]'),
 };
 
-const baseTitle = document.title;
+let baseTitle = document.title;
 const writerId =
   typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Math.random()).slice(2);
 const storage = createStateStorage(getBrowserStorage());
 const init = initializeState(storage.load().state, page, Date.now());
-const routeThemeId = page.kind === 'landing' ? getThemeOrDefault(page.themeId).id : null;
+let routeThemeId = page.kind === 'landing' ? getThemeOrDefault(page.themeId).id : null;
+let routePreset = init.preset;
 
 /** The route preset applies only while its own theme is selected. */
 function presetFor(state: PersistedState): Partial<TimingConfig> | undefined {
-  return routeThemeId && state.theme.activeThemeId === routeThemeId ? init.preset : undefined;
+  return routeThemeId && state.theme.activeThemeId === routeThemeId ? routePreset : undefined;
 }
 
 const store = createAppStore({ initial: init.state, storage, writerId });
@@ -548,11 +549,8 @@ const actions: AppActions = {
   resolveActive: () => view(store.get(), store.get().theme.activeThemeId),
   resolveTheme: (themeId) => view(store.get(), themeId),
   selectTheme(themeId) {
-    const id = getThemeOrDefault(themeId).id;
-    store.update((s) =>
-      s.theme.activeThemeId === id ? s : { ...s, theme: { ...s.theme, activeThemeId: id } },
-    );
-    applyTiming();
+    const id = applyThemeSelection(themeId);
+    void showThemePage(id, 'push');
   },
   editTheme(patch) {
     store.update((s) => ({
@@ -604,6 +602,129 @@ initSettings({
 });
 
 for (const control of [els.mute, els.settings, els.volumeSlider]) control.disabled = false;
+
+// ---- Theme pages ------------------------------------------------------------
+
+/**
+ * Explicitly selecting a theme moves to that theme's page (owner decision
+ * 2026-12-04) without a reload: the page's below-the-fold content, title and
+ * sharing metadata are swapped in place and a history entry is added. Back and
+ * Forward restore the theme of that entry. Timer, audio and the settings drawer
+ * are untouched. A reload then serves the same page.
+ */
+const routes = JSON.parse(root.dataset['themeRoutes'] ?? '{}') as Record<string, string>;
+const HEAD_SELECTORS = [
+  'meta[name="description"]',
+  'link[rel="canonical"]',
+  'meta[name="robots"]',
+  'meta[property="og:title"]',
+  'meta[property="og:description"]',
+  'meta[property="og:url"]',
+  'meta[property="og:image"]',
+  'meta[property="og:image:secure_url"]',
+  'meta[property="og:image:alt"]',
+  'meta[name="twitter:title"]',
+  'meta[name="twitter:description"]',
+  'meta[name="twitter:image"]',
+  'meta[name="twitter:image:alt"]',
+];
+let navigationToken = 0;
+
+interface ThemeHistoryState {
+  themeId: string;
+}
+
+function applyThemeSelection(themeId: string): string {
+  const id = getThemeOrDefault(themeId).id;
+  store.update((s) =>
+    s.theme.activeThemeId === id ? s : { ...s, theme: { ...s.theme, activeThemeId: id } },
+  );
+  applyTiming();
+  return id;
+}
+
+/**
+ * Swaps in the page for `themeId`. 'push' adds a history entry (user picked a
+ * theme); 'replace' swaps the current entry (homepage opening a saved theme);
+ * 'restore' renders the page already in the address bar (Back/Forward).
+ */
+async function showThemePage(themeId: string, mode: 'push' | 'replace' | 'restore'): Promise<void> {
+  const path = mode === 'restore' ? location.pathname : routes[themeId];
+  if (!path) return;
+  if (mode !== 'restore' && path === location.pathname) {
+    history.replaceState({ themeId } satisfies ThemeHistoryState, '');
+    return;
+  }
+  const token = ++navigationToken;
+  const state = { themeId } satisfies ThemeHistoryState;
+  if (mode === 'push') history.pushState(state, '', path);
+  if (mode === 'replace') history.replaceState(state, '', path);
+  try {
+    const response = await fetch(path, { headers: { Accept: 'text/html' } });
+    if (!response.ok) return;
+    const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+    if (token !== navigationToken) return;
+    const incoming = next.querySelector('.below-fold');
+    const current = document.querySelector('.below-fold');
+    if (!incoming || !current) return;
+    current.replaceWith(document.importNode(incoming, true));
+    for (const selector of HEAD_SELECTORS) {
+      const from = next.head.querySelector(selector);
+      const to = document.head.querySelector(selector);
+      const attribute = selector.startsWith('link') ? 'href' : 'content';
+      const value = from?.getAttribute(attribute);
+      if (to && value !== null && value !== undefined) to.setAttribute(attribute, value);
+    }
+    baseTitle = next.title;
+    routeThemeId = path === '/' ? null : themeId;
+    routePreset = undefined; // landing routes currently define no timer presets
+    renderCountdown(controller.getRemainingMs(), controller.getState());
+  } catch {
+    // Offline or blocked: keep the current page; the theme itself already changed.
+  }
+}
+
+// Record the current theme on the initial entry so Back can return to it.
+if (!(history.state as ThemeHistoryState | null)?.themeId) {
+  history.replaceState(
+    { themeId: store.get().theme.activeThemeId } satisfies ThemeHistoryState,
+    '',
+  );
+}
+
+// The homepage opens the saved theme's own page (owner decision 2026-12-04).
+// Replacing the entry keeps Back from bouncing through `/`. Theme pages opened
+// directly keep their own theme (initialization precedence, TDD §4).
+if (page.kind === 'home') {
+  const saved = store.get().theme.activeThemeId;
+  if (routes[saved] && routes[saved] !== '/') void showThemePage(saved, 'replace');
+}
+
+// Links to theme pages (e.g. "Explore") switch in place like choosing the theme
+// in settings: no reload, so the timer and ambient sound continue. Modified
+// clicks (new tab/window) keep their normal browser behavior.
+document.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+  if (!link || link.target || link.hasAttribute('download')) return;
+  const url = new URL(link.href, location.href);
+  if (url.origin !== location.origin) return;
+  const themeId = Object.entries(routes).find(([, path]) => path === url.pathname)?.[0];
+  if (!themeId) return;
+  event.preventDefault();
+  actions.selectTheme(themeId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+window.addEventListener('popstate', (event) => {
+  const state = event.state as ThemeHistoryState | null;
+  const themeId =
+    state?.themeId ?? Object.entries(routes).find(([, path]) => path === location.pathname)?.[0];
+  if (!themeId) return;
+  applyThemeSelection(themeId);
+  void showThemePage(themeId, 'restore');
+});
 
 // ---- Reconciliation and cross-tab sync --------------------------------------
 

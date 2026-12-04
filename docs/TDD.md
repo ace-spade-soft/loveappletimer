@@ -86,7 +86,7 @@ export interface TimerLandingPage {
 }
 ```
 
-Astro getStaticPaths generates published routes only. Validate unique slugs, no reserved route collisions, valid theme/content/assets and related links. Render default theme and route preset into static HTML; hydrate shared timer via native TS. Each published route has unique content, metadata and self canonical. No custom theme URLs or query parameter indexing. Theme selection does not change URL.
+Astro getStaticPaths generates published routes only. Validate unique slugs, no reserved route collisions, valid theme/content/assets and related links. Render default theme and route preset into static HTML; hydrate shared timer via native TS. Each published route has unique content, metadata and self canonical. No custom theme URLs or query parameter indexing. ~~Theme selection does not change URL.~~ Owner decision 2026-12-04: explicitly selecting a theme in settings moves to that theme's page (Love Apple: home) without a reload. The below-the-fold content, title and sharing metadata are swapped in place and a history entry is added (Back/Forward restore the previous theme and page); timer, audio and the drawer continue. Customizations still never create URLs.
 
 ### Initialization precedence (proposed)
 

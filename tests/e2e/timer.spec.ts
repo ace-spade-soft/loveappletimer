@@ -213,6 +213,91 @@ test.describe('settings and themes', () => {
     await expect(countdown(page)).toHaveText('10:00');
   });
 
+  test('selecting a theme moves to its page in place when the page exists', async ({ page }) => {
+    await open(page);
+    const routes = JSON.parse(
+      (await page.locator('[data-timer-app]').getAttribute('data-theme-routes')) ?? '{}',
+    ) as Record<string, string>;
+    await openSettings(page);
+    await page.locator('[data-theme-card="rain"]').click();
+    if (!routes['rain']) {
+      // Theme pages unpublished in this build: the URL stays put.
+      await page.waitForTimeout(300);
+      expect(new URL(page.url()).pathname).toBe('/');
+      return;
+    }
+    await page.waitForURL(`**${routes['rain']}`);
+    await expect(page.locator('#page-heading')).toHaveText('Pomodoro Timer with Rain Sounds');
+    await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeVisible();
+    await page.locator('[data-theme-card="love-apple"]').click();
+    await page.waitForURL((url) => url.pathname === '/');
+    await expect(page.locator('#page-heading')).toHaveText('Free Online Pomodoro Timer');
+  });
+
+  test('Back and Forward return to the previous theme and page', async ({ page }) => {
+    await open(page);
+    await button(page, 'Start').click();
+    await openSettings(page);
+    await page.locator('[data-theme-card="rain"]').click();
+    await page.waitForURL('**/pomodoro-timer-with-rain');
+    await page.locator('[data-theme-card="office"]').click();
+    await page.waitForURL('**/deep-work-timer');
+    await page.keyboard.press('Escape');
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/pomodoro-timer-with-rain$/);
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
+    await expect(page.locator('#page-heading')).toHaveText('Pomodoro Timer with Rain Sounds');
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'love-apple');
+    await expect(page.locator('#page-heading')).toHaveText('Free Online Pomodoro Timer');
+
+    await page.goForward();
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
+    // The countdown kept running throughout (no reload, no reset).
+    await expect(button(page, 'Pause')).toBeEnabled();
+  });
+
+  test('the homepage opens the saved theme on its own page', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('[data-theme-card="office"]').click();
+    await page.waitForURL('**/deep-work-timer');
+    await page.goto('/'); // a later visit to the main page
+    await page.waitForURL('**/deep-work-timer');
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'office');
+    await expect(page.locator('#page-heading')).toHaveText('Deep Work Timer');
+    await expect(page).toHaveTitle(/Deep Work Timer/);
+  });
+
+  test('Love Apple and first visits stay on the homepage', async ({ page }) => {
+    await open(page);
+    await page.waitForTimeout(500);
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(page.locator('#page-heading')).toHaveText('Free Online Pomodoro Timer');
+  });
+
+  test('Explore links switch theme and page in place, without a reload', async ({ page }) => {
+    await open(page);
+    await button(page, 'Start').click();
+    await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
+    await page.getByRole('link', { name: 'Pomodoro Timer with Rain Sounds' }).click();
+    await page.waitForURL('**/pomodoro-timer-with-rain');
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
+    await page.getByRole('link', { name: 'Deep Work Timer' }).click();
+    await page.waitForURL('**/deep-work-timer');
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'office');
+    await expect(page.locator('#page-heading')).toHaveText('Deep Work Timer');
+    expect(
+      await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload),
+    ).toBe(true);
+    await expect(button(page, 'Pause')).toBeEnabled(); // timer kept running
+    await page.goBack();
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
+  });
+
   test('idle theme switch applies timing immediately', async ({ page }) => {
     await open(page);
     await openSettings(page);
@@ -258,7 +343,7 @@ test.describe('settings and themes', () => {
     const name = page.locator('[data-theme-card="love-apple"] [data-card-name]');
     await expect(name).toHaveText('Custom Love Apple');
     await page.getByRole('button', { name: 'Decrease short break' }).click();
-    await expect(name).toHaveText('love apple');
+    await expect(name).toHaveText('Love Apple');
   });
 
   test('global preferences do not rename themes; slogans can be hidden', async ({ page }) => {
@@ -270,7 +355,7 @@ test.describe('settings and themes', () => {
     await page.locator('details[data-section="sound"] summary').click();
     await page.getByLabel('Play session alerts').uncheck();
     await expect(page.locator('[data-theme-card="love-apple"] [data-card-name]')).toHaveText(
-      'love apple',
+      'Love Apple',
     );
   });
 
@@ -301,7 +386,7 @@ test.describe('settings and themes', () => {
     await expect(page.locator('details[data-section="timing"]')).toHaveAttribute('open');
   });
 
-  test('Plain shows color controls instead of photo controls', async ({ page }) => {
+  test('Minimalist (plain) shows color controls instead of photo controls', async ({ page }) => {
     await open(page);
     await openSettings(page);
     await page.locator('[data-theme-card="plain"]').click();
@@ -310,7 +395,7 @@ test.describe('settings and themes', () => {
     await expect(page.getByLabel('Photo dimming')).toBeHidden();
     await swatch(page, 'Background color', 'Cream').click();
     await expect(page.locator('[data-theme-card="plain"] [data-card-name]')).toHaveText(
-      'Custom Plain',
+      'Custom Minimalist',
     );
     // Automatic foreground flips to dark on a light background.
     await expect(page.locator('[data-timer-app]')).toHaveCSS('color', 'rgb(36, 36, 36)');

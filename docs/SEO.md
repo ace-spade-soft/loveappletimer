@@ -17,7 +17,7 @@ The timer is the product; useful theme-specific entry points and educational con
 | Pomodoro timer with ocean sounds | /pomodoro-timer-with-ocean-sounds | Ocean | High |
 | Pomodoro timer with cafe sounds | /pomodoro-timer-with-cafe-sounds | Cafe | High |
 | Deep work timer | /deep-work-timer | Office | Candidate |
-| Nature Pomodoro timer | /nature-pomodoro-timer | Forest | Candidate |
+| Pomodoro timer with forest sounds (was: nature Pomodoro timer) | /pomodoro-timer-with-forest-sounds | Forest | Candidate; renamed 2026-12-04 because "nature" spans several themes |
 | Minimalist Pomodoro timer | /minimalist-pomodoro-timer | Plain | Candidate; may overlap homepage |
 | Aesthetic Pomodoro timer | / | Love Apple / all themes | Consolidate into homepage; no separate route at launch |
 | Study timer | /study-timer | Cafe or Forest | Later |

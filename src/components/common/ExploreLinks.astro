@@ -1,7 +1,9 @@
 ---
-import { getPublishedLandingPages } from '../../config/landing-pages.ts';
+import { getBuildableLandingPages } from '../../config/landing-pages.ts';
 
-const landingPages = getPublishedLandingPages();
+// Production lists published theme pages only; `astro dev` also lists drafts
+// (labeled) so they are easy to review.
+const landingPages = getBuildableLandingPages(import.meta.env.DEV);
 ---
 
 <nav class="explore" aria-labelledby="explore-heading">
@@ -16,6 +18,7 @@ const landingPages = getPublishedLandingPages();
     {landingPages.map((page) => (
       <li>
         <a href={`/${page.slug}`}>{page.seo.heading}</a>
+        {!page.published && ' (draft)'}
       </li>
     ))}
   </ul>

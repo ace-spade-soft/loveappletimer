@@ -27,7 +27,7 @@ Full-viewport calming background; centered large digital countdown, session labe
 
 ## 5. Theme-first personalization
 
-The initial catalog contains Love Apple, Rain, Ocean, Cafe, Office, Forest and Plain. See THEMES.md for proposed defaults. Each theme includes background, clock font, foreground color, overlay (photo only), ambient and notification sound, focus duration, short break, long break and number of focus sessions per cycle.
+The initial catalog contains Love Apple, Rain, Ocean, Cafe, Office, Forest and Minimalist (renamed from Plain, owner decision 2026-12-04). See THEMES.md for proposed defaults. Each theme includes background, clock font, foreground color, overlay (photo only), ambient and notification sound, focus duration, short break, long break and number of focus sessions per cycle.
 
 - Theme cards show thumbnail, name and focus/break rhythm; selecting a card applies its configuration immediately except for active timer timing rules below.
 - Four accordion sections (Appearance, Timing, Sound, Slogans) expose editable fields; theme cards always visible above them. Changes save automatically.

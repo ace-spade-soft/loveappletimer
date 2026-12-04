@@ -5,7 +5,7 @@ import TimerLayout from '../layouts/TimerLayout.astro';
 import TimerShell from '../components/timer/TimerShell.astro';
 import ExploreLinks from '../components/common/ExploreLinks.astro';
 import SiteFooter from '../components/common/SiteFooter.astro';
-import { getBuildableLandingPages } from '../config/landing-pages.ts';
+import { getBuildableLandingPages, LANDING_PAGES } from '../config/landing-pages.ts';
 import { assertValidLandingPages } from '../lib/seo/landing-validation.ts';
 import type { TimerLandingPage } from '../types/landing-page.ts';
 import {
@@ -17,12 +17,14 @@ import {
 } from '../lib/seo/schema.ts';
 
 export const getStaticPaths = (async () => {
-  const pages = getBuildableLandingPages(import.meta.env.DEV);
+  // Validate every registry entry, drafts included, so a broken reference
+  // fails the production build even before a page is published.
   const contentIds = new Set<string>();
-  for (const page of pages) {
+  for (const page of LANDING_PAGES) {
     if (await getEntry('landingPages', page.contentId)) contentIds.add(page.contentId);
   }
-  assertValidLandingPages(pages, { contentIds });
+  assertValidLandingPages(LANDING_PAGES, { contentIds });
+  const pages = getBuildableLandingPages(import.meta.env.DEV);
   return pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
 }) satisfies GetStaticPaths;
 
