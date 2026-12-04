@@ -30,6 +30,7 @@ import {
 import type { TimingConfig } from '../types/theme.ts';
 import type { AppActions, ResolvedView } from './app-context.ts';
 import { initSettings } from './settings-controller.ts';
+import { initPip, type TimerView } from './pip-window.ts';
 import { defaultGlobalPreferences } from '../config/defaults.ts';
 import { ALERT_URLS } from '../config/alert-files.ts';
 import { AMBIENT_FILES } from '../config/ambient-files.ts';
@@ -60,6 +61,12 @@ interface BackgroundData {
   }[];
 }
 
+/** Accessible name and matching tooltip for an icon-only control. */
+function setLabel(control: HTMLElement, label: string): void {
+  control.setAttribute('aria-label', label);
+  control.dataset['tooltip'] = label;
+}
+
 function required<T extends Element>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector);
   if (!element) throw new Error(`Missing element ${selector}`);
@@ -86,6 +93,7 @@ const els = {
   volumeSlider: required<HTMLInputElement>(root, '[data-volume-slider]'),
   settings: required<HTMLButtonElement>(root, '[data-action="settings"]'),
   fullscreen: required<HTMLButtonElement>(root, '[data-action="fullscreen"]'),
+  pip: required<HTMLButtonElement>(root, '[data-action="pip"]'),
   backdrop: required<HTMLElement>(root, '[data-backdrop]'),
   resetDialog: required<HTMLDialogElement>(root, '[data-reset-dialog]'),
 };
@@ -264,11 +272,24 @@ function restoreVolume(): number {
 
 // ---- Rendering --------------------------------------------------------------
 
+/** The tab's timer, plus the pop-out window's while it is open. */
+const views = new Set<TimerView>([
+  {
+    label: els.label,
+    progress: els.progress,
+    countdown: els.countdown,
+    toggle: els.toggle,
+    skip: els.skip,
+  },
+]);
+
 function renderCountdown(remainingMs: number, timer: TimerState): void {
   const text = formatCountdown(remainingMs);
-  els.countdown.textContent = text;
-  els.countdown.classList.toggle('is-long', text.length > 5);
-  renderProgress(remainingMs, timer);
+  for (const view of views) {
+    view.countdown.textContent = text;
+    view.countdown.classList.toggle('is-long', text.length > 5);
+    renderProgress(view.progress, remainingMs, timer);
+  }
   document.title =
     timer.status === 'idle'
       ? baseTitle
@@ -276,30 +297,34 @@ function renderCountdown(remainingMs: number, timer: TimerState): void {
 }
 
 function renderTimer(timer: TimerState): void {
-  els.label.textContent = SESSION_LABELS[timer.sessionType];
   // One Start/Pause control: its icon and name show what a press will do.
   const running = timer.status === 'running';
-  els.toggle.disabled = false;
-  els.toggle.setAttribute('aria-label', running ? 'Pause' : 'Start');
-  required<HTMLElement>(els.toggle, '[data-icon-start]').hidden = running;
-  required<HTMLElement>(els.toggle, '[data-icon-pause]').hidden = !running;
-  els.skip.disabled = timer.status === 'idle';
+  for (const view of views) {
+    view.label.textContent = SESSION_LABELS[timer.sessionType];
+    view.toggle.disabled = false;
+    setLabel(view.toggle, running ? 'Pause' : 'Start');
+    required<HTMLElement>(view.toggle, '[data-icon-start]').hidden = running;
+    required<HTMLElement>(view.toggle, '[data-icon-pause]').hidden = !running;
+    view.skip.disabled = timer.status === 'idle';
+  }
   els.reset.disabled = timer.status === 'idle';
   renderCountdown(controller.getRemainingMs(), timer);
 }
 
-function renderProgress(remainingMs: number, timer: TimerState): void {
+function renderProgress(progress: HTMLElement, remainingMs: number, timer: TimerState): void {
   const { fills, label } = cycleProgress(timer, remainingMs);
-  const pills = els.progress.children;
+  const pills = progress.children;
   while (pills.length < fills.length) {
-    els.progress.append(Object.assign(document.createElement('span'), { className: 'cycle-pill' }));
+    const pill = progress.ownerDocument.createElement('span');
+    pill.className = 'cycle-pill';
+    progress.append(pill);
   }
   while (pills.length > fills.length) pills[pills.length - 1]?.remove();
   fills.forEach((fill, i) => {
     (pills[i] as HTMLElement).style.setProperty('--fill', `${(fill * 100).toFixed(2)}%`);
   });
-  if (els.progress.getAttribute('aria-label') !== label) {
-    els.progress.setAttribute('aria-label', label);
+  if (progress.getAttribute('aria-label') !== label) {
+    progress.setAttribute('aria-label', label);
   }
 }
 
@@ -442,6 +467,9 @@ function renderGlobal(state: PersistedState): void {
   const muted = state.global.ambientMuted;
   els.mute.setAttribute('aria-pressed', String(muted));
   els.mute.setAttribute('aria-label', 'Mute ambient sound');
+  // The name stays fixed (aria-pressed carries the state). Muted, the tooltip names the
+  // click action; unmuted, the button both mutes and opens the volume slider.
+  els.mute.dataset['tooltip'] = muted ? 'Unmute ambient sound' : 'Control ambient sound';
   required<HTMLElement>(els.mute, '[data-icon-muted]').hidden = !muted;
   required<HTMLElement>(els.mute, '[data-icon-unmuted]').hidden = muted;
   // Like most players, the slider reads 0 while muted.
@@ -488,7 +516,7 @@ syncWakeLock();
 
 // ---- Actions ----------------------------------------------------------------
 
-els.toggle.addEventListener('click', () => {
+function toggleTimer(): void {
   if (controller.getState().status === 'running') {
     controller.pause();
     return;
@@ -497,8 +525,10 @@ els.toggle.addEventListener('click', () => {
   const { state, audioConfig } = activeAudio();
   if (state.global.notificationEnabled) audio?.preloadAlerts(audioConfig.notificationSoundId);
   controller.start();
-});
-els.skip.addEventListener('click', () => controller.skip());
+}
+const skipSession = () => controller.skip();
+els.toggle.addEventListener('click', toggleTimer);
+els.skip.addEventListener('click', skipSession);
 els.reset.addEventListener('click', () => {
   if (isCycleUnderway(controller.getState())) {
     els.resetDialog.returnValue = '';
@@ -553,11 +583,27 @@ els.volumeSlider.addEventListener('change', () => {
   if (volume > 0) settledVolume = volume;
 });
 
+initPip({
+  button: els.pip,
+  root,
+  backdrop: els.backdrop,
+  core: required<HTMLElement>(root, '.timer-core'),
+  onOpen(view) {
+    view.toggle.addEventListener('click', toggleTimer);
+    view.skip.addEventListener('click', skipSession);
+    views.add(view);
+    renderTimer(controller.getState());
+  },
+  onClose(view) {
+    views.delete(view);
+  },
+});
+
 const fullscreen = getFullscreenApi();
 if (fullscreen.supported) {
   const renderFullscreen = () => {
     const active = fullscreen.isActive();
-    els.fullscreen.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+    setLabel(els.fullscreen, active ? 'Exit fullscreen' : 'Enter fullscreen');
     required<HTMLElement>(els.fullscreen, '[data-icon-enter]').hidden = active;
     required<HTMLElement>(els.fullscreen, '[data-icon-exit]').hidden = !active;
   };

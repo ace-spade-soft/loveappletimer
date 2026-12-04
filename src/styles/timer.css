@@ -174,7 +174,8 @@ html[data-restoring] .timer-slogan {
 
 .control:disabled,
 .utility:disabled {
-  opacity: 0.45;
+  /* Dim the color, not the element, so a tooltip on a disabled control stays legible. */
+  color: color-mix(in srgb, currentColor 45%, transparent);
   cursor: default;
 }
 
@@ -204,6 +205,70 @@ html[data-restoring] .timer-slogan {
     justify-self: end;
     justify-content: flex-end;
   }
+}
+
+/* Pop-out and fullscreen form a window group, set apart from the rest. */
+.utility[data-action='pip']:not([hidden]) + .utility[data-action='fullscreen'] {
+  margin-inline-end: var(--space-4);
+}
+
+/* ---- Pop-out window (Document Picture-in-Picture) ------------------------- */
+
+.pip-body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-charcoal);
+}
+
+.pip-app {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--space-2);
+}
+
+/* Everything scales with the window; the clock fills the space it is given. */
+.pip-app .session-label {
+  font-size: clamp(0.625rem, 5vh, 0.875rem);
+}
+
+.pip-app .cycle-progress {
+  width: min(100%, 9rem);
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.pip-app .cycle-pill {
+  flex-basis: 1.125rem;
+  height: 0.375rem;
+}
+
+.pip-app .countdown {
+  font-size: min(26vw, 36vh);
+  line-height: 1;
+}
+
+.pip-app .countdown.is-long {
+  font-size: min(20vw, 30vh);
+}
+
+.pip-app .timer-controls {
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+/* Desktop-only window: smaller than the 44px touch target, above WCAG's 24px minimum. */
+.pip-app .control {
+  width: 36px;
+  height: 36px;
+}
+
+.pip-app .control .icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* ---- Ambient volume popover --------------------------------------------- */
@@ -264,6 +329,73 @@ html[data-restoring] .timer-slogan {
   width: 132px;
   min-height: var(--touch-target);
   accent-color: #fff4eb;
+}
+
+/* ---- Tooltips ------------------------------------------------------------- */
+
+/* Icon-only controls name their action on hover (after a short delay) and on
+   keyboard focus. The text mirrors the accessible name, so it is not announced
+   twice. Timer controls show it below, utilities above (they sit at the bottom
+   edge), the pop-out window above (its controls sit at the bottom). */
+[data-tooltip] {
+  position: relative;
+  --tip-x: -50%;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  translate: var(--tip-x) -2px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: rgb(0 0 0 / 0.8);
+  color: #fff4eb;
+  font: 500 0.75rem / 1.4 var(--font-ui);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    translate 120ms ease;
+}
+
+[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  translate: var(--tip-x) 0;
+}
+
+@media (hover: hover) {
+  [data-tooltip]:hover::after {
+    opacity: 1;
+    translate: var(--tip-x) 0;
+    transition-delay: 400ms;
+  }
+}
+
+.utility-controls [data-tooltip]::after,
+.pip-app [data-tooltip]::after {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
+
+/* Above the volume slider, which opens over the mute button on hover. */
+.volume-control [data-tooltip]::after {
+  bottom: calc(100% + var(--touch-target) + 2 * var(--space-2));
+}
+
+/* The last utility sits near the right edge: align its tooltip to the button's right. */
+.utility-controls > [data-tooltip]:last-child {
+  --tip-x: 0%;
+}
+
+.utility-controls > [data-tooltip]:last-child::after {
+  left: auto;
+  right: 0;
 }
 
 /* ---- Low-contrast fallback: local backing, never overwriting the user's choice ---- */

@@ -47,6 +47,7 @@ Standard rhythm: 25-minute focus, 5-minute short break, 15-minute long break aft
 - On focus completion increment focus count and select short or long break. On long break completion reset count and begin next cycle.
 - Theme switch while idle applies all settings immediately. While running or paused, update visuals and audio immediately, preserve current session duration and remaining time; new durations apply to subsequent sessions, cycle length at next cycle boundary.
 - Timer continues logically across reload, navigation, background tabs and device sleep. Recover using timestamps; do not replay missed alerts. Browser suspension may prevent timely sound playback.
+- Pop-out timer (owner decision 2026-12-04): a small always-on-top window showing the background, session label, cycle pills, countdown, Start/Pause and Skip, so users can keep an eye on the clock while working in other apps. It is a second view of the tab's timer. Desktop browsers with Document Picture-in-Picture only (Chrome/Edge 116+, Firefox 151+); hidden elsewhere. A Safari fallback via video Picture-in-Picture is a later option.
 - Display countdown in tab title when active. No per-second screen reader announcements; announce session changes.
 
 ## 7. Audio

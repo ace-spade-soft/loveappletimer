@@ -121,6 +121,96 @@ test.describe('timer', () => {
     expect(await fills()).toEqual(['100.00%', '0.00%', '0.00%', '0.00%']);
   });
 
+  test('pop-out window mirrors the timer and drives it', async ({ page, context }) => {
+    await open(page);
+    const supported = await page.evaluate(() => 'documentPictureInPicture' in window);
+    test.skip(!supported, 'Document Picture-in-Picture is desktop Chromium and Firefox 151+ only');
+
+    const popOut = page.getByRole('button', { name: 'Open pop-out timer' });
+    await expect(popOut).toHaveAttribute('aria-pressed', 'false');
+    const [pip] = await Promise.all([context.waitForEvent('page'), popOut.click()]);
+    await expect(page.getByRole('button', { name: 'Close pop-out timer' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // Label, pills, countdown, Start/Pause and Skip; no Reset or utilities.
+    await expect(pip.locator('[data-session-label]')).toHaveText('Focus');
+    await expect(pip.locator('.cycle-pill')).toHaveCount(4);
+    await expect(pip.locator('[data-countdown]')).toHaveText('25:00');
+    await expect(pip.getByRole('button')).toHaveCount(2);
+    await expect(pip.locator('.bg-layer.is-active')).toHaveCount(1);
+
+    // Styled and scaled to the window: no scrollbars at the requested size.
+    await pip.setViewportSize({ width: 340, height: 220 });
+    expect(
+      await pip.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.scrollHeight,
+      ]),
+    ).toEqual([340, 220]);
+
+    await pip.getByRole('button', { name: 'Start' }).click();
+    await expect(button(page, 'Pause')).toBeEnabled();
+    await page.clock.runFor(61_000);
+    await expect(pip.locator('[data-countdown]')).toHaveText('23:59');
+    await expect(countdown(page)).toHaveText('23:59');
+
+    await pip.getByRole('button', { name: 'Skip to next session' }).click();
+    await expect(label(page)).toHaveText('Short Break');
+    await expect(pip.locator('[data-session-label]')).toHaveText('Short Break');
+
+    // Theme changes in the tab follow into the window.
+    await openSettings(page);
+    await page
+      .locator('label', { has: page.locator('input[name="theme"][value="plain"]') })
+      .click();
+    await expect(pip.locator('.pip-app')).toHaveAttribute('data-theme', 'plain');
+    await expect(pip.locator('.bg-layer')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Close pop-out timer' }).click();
+    await expect(popOut).toHaveAttribute('aria-pressed', 'false');
+    await expect(countdown(page)).toHaveText('05:00');
+  });
+
+  test('icon controls have tooltips that follow their state', async ({ page }) => {
+    await open(page);
+    const tip = (selector: string) => page.locator(selector);
+    await expect(tip('[data-action="toggle"]')).toHaveAttribute('data-tooltip', 'Start');
+    await expect(tip('[data-action="skip"]')).toHaveAttribute(
+      'data-tooltip',
+      'Skip to next session',
+    );
+    await expect(tip('[data-action="reset"]')).toHaveAttribute('data-tooltip', 'Reset');
+    await expect(tip('[data-action="settings"]')).toHaveAttribute('data-tooltip', 'Settings');
+    await expect(tip('a.utility')).toHaveAttribute('data-tooltip', 'The Pomodoro Technique');
+    await expect(tip('[data-action="mute"]')).toHaveAttribute(
+      'data-tooltip',
+      'Unmute ambient sound',
+    );
+
+    await button(page, 'Start').click();
+    await expect(tip('[data-action="toggle"]')).toHaveAttribute('data-tooltip', 'Pause');
+    await page.getByRole('button', { name: 'Mute ambient sound' }).click();
+    await expect(tip('[data-action="mute"]')).toHaveAttribute(
+      'data-tooltip',
+      'Control ambient sound',
+    );
+
+    // Shown on keyboard focus, at full strength even on a disabled-looking control.
+    await page.locator('[data-action="toggle"]').focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-action="toggle"]')
+          .evaluate((el) => getComputedStyle(el, '::after').opacity),
+      )
+      .toBe('1');
+  });
+
   test('restores and reconciles after reload without resetting', async ({ page }) => {
     await open(page);
     await button(page, 'Start').click();

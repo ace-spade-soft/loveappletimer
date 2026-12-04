@@ -66,7 +66,14 @@ const routes = themeRoutes(import.meta.env.DEV);
         {formatCountdown(focusMinutes * MINUTE_MS)}
       </p>
       <div class="timer-controls" role="group" aria-label="Timer controls">
-        <button type="button" class="control" data-action="toggle" aria-label="Start" disabled>
+        <button
+          type="button"
+          class="control"
+          data-action="toggle"
+          aria-label="Start"
+          data-tooltip="Start"
+          disabled
+        >
           <span data-icon-start>
             <Icon name="play" />
           </span>
@@ -79,11 +86,19 @@ const routes = themeRoutes(import.meta.env.DEV);
           class="control"
           data-action="skip"
           aria-label="Skip to next session"
+          data-tooltip="Skip to next session"
           disabled
         >
           <Icon name="skip-forward" />
         </button>
-        <button type="button" class="control" data-action="reset" aria-label="Reset" disabled>
+        <button
+          type="button"
+          class="control"
+          data-action="reset"
+          aria-label="Reset"
+          data-tooltip="Reset"
+          disabled
+        >
           <Icon name="rotate-ccw" />
         </button>
       </div>
@@ -94,8 +109,20 @@ const routes = themeRoutes(import.meta.env.DEV);
       <button
         type="button"
         class="utility"
+        data-action="pip"
+        aria-label="Open pop-out timer"
+        data-tooltip="Open pop-out timer"
+        aria-pressed="false"
+        hidden
+      >
+        <Icon name="picture-in-picture" />
+      </button>
+      <button
+        type="button"
+        class="utility"
         data-action="fullscreen"
         aria-label="Enter fullscreen"
+        data-tooltip="Enter fullscreen"
         hidden
       >
         <span data-icon-enter>
@@ -111,6 +138,7 @@ const routes = themeRoutes(import.meta.env.DEV);
           class="utility"
           data-action="mute"
           aria-label="Mute ambient sound"
+          data-tooltip="Unmute ambient sound"
           aria-pressed="true"
           disabled
         >
@@ -139,12 +167,18 @@ const routes = themeRoutes(import.meta.env.DEV);
         class="utility"
         data-action="settings"
         aria-label="Settings"
+        data-tooltip="Settings"
         aria-haspopup="dialog"
         disabled
       >
         <Icon name="settings" />
       </button>
-      <a class="utility" href="/pomodoro-technique" aria-label="The Pomodoro Technique">
+      <a
+        class="utility"
+        href="/pomodoro-technique"
+        aria-label="The Pomodoro Technique"
+        data-tooltip="The Pomodoro Technique"
+      >
         <Icon name="tomato" />
       </a>
     </nav>

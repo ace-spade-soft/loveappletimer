@@ -200,9 +200,16 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
 - **Why:** students are a named audience and "study timer" is the largest verified keyword in the study cluster. Owner decision 2026-12-04: a Library theme backs `/study-timer` instead of reusing Cafe or Forest.
 - **Defaults:** Cormorant Garamond, foreground `#F7EEE2`, overlay 0.35, panel `#2A221D`, Library ambience, Chime alerts, 25/5/15 × 4. The font is reused rather than adding a new one; a dedicated serif is a possible later option.
 - **Contrast:** tone `#906F5C` (re-measured after the portrait update, 2026-12-04) measured from the region behind the clock with the same light-biased method as the other photos (about 1.33× the region mean of the lighter image). 0.30 already passed AA; 0.35 was chosen so the hollow cycle pills stay legible over the bright rose window on desktop.
-- **Ambient:** `library.mp3`, stereo 128 kbps, 3:04, −43.5 dB RMS, peak −25.2 dB, trim +15.5 dB, seam levels matched (−43.7/−43.4 dB), so no loop points are needed. Owner decision 2026-12-04: Library plays 6 dB below the common level (trim +9.5 dB, about −34 dBFS), because a library should sound quieter than an office.
+- **Ambient:** `library.mp3`, stereo 128 kbps, 3:04, −43.5 dB RMS, peak −25.2 dB, trim +15.5 dB, seam levels matched (−43.7/−43.4 dB), so no loop points are needed. Owner decision 2026-12-04: Library plays 6 dB below the common level (trim +9.5 dB, about −34 dBFS), because a library should sound quieter than an office. Level approved by the owner after listening (2026-12-04).
 - **Page:** `/study-timer` with original copy, social card cropped from the landscape photo, linked from every other theme page's Explore list.
 - **Art direction:** see the Library row in `docs/ASSET-LICENSES.md` (students in the scene, readable text, UW backpack).
+
+### Pop-out timer (2026-12-04)
+
+- **What:** a utility button (left of fullscreen, grouped with it by a small gap) opens an always-on-top Document Picture-in-Picture window with the current photo and theme colors, session label, cycle pills, countdown, Start/Pause and Skip. Reset stays in the tab (its confirmation dialog doesn't fit a small window).
+- **How:** `src/scripts/pip-window.ts` builds the window from copies of the tab's elements and stylesheets. It is a second view, not a second timer: the tab's controller renders into every open view, and the window's buttons call the same handlers. Theme variables and the active photo layer are mirrored with MutationObservers, so theme switches follow into the window. Audio stays in the tab. Closing the tab closes the window.
+- **Size:** requests 340×220; the browser chooses the position (bottom right by default in Chrome) and remembers user moves and resizes. The clock scales to the window; tested down to 240×160. Window buttons are 36 px (desktop-only window; above WCAG's 24 px minimum, below the 44 px touch target used elsewhere).
+- **Support:** Chrome/Edge/Opera 116+ and Firefox 151+ on desktop. Hidden on Safari and mobile, like fullscreen where unsupported. A video Picture-in-Picture fallback for Safari is a later option.
 
 ### Volume control on the timer (2026-12-03)
 

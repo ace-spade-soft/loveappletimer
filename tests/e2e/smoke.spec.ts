@@ -54,6 +54,17 @@ test.describe('route skeleton', () => {
     ).toBeHidden();
   });
 
+  test('pop-out control stays hidden where Document Picture-in-Picture is unsupported', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      delete (window as { documentPictureInPicture?: unknown }).documentPictureInPicture;
+    });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeEnabled();
+    await expect(page.locator('[data-action="pip"]')).toBeHidden();
+  });
+
   test('legal links open in a new tab from the timer', async ({ page }) => {
     await page.goto('/');
     for (const name of ['Privacy', 'Terms of Service']) {

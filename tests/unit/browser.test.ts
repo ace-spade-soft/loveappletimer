@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { alertKindFor } from '../../src/lib/audio/alerts.ts';
 import { isAmbientAvailable, perceptualGain } from '../../src/lib/audio/engine.ts';
+import { getDocumentPip } from '../../src/lib/browser/document-pip.ts';
 import { getFullscreenApi } from '../../src/lib/browser/fullscreen.ts';
 import { createTabOwnership, winningClaim } from '../../src/lib/browser/tab-ownership.ts';
 import { createWakeLockController } from '../../src/lib/browser/wake-lock.ts';
@@ -171,5 +172,15 @@ describe('fullscreen detection', () => {
     const doc = { webkitFullscreenEnabled: true } as unknown as Document;
     const el = { webkitRequestFullscreen: () => {} } as unknown as HTMLElement;
     expect(getFullscreenApi(doc, el).supported).toBe(true);
+  });
+});
+
+describe('document picture-in-picture', () => {
+  it('is detected only when requestWindow exists', () => {
+    const api = { requestWindow: vi.fn(), window: null };
+    const win = (pip: unknown) => ({ documentPictureInPicture: pip }) as unknown as Window;
+    expect(getDocumentPip(win(api))).toBe(api);
+    expect(getDocumentPip(win(undefined))).toBeNull();
+    expect(getDocumentPip(win({}))).toBeNull();
   });
 });
