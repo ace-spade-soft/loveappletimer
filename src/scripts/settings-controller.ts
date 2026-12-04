@@ -29,7 +29,15 @@ const SOUND_FIELDS = new Set([
   'notificationEnabled',
   'notificationVolume',
 ]);
-const RECORDING_IDS = new Set(['kitchen', 'rain', 'ocean', 'cafe', 'office', 'woodland']);
+const RECORDING_IDS = new Set([
+  'kitchen',
+  'rain',
+  'ocean',
+  'cafe',
+  'office',
+  'woodland',
+  'library',
+]);
 
 function formatDuration(ms: number): string {
   const minutes = Math.round(ms / MINUTE_MS);

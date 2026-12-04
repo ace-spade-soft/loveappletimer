@@ -8,7 +8,7 @@ import type { AmbientSoundId } from '../types/theme.ts';
 
 // Only known sound IDs: other files in the folder are not bundled.
 const files = import.meta.glob<string>(
-  '../assets/audio/ambient/{kitchen,rain,ocean,cafe,office,woodland}.mp3',
+  '../assets/audio/ambient/{kitchen,rain,ocean,cafe,office,woodland,library}.mp3',
   {
     eager: true,
     query: '?url',
@@ -24,6 +24,9 @@ const GAIN_DB: Partial<Record<AmbientSoundId, number>> = {
   cafe: 13.6,
   office: 14.9,
   woodland: 15.3,
+  // Measured 2026-12-04 (+15.5 dB to the common level), then lowered 6 dB at the
+  // owner's request: a library should sound quieter than an office.
+  library: 9.5,
 };
 
 /** Loop points that skip quiet intros/outros (seconds). */

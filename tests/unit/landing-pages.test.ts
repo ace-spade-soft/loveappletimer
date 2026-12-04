@@ -59,12 +59,21 @@ describe('landing page registry', () => {
     expect(withDrafts['rain']).toBe('/pomodoro-timer-with-rain');
     expect(withDrafts['office']).toBe('/deep-work-timer');
     expect(withDrafts['plain']).toBe('/minimalist-pomodoro-timer');
-    expect(Object.keys(withDrafts)).toHaveLength(7);
+    expect(withDrafts['library']).toBe('/study-timer');
+    expect(Object.keys(withDrafts)).toHaveLength(8);
   });
 
   it('publishes one page per theme except Love Apple (the homepage)', () => {
     const published = LANDING_PAGES.filter((p) => p.published).map((p) => p.themeId);
-    expect(published.sort()).toEqual(['cafe', 'forest', 'ocean', 'office', 'plain', 'rain']);
+    expect(published.sort()).toEqual([
+      'cafe',
+      'forest',
+      'library',
+      'ocean',
+      'office',
+      'plain',
+      'rain',
+    ]);
   });
 
   it('rejects related links to unpublished pages', () => {

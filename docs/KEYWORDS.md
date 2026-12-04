@@ -148,7 +148,7 @@ Target: `/minimalist-pomodoro-timer` | Theme: Plain | Priority: C
 
 ### Study
 
-Target: `/study-timer` | Theme: Cafe or Forest | Priority: B
+Target: `/study-timer` | Theme: Library (owner decision 2026-12-04; was Cafe or Forest) | Priority: B
 
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|

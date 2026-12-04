@@ -23,7 +23,7 @@ describe('theme registry', () => {
     expect(validateThemeRegistry()).toEqual([]);
   });
 
-  it('contains the seven launch themes with THEMES.md defaults', () => {
+  it('contains the launch themes with THEMES.md defaults', () => {
     expect(THEMES.map((t) => t.id)).toEqual([
       'love-apple',
       'rain',
@@ -31,6 +31,7 @@ describe('theme registry', () => {
       'cafe',
       'office',
       'forest',
+      'library',
       'plain',
     ]);
     expect(getThemeOrDefault('love-apple').name).toBe('Love Apple');

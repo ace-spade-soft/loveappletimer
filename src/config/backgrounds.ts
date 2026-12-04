@@ -84,6 +84,16 @@ export const BACKGROUNDS = [
     tone: '#5C6052',
     focalX: 50,
   },
+  {
+    // Tone measured 2026-12-04 with the same light-biased method as the others.
+    id: 'library-hall',
+    kind: 'photo',
+    name: 'Library reading room',
+    foreground: '#F7EEE2',
+    panelTint: '#2A221D',
+    tone: '#906F5C',
+    focalX: 50,
+  },
   { id: 'solid', kind: 'solid', name: 'Solid color' },
 ] as const satisfies readonly Background[];
 

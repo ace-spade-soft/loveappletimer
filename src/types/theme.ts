@@ -6,6 +6,7 @@ export type AmbientSoundId =
   | 'office'
   | 'cafe'
   | 'woodland'
+  | 'library'
   | 'kitchen'
   | 'brown-noise'
   | 'pink-noise'

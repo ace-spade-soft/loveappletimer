@@ -19,6 +19,7 @@ const FILE_FOR_BACKGROUND: Record<string, string> = {
   'cafe-piazza': 'cafe',
   'office-city': 'office',
   'forest-stream': 'forest',
+  'library-hall': 'library',
 };
 
 const WIDTHS = [640, 960, 1280, 1920, 2560];

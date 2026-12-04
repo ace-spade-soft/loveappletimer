@@ -75,6 +75,12 @@ export const THEMES: readonly ThemeDefinition[] = deepFreeze([
     ambientSoundId: 'woodland',
     notificationSoundId: 'zen',
   }),
+  // Added for students (owner decision 2026-12-04); backs /study-timer. Overlay
+  // .35 so the cycle pills stay legible over the bright rose window.
+  photo('library', 'Library', 'library-hall', 'cormorant-garamond', 0.35, {
+    ambientSoundId: 'library',
+    notificationSoundId: 'chime',
+  }),
   {
     id: 'plain',
     // Display name renamed from "Plain" (owner decision 2026-12-04); ID stays 'plain'.

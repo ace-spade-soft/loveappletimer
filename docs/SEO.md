@@ -20,7 +20,7 @@ The timer is the product; useful theme-specific entry points and educational con
 | Pomodoro timer with forest sounds (was: nature Pomodoro timer) | /pomodoro-timer-with-forest-sounds | Forest | Candidate; renamed 2026-12-04 because "nature" spans several themes |
 | Minimalist Pomodoro timer | /minimalist-pomodoro-timer | Plain | Candidate; may overlap homepage |
 | Aesthetic Pomodoro timer | / | Love Apple / all themes | Consolidate into homepage; no separate route at launch |
-| Study timer | /study-timer | Cafe or Forest | Later |
+| Study timer | /study-timer | Library (owner decision 2026-12-04; was Cafe or Forest) | Candidate |
 | 50/10 Pomodoro timer | /50-10-pomodoro-timer | Office or other preset | Later |
 | 25/5 Pomodoro timer | /25-5-pomodoro-timer | Love Apple | Later; check overlap |
 

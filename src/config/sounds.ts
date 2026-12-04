@@ -20,6 +20,8 @@ export const AMBIENT_SOUNDS = [
   { id: 'cafe', name: 'Cafe', kind: 'recording' },
   { id: 'office', name: 'Office', kind: 'recording' },
   { id: 'woodland', name: 'Woodland', kind: 'recording' },
+  // Added for the Library theme (owner decision 2026-12-04).
+  { id: 'library', name: 'Library', kind: 'recording' },
   { id: 'brown-noise', name: 'Brown noise', kind: 'generated' },
   { id: 'pink-noise', name: 'Pink noise', kind: 'generated' },
   { id: 'white-noise', name: 'White noise', kind: 'generated' },

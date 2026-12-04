@@ -27,7 +27,7 @@ Full-viewport calming background; centered large digital countdown, session labe
 
 ## 5. Theme-first personalization
 
-The initial catalog contains Love Apple, Rain, Ocean, Cafe, Office, Forest and Minimalist (renamed from Plain, owner decision 2026-12-04). See THEMES.md for proposed defaults. Each theme includes background, clock font, foreground color, overlay (photo only), ambient and notification sound, focus duration, short break, long break and number of focus sessions per cycle.
+The initial catalog contains Love Apple, Rain, Ocean, Cafe, Office, Forest, Library (added for students, owner decision 2026-12-04) and Minimalist (renamed from Plain, owner decision 2026-12-04). See THEMES.md for proposed defaults. Each theme includes background, clock font, foreground color, overlay (photo only), ambient and notification sound, focus duration, short break, long break and number of focus sessions per cycle.
 
 - Theme cards show thumbnail, name and focus/break rhythm; selecting a card applies its configuration immediately except for active timer timing rules below.
 - Four accordion sections (Appearance, Timing, Sound, Slogans) expose editable fields; theme cards always visible above them. Changes save automatically.
@@ -51,7 +51,7 @@ Standard rhythm: 25-minute focus, 5-minute short break, 15-minute long break aft
 
 ## 7. Audio
 
-None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Brown noise, Pink noise and White noise (Kitchen added for Love Apple, owner decision 2026-12-03). Loop licensed local tracks or generate colored noise locally; load on demand. Ambient continues when paused or reset. Ambient mute and volume are global; notification family is theme-specific, enable and volume global. Four families: Chime, Zen, Wood, Bell, plus None. Descending notes signal focus completion, ascending notes break completion. See AUDIO.md. Handle browser autoplay restrictions without blocking timer operation. Full-page navigation may interrupt audio; allow explicit resume.
+None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Library, Brown noise, Pink noise and White noise (Kitchen added for Love Apple, owner decision 2026-12-03; Library for the Library theme, 2026-12-04). Loop licensed local tracks or generate colored noise locally; load on demand. Ambient continues when paused or reset. Ambient mute and volume are global; notification family is theme-specific, enable and volume global. Four families: Chime, Zen, Wood, Bell, plus None. Descending notes signal focus completion, ascending notes break completion. See AUDIO.md. Handle browser autoplay restrictions without blocking timer operation. Full-page navigation may interrupt audio; allow explicit resume.
 
 ## 8. Branding and slogans
 
@@ -91,7 +91,7 @@ MVP: seven themes, per-theme overrides, shared timer, audio, slogans, settings, 
 - [ ] Switching themes preserves active/paused countdown; subsequent timing follows documented rules.
 - [ ] Route-specific theme is available on direct entry without resetting an active timer.
 - [ ] Timer restores after refresh and reconciles elapsed time; missed sounds are not replayed.
-- [ ] All ten ambient choices (nine originally, plus Kitchen), four notification families plus None, six slogans and independent notification controls work.
+- [ ] All eleven ambient choices (nine originally, plus Kitchen and Library), four notification families plus None, six slogans and independent notification controls work.
 - [ ] Logo and tomato links reach the correct articles; navigation does not reset timer.
 - [ ] Settings and controls work with keyboard, touch, screen readers and mobile landscape.
 - [ ] Indexable pages contain static content, correct metadata, structured data and links.

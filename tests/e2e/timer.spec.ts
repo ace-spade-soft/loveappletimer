@@ -254,7 +254,7 @@ test.describe('settings and themes', () => {
   test('opens to theme cards, closes with Escape and restores focus', async ({ page }) => {
     await open(page);
     await openSettings(page);
-    await expect(page.locator('input[name="theme"]')).toHaveCount(7);
+    await expect(page.locator('input[name="theme"]')).toHaveCount(8);
     await expect(page.locator('input[name="theme"][value="love-apple"]')).toBeChecked();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeHidden();

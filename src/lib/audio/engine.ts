@@ -69,6 +69,7 @@ const RECORDINGS: readonly AmbientSoundId[] = [
   'cafe',
   'office',
   'woodland',
+  'library',
 ];
 
 /**

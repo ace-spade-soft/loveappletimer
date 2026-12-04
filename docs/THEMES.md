@@ -12,6 +12,7 @@ All themes have four focus sessions per cycle. IDs are stable; theme display nam
 | cafe / Cafe | Companionship | Cormorant Garamond | #F5EBDD | .35 | cafe | bell | 25/5/15 | #2B211B |
 | office / Office | Clarity | IBM Plex Mono Regular | #F4F5F6 | .30 | office | wood | 50/10/20 | #20262C |
 | forest / Forest | Stillness | Nunito Sans Light (replaced DM Sans 2026-12-04: no tabular digits) | #E8EDDF | .30 | woodland | zen | 25/5/15 | #1B2920 |
+| library / Library (added for students, owner decision 2026-12-04) | Study | Cormorant Garamond | #F7EEE2 | .35 | library | chime | 25/5/15 | #2A221D |
 | plain / Minimalist (display name renamed from Plain, owner decision 2026-12-04) | Simplicity | Inter Light | auto | 0 | none | wood | 25/5/15 | adaptive |
 
 ## Art direction
@@ -22,6 +23,7 @@ Each photo needs independently composed landscape and portrait versions, no bake
 - Cafe: Italian espresso bar, dry sunny morning, historic stone buildings, cobblestone piazza and fountain through open window, espresso cup; no prominent people.
 - Office: contemporary private office, oak, slate/blue, city buildings balanced with trees and sky, coffee mug; no cubicles.
 - Forest: Pacific Northwest evergreen forest, moss, gentle stream and soft golden light; no furniture, buildings or mug.
+- Library: grand Gothic reading room with stained-glass windows, bookshelves and lamps; study desk in the foreground with notes, books and coffee. Supplied images show students at the tables and readable text (book titles, sticky notes, portrait replaced 2026-12-04 to remove a university-branded backpack); see ASSET-LICENSES.
 - Plain: default #171717, no image or overlay. Presets #171717, #FFF4EB, #172436, #B8C5B1, #18382C, #E75246. Native hex color picker.
 
 ## Customization
@@ -33,4 +35,4 @@ Sparse nested overrides; normalize equal-to-default fields away. One custom vari
 Six clean landscape/portrait pairs, responsive AVIF/WebP/fallback, thumbnails, focal points and contrast tests; WOFF2 font subsets and licenses; notification pairs and five ambient loops; social cards per published route. Test 180:00, font loading, all overrides, restore, low contrast, orientation, audio and asset request budgets. See AUDIO, UI-UX and ASSET-LICENSES.
 
 ## Candidate routes
-Rain `/pomodoro-timer-with-rain`; Ocean `/pomodoro-timer-with-ocean-sounds`; Cafe `/pomodoro-timer-with-cafe-sounds`; Office `/deep-work-timer`; Forest `/pomodoro-timer-with-forest-sounds` (renamed from /nature-pomodoro-timer, owner decision 2026-12-04: "nature" is a category, not one theme); Minimalist `/minimalist-pomodoro-timer`; Love Apple `/` and candidate `/25-5-pomodoro-timer`. Publish only after SEO gates; no separate aesthetic page initially.
+Rain `/pomodoro-timer-with-rain`; Ocean `/pomodoro-timer-with-ocean-sounds`; Cafe `/pomodoro-timer-with-cafe-sounds`; Office `/deep-work-timer`; Forest `/pomodoro-timer-with-forest-sounds` (renamed from /nature-pomodoro-timer, owner decision 2026-12-04: "nature" is a category, not one theme); Minimalist `/minimalist-pomodoro-timer`; Library `/study-timer` (owner decision 2026-12-04); Love Apple `/` and candidate `/25-5-pomodoro-timer`. Publish only after SEO gates; no separate aesthetic page initially.

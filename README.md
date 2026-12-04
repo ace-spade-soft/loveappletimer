@@ -53,7 +53,8 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 **Rights and assets**
 
 - [ ] Pixelcut terms confirmed for commercial use and redistribution of the background photos (record plan and date in `docs/ASSET-LICENSES.md`).
-- [ ] Source and license recorded for all six ambient recordings and the notification sounds.
+- [ ] Source and license recorded for all seven ambient recordings (including Library) and the notification sounds.
+- [ ] Library photos: provenance recorded, and the garbled "ABSTRN ALGEBRA" spine (landscape) retouched. (The portrait was replaced on 2026-12-04 without the "UW CLASS OF 2026" backpack.)
 - [ ] Final tomato logo/favicon; regenerate icons with `node tools/generate-icons.mjs`.
 - [ ] Licensed historical illustration for the Love Apple story (optional but planned).
 - [ ] Font and icon license notices reachable from the site.
@@ -62,7 +63,7 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 - [ ] Owner fact-check of `/pomodoro-technique` and `/love-apple`. Resolve the `[VERIFY]` notes in the HTML comments at the top of each file, then remove those comments.
 - [ ] Add real `publishedDate` values to the articles on launch day (enables Article structured data and visible dates).
-- [ ] Review the six theme page texts against the final recordings (Cafe: no intelligible speech; Forest: stream and birds).
+- [ ] Review the seven theme page texts against the final recordings (Cafe: no intelligible speech; Forest: stream and birds; Library: hushed reading room).
 
 **Legal**
 
@@ -121,7 +122,7 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 - **Theme variables without inline styles:** `/theme-vars.css` is generated from the registry at build time, holding each theme's default CSS variables and the portrait focal points. The server-rendered page paints the route's theme with no inline `style` attributes (CSP). Customizations are applied with CSSOM `setProperty`, which CSP allows.
 - **No theme flash on reload:** `/boot.js` (under 1 KB, generated from the registry, render-blocking, same-origin so CSP-safe) reads the saved state before first paint. It marks `<html>` with the theme and background being restored. CSS then hides the server-rendered default photo, applies the restored theme's colors and hides the countdown until the timer script has restored it (with a 3 s safety timeout). Trade-off: for returning visitors on a non-default theme, the browser may still download the default photo it found in the HTML.
 - **Theme switching:** font, colors and photo change together. The switch waits for the new photo to decode, but at most 600 ms. Hovering, focusing or touching a theme card starts loading its photo early. Measured on the production build with a throttled 1.6 Mbps / 150 ms connection: 1.4 s without hover, 0.34 s after a 1 s hover, instant once preloaded. In `astro dev` the first switch is much slower because images are generated on demand.
-- **Portrait screens** (3:4 or taller) get a dedicated portrait photo (9:16, served up to 1440 px wide); other screens get the landscape photo (up to 2560 px, limited by the 2048 px masters for now). A theme without a portrait file falls back to cropping its landscape photo at the background's `focalX`. All six themes currently have portrait art.
+- **Portrait screens** (3:4 or taller) get a dedicated portrait photo (9:16, served up to 1440 px wide); other screens get the landscape photo (up to 2560 px, limited by the 2048 px masters for now). A theme without a portrait file falls back to cropping its landscape photo at the background's `focalX`. All seven photo themes currently have portrait art.
 - **Contrast:** each photo's light-biased average tone behind the clock (precomputed from the background images; the lighter of the landscape and portrait versions is used), darkened by the overlay, estimates the backdrop. Below 4.5:1 the drawer shows a warning and a soft local backing appears behind the text and controls. The user's chosen color is never changed. All seven default themes pass, and a unit test checks this.
 - **Plain panel:** inverts the background color only when the result reaches 7:1 against white text, otherwise `#202020`.
 - **Settings:** native modal `<dialog>` (focus trap, Escape), focus returns to the opener, a backdrop click closes it, and the accordions are `<details name>` with a script fallback for one open at a time. Theme cards are native radio inputs. Changes save immediately; sliders update live while dragging.
@@ -163,7 +164,7 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
   - Effective date: December 3, 2026. The lawyer's review is still open. The trademark wording follows Cirillo's official sites.
   - The contact email was removed from the JSON-LD publisher node; it is optional there and mostly attracts scrapers. It still appears in the visible Contact links.
 - **Homepage** below-the-fold copy now covers how to start, the standard cycle and customization (CONTENT.md brief).
-- **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. The `published` flag remains for future pages (unpublished entries render only in `astro dev`, with a draft banner and `noindex`); all six theme pages are published (see "Theme landing pages" below).
+- **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. The `published` flag remains for future pages (unpublished entries render only in `astro dev`, with a draft banner and `noindex`); all seven theme pages are published (see "Theme landing pages" below).
 
 - **Editorial palette:** article, legal and 404 pages use a fixed dark warm palette: Love Apple's panel brown `#30251E`, cream text (13.8:1) and a light tomato link color (7.5:1). Images sit on a light mat so diagrams stay legible. Following the visitor's active theme is a possible later enhancement (option B).
 
@@ -193,6 +194,15 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
   | cafe     | 4:56   | mono 192 kbps        | −41.6 dB | −23.0 dB | +13.6 dB | 6.8 MB: re-encode to 96–128 kbps                                                     |
 
 - **Gates:** the Rain landing page's "real sound" requirement is met technically, pending the recordings' rights review.
+
+### Library theme and /study-timer (2026-12-04)
+
+- **Why:** students are a named audience and "study timer" is the largest verified keyword in the study cluster. Owner decision 2026-12-04: a Library theme backs `/study-timer` instead of reusing Cafe or Forest.
+- **Defaults:** Cormorant Garamond, foreground `#F7EEE2`, overlay 0.35, panel `#2A221D`, Library ambience, Chime alerts, 25/5/15 × 4. The font is reused rather than adding a new one; a dedicated serif is a possible later option.
+- **Contrast:** tone `#906F5C` (re-measured after the portrait update, 2026-12-04) measured from the region behind the clock with the same light-biased method as the other photos (about 1.33× the region mean of the lighter image). 0.30 already passed AA; 0.35 was chosen so the hollow cycle pills stay legible over the bright rose window on desktop.
+- **Ambient:** `library.mp3`, stereo 128 kbps, 3:04, −43.5 dB RMS, peak −25.2 dB, trim +15.5 dB, seam levels matched (−43.7/−43.4 dB), so no loop points are needed. Owner decision 2026-12-04: Library plays 6 dB below the common level (trim +9.5 dB, about −34 dBFS), because a library should sound quieter than an office.
+- **Page:** `/study-timer` with original copy, social card cropped from the landscape photo, linked from every other theme page's Explore list.
+- **Art direction:** see the Library row in `docs/ASSET-LICENSES.md` (students in the scene, readable text, UW backpack).
 
 ### Volume control on the timer (2026-12-03)
 
