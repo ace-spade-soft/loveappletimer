@@ -13,10 +13,11 @@ export interface PhotoBackground {
   panelTint: string;
   /**
    * Conservative (light-biased) average color of the region behind the clock,
-   * used for contrast estimates before the overlay is applied.
+   * used for contrast estimates before the overlay is applied. Measured from
+   * the landscape and portrait images; the lighter of the two is used.
    */
   tone: string;
-  /** Horizontal focal point (0–100%) for cropping landscape art on portrait screens (provisional). */
+  /** Fallback horizontal focal point (0–100%), used only when no portrait image exists. */
   focalX: number;
 }
 
@@ -35,7 +36,7 @@ export const BACKGROUNDS = [
     name: 'Italian kitchen',
     foreground: '#FFF4EB',
     panelTint: '#30251E',
-    tone: '#A9815C',
+    tone: '#B5A190',
     focalX: 15,
   },
   {
@@ -44,7 +45,7 @@ export const BACKGROUNDS = [
     name: 'Rainy window',
     foreground: '#F1F5F2',
     panelTint: '#182521',
-    tone: '#616158',
+    tone: '#6D6E68',
     focalX: 50,
   },
   {
@@ -53,7 +54,7 @@ export const BACKGROUNDS = [
     name: 'Coast at dawn',
     foreground: '#F5F1E8',
     panelTint: '#182630',
-    tone: '#9F8080',
+    tone: '#88908E',
     focalX: 50,
   },
   {
@@ -62,7 +63,7 @@ export const BACKGROUNDS = [
     name: 'Italian cafe',
     foreground: '#F5EBDD',
     panelTint: '#2B211B',
-    tone: '#926D4D',
+    tone: '#977F69',
     focalX: 50,
   },
   {
@@ -71,7 +72,7 @@ export const BACKGROUNDS = [
     name: 'City office',
     foreground: '#F4F5F6',
     panelTint: '#20262C',
-    tone: '#807F81',
+    tone: '#827E7A',
     focalX: 25,
   },
   {
@@ -80,7 +81,7 @@ export const BACKGROUNDS = [
     name: 'Forest stream',
     foreground: '#E8EDDF',
     panelTint: '#1B2920',
-    tone: '#716F3D',
+    tone: '#5C6052',
     focalX: 50,
   },
   { id: 'solid', kind: 'solid', name: 'Solid color' },

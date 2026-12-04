@@ -29,7 +29,7 @@ const SOUND_FIELDS = new Set([
   'notificationEnabled',
   'notificationVolume',
 ]);
-const RECORDING_IDS = new Set(['rain', 'ocean', 'cafe', 'office', 'woodland']);
+const RECORDING_IDS = new Set(['kitchen', 'rain', 'ocean', 'cafe', 'office', 'woodland']);
 
 function formatDuration(ms: number): string {
   const minutes = Math.round(ms / MINUTE_MS);
@@ -307,7 +307,10 @@ export function initSettings({ dialog, opener, actions }: SettingsOptions): void
     setValue('ambientSoundId', audio.ambientSoundId);
     const ambientNote = dialog.querySelector<HTMLElement>('[data-ambient-note]');
     const available = actions.isAmbientAvailable(audio.ambientSoundId);
-    const placeholder = import.meta.env.DEV && RECORDING_IDS.has(audio.ambientSoundId);
+    const placeholder =
+      import.meta.env.DEV &&
+      RECORDING_IDS.has(audio.ambientSoundId) &&
+      !actions.hasRecording(audio.ambientSoundId);
     if (ambientNote) {
       ambientNote.hidden = available && !placeholder;
       ambientNote.textContent = !available

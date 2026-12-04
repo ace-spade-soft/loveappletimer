@@ -6,7 +6,7 @@ All themes have four focus sessions per cycle. IDs are stable; display name `lov
 
 | ID / name | Identity | Clock font | Foreground | Overlay | Ambient | Notification | Focus/short/long | Panel |
 |---|---|---|---|---|---|---|---|---|
-| love-apple / love apple | Home | Cormorant Garamond | #FFF4EB | .25 | none | bell | 25/5/15 | #30251E |
+| love-apple / love apple | Home | Cormorant Garamond | #FFF4EB | .35 (raised from .25 after contrast QA, 2026-12-03) | kitchen (owner decision 2026-12-03; was none) | bell | 25/5/15 | #30251E |
 | rain / Rain | Comfort | Inter Light 300 | #F1F5F2 | .35 | rain | chime | 25/5/15 | #182521 |
 | ocean / Ocean | Freedom | Outfit Light | #F5F1E8 | .25 | ocean | chime | 25/5/15 | #182630 |
 | cafe / Cafe | Companionship | Cormorant Garamond | #F5EBDD | .35 | cafe | bell | 25/5/15 | #2B211B |

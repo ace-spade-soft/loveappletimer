@@ -2,10 +2,11 @@
 Version 2.0 · 2026-12-02
 
 ## Catalog
-Theme ambient choices: None, Rain, Ocean, Cafe, Office, Woodland, Brown noise, Pink noise, White noise. Five environmental recordings pending; reject first synthesized environmental prototypes (static-like). Prefer authentic field recordings or dedicated AI sound generation with verified commercial web redistribution rights. No music.
+Theme ambient choices: None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Brown noise, Pink noise, White noise. (Kitchen added for the Love Apple theme by owner decision, 2026-12-03.) Five environmental recordings pending; reject first synthesized environmental prototypes (static-like). Prefer authentic field recordings or dedicated AI sound generation with verified commercial web redistribution rights. No music.
 
 | ID | Direction |
 |---|---|
+| kitchen | Warm home kitchen: gentle simmering and cooking sounds, occasional soft utensil sounds, no speech/music, no loud clatter (added 2026-12-03) |
 | rain | Soft rainfall heard indoors against window, natural variation, no thunder/gusts |
 | ocean | Gentle rhythmic waves at comfortable distance, no gulls or crashing peaks |
 | cafe | Italian cafe murmurs, occasional porcelain, no intelligible speech/music/loud espresso machine |

@@ -15,15 +15,15 @@ export const SITE = {
     name: 'Love Apple Timer',
   },
   /**
-   * Dedicated 1200x630 social card. PROVISIONAL: derived from the provisional
-   * Love Apple background pending rights approval (see docs/ASSET-LICENSES.md).
+   * 1200x630 social card cropped from the Love Apple background. Interim until a
+   * dedicated card is designed (see docs/ASSET-LICENSES.md).
    */
   defaultSocialImage: {
     src: '/social/love-apple-timer.jpg',
     width: 1200,
     height: 630,
     type: 'image/jpeg',
-    alt: 'Love Apple Timer: a sunlit Italian kitchen countertop with a tomato kitchen timer, sliced tomatoes and basil.',
+    alt: 'Love Apple Timer: a sunlit Italian kitchen with blue-and-white tiles, a pot on the stove, a tomato kitchen timer and sliced tomatoes.',
   },
 } as const;
 

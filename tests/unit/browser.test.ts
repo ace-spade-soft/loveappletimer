@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { alertKindFor } from '../../src/lib/audio/alerts.ts';
-import { isAmbientAvailable } from '../../src/lib/audio/engine.ts';
+import { isAmbientAvailable, perceptualGain } from '../../src/lib/audio/engine.ts';
 import { getFullscreenApi } from '../../src/lib/browser/fullscreen.ts';
 import { createTabOwnership, winningClaim } from '../../src/lib/browser/tab-ownership.ts';
 import { createWakeLockController } from '../../src/lib/browser/wake-lock.ts';
@@ -12,11 +12,27 @@ describe('alerts and availability', () => {
     expect(alertKindFor('long-break')).toBe('break-complete');
   });
 
+  it('offers recordings that have files, in every build', () => {
+    const recordings = { rain: { url: '/rain.mp3', gainDb: 0 } };
+    expect(isAmbientAvailable('rain', false, recordings)).toBe(true);
+    expect(isAmbientAvailable('ocean', false, recordings)).toBe(false);
+  });
+
   it('never offers environmental placeholders in production', () => {
     expect(isAmbientAvailable('brown-noise', false)).toBe(true);
     expect(isAmbientAvailable('rain', false)).toBe(false);
     expect(isAmbientAvailable('rain', true)).toBe(true);
     expect(isAmbientAvailable('none', false)).toBe(true);
+  });
+});
+
+describe('perceptual volume', () => {
+  it('maps the slider on a curve and clamps it', () => {
+    expect(perceptualGain(1)).toBe(1);
+    expect(perceptualGain(0.5)).toBeCloseTo(0.25);
+    expect(20 * Math.log10(perceptualGain(0.5))).toBeCloseTo(-12, 0);
+    expect(perceptualGain(-1)).toBe(0);
+    expect(perceptualGain(2)).toBe(1);
   });
 });
 

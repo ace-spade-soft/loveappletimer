@@ -18,7 +18,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
       heading: 'Pomodoro Timer with Rain Sounds',
       socialImage: '/social/pomodoro-timer-with-rain.jpg',
       socialImageAlt:
-        'A cozy wooden interior with a coffee mug by a rainy window overlooking a misty evergreen forest.',
+        'A cozy reading nook with a candle and coffee mug by a rain-streaked window overlooking misty evergreen hills.',
     },
     contentId: 'pomodoro-timer-with-rain',
     relatedSlugs: [],

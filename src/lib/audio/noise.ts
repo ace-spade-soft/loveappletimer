@@ -5,8 +5,11 @@
 
 export type NoiseColor = 'white' | 'pink' | 'brown';
 
-/** Target RMS per color so the three noises play at similar perceived loudness. */
-const TARGET_RMS: Record<NoiseColor, number> = { white: 0.1, pink: 0.12, brown: 0.16 };
+/**
+ * Target RMS per color, near the −28 dBFS used for recordings. Brown noise is
+ * set higher because its low-frequency energy sounds quieter at equal RMS.
+ */
+const TARGET_RMS: Record<NoiseColor, number> = { white: 0.033, pink: 0.038, brown: 0.055 };
 
 /** Small deterministic PRNG (mulberry32) so buffers are reproducible in tests. */
 export function createRandom(seed: number): () => number {

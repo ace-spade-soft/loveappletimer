@@ -32,6 +32,8 @@ export interface AppActions {
   stopPreviews(): void;
   onAmbientPreviewEnd(listener: () => void): void;
   isAmbientAvailable(id: AmbientSoundId): boolean;
+  /** Whether a real recording exists (vs. a development placeholder). */
+  hasRecording(id: AmbientSoundId): boolean;
   readonly wakeLockSupported: boolean;
   /** Start loading a theme's photo ahead of selection (hover/focus intent). */
   prefetchTheme(themeId: string): void;

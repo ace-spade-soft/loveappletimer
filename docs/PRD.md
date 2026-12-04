@@ -50,7 +50,7 @@ Standard rhythm: 25-minute focus, 5-minute short break, 15-minute long break aft
 
 ## 7. Audio
 
-None, Rain, Ocean, Cafe, Office, Woodland, Brown noise, Pink noise and White noise. Loop licensed local tracks or generate colored noise locally; load on demand. Ambient continues when paused or reset. Ambient mute and volume are global; notification family is theme-specific, enable and volume global. Four families: Chime, Zen, Wood, Bell, plus None. Descending notes signal focus completion, ascending notes break completion. See AUDIO.md. Handle browser autoplay restrictions without blocking timer operation. Full-page navigation may interrupt audio; allow explicit resume.
+None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Brown noise, Pink noise and White noise (Kitchen added for Love Apple, owner decision 2026-12-03). Loop licensed local tracks or generate colored noise locally; load on demand. Ambient continues when paused or reset. Ambient mute and volume are global; notification family is theme-specific, enable and volume global. Four families: Chime, Zen, Wood, Bell, plus None. Descending notes signal focus completion, ascending notes break completion. See AUDIO.md. Handle browser autoplay restrictions without blocking timer operation. Full-page navigation may interrupt audio; allow explicit resume.
 
 ## 8. Branding and slogans
 
@@ -90,7 +90,7 @@ MVP: seven themes, per-theme overrides, shared timer, audio, slogans, settings, 
 - [ ] Switching themes preserves active/paused countdown; subsequent timing follows documented rules.
 - [ ] Route-specific theme is available on direct entry without resetting an active timer.
 - [ ] Timer restores after refresh and reconciles elapsed time; missed sounds are not replayed.
-- [ ] All nine ambient choices, four notification families plus None, six slogans and independent notification controls work.
+- [ ] All ten ambient choices (nine originally, plus Kitchen), four notification families plus None, six slogans and independent notification controls work.
 - [ ] Logo and tomato links reach the correct articles; navigation does not reset timer.
 - [ ] Settings and controls work with keyboard, touch, screen readers and mobile landscape.
 - [ ] Indexable pages contain static content, correct metadata, structured data and links.

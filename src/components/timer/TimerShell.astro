@@ -73,21 +73,35 @@ const slogan = getSloganText(SLOGAN_IDS[0] ?? null);
           <Icon name="minimize" />
         </span>
       </button>
-      <button
-        type="button"
-        class="utility"
-        data-action="mute"
-        aria-label="Mute ambient sound"
-        aria-pressed="true"
-        disabled
-      >
-        <span data-icon-muted>
-          <Icon name="volume-x" />
-        </span>
-        <span data-icon-unmuted hidden>
-          <Icon name="volume-2" />
-        </span>
-      </button>
+      <div class="volume-control" data-volume-control>
+        <button
+          type="button"
+          class="utility"
+          data-action="mute"
+          aria-label="Mute ambient sound"
+          aria-pressed="true"
+          disabled
+        >
+          <span data-icon-muted>
+            <Icon name="volume-x" />
+          </span>
+          <span data-icon-unmuted hidden>
+            <Icon name="volume-2" />
+          </span>
+        </button>
+        <div class="volume-popover">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value="50"
+            aria-label="Ambient volume"
+            data-volume-slider
+            disabled
+          />
+        </div>
+      </div>
       <button
         type="button"
         class="utility"

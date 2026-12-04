@@ -11,6 +11,7 @@ import { CLOCK_FONTS } from '../../config/fonts.ts';
 import { SLOGANS } from '../../config/slogans.ts';
 import { AMBIENT_SOUNDS, NOTIFICATION_SOUNDS } from '../../config/sounds.ts';
 import { THEMES } from '../../config/themes.ts';
+import { AMBIENT_FILES } from '../../config/ambient-files.ts';
 import type { BackgroundSources } from '../../lib/backgrounds/images.ts';
 
 export interface Props {
@@ -238,7 +239,7 @@ const timingFields = [
               {AMBIENT_SOUNDS.map((sound) => (
                 <option value={sound.id}>
                   {sound.name}
-                  {sound.kind === 'recording' ? recordingSuffix : ''}
+                  {sound.kind === 'recording' && !AMBIENT_FILES[sound.id] ? recordingSuffix : ''}
                 </option>
               ))}
             </select>

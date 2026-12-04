@@ -29,7 +29,9 @@ import {
 import type { TimingConfig } from '../types/theme.ts';
 import type { AppActions, ResolvedView } from './app-context.ts';
 import { initSettings } from './settings-controller.ts';
+import { defaultGlobalPreferences } from '../config/defaults.ts';
 import { ALERT_URLS } from '../config/alert-files.ts';
+import { AMBIENT_FILES } from '../config/ambient-files.ts';
 import { alertKindFor } from '../lib/audio/alerts.ts';
 import { AudioEngine, isAmbientAvailable } from '../lib/audio/engine.ts';
 import { getFullscreenApi } from '../lib/browser/fullscreen.ts';
@@ -50,6 +52,8 @@ const ANNOUNCEMENTS: Record<SessionType, string> = {
 
 interface BackgroundData {
   sizes: string;
+  portraitSizes: string;
+  portraitMedia: string;
   sources: {
     id: string;
     avif: string;
@@ -57,6 +61,7 @@ interface BackgroundData {
     fallback: string;
     width: number;
     height: number;
+    portrait: { avif: string; webp: string } | null;
   }[];
 }
 
@@ -81,6 +86,8 @@ const els = {
   pause: required<HTMLButtonElement>(root, '[data-action="pause"]'),
   reset: required<HTMLButtonElement>(root, '[data-action="reset"]'),
   mute: required<HTMLButtonElement>(root, '[data-action="mute"]'),
+  volumeControl: required<HTMLElement>(root, '[data-volume-control]'),
+  volumeSlider: required<HTMLInputElement>(root, '[data-volume-slider]'),
   settings: required<HTMLButtonElement>(root, '[data-action="settings"]'),
   fullscreen: required<HTMLButtonElement>(root, '[data-action="fullscreen"]'),
   backdrop: required<HTMLElement>(root, '[data-backdrop]'),
@@ -149,7 +156,11 @@ function applyTiming(): void {
 /** Environmental placeholders exist in development builds only. */
 const PLACEHOLDERS = import.meta.env.DEV;
 const audio = AudioEngine.isSupported()
-  ? new AudioEngine({ alertUrls: ALERT_URLS, placeholdersEnabled: PLACEHOLDERS })
+  ? new AudioEngine({
+      alertUrls: ALERT_URLS,
+      recordings: AMBIENT_FILES,
+      placeholdersEnabled: PLACEHOLDERS,
+    })
   : null;
 const ownership = createTabOwnership({
   tabId: writerId,
@@ -235,6 +246,17 @@ const resumeOnInteraction = () => {
 document.addEventListener('pointerdown', resumeOnInteraction, true);
 document.addEventListener('keydown', resumeOnInteraction, true);
 
+/** Below this, unmuting restores the default instead, so it is always audible. */
+const MIN_RESTORE_VOLUME = 0.1;
+/** Volume to restore on unmute: the last level settled on before reaching 0. */
+let settledVolume = store.get().global.ambientVolume;
+
+function restoreVolume(): number {
+  return settledVolume >= MIN_RESTORE_VOLUME
+    ? settledVolume
+    : defaultGlobalPreferences().ambientVolume;
+}
+
 // ---- Rendering --------------------------------------------------------------
 
 function renderCountdown(remainingMs: number, timer: TimerState): void {
@@ -273,14 +295,20 @@ function buildPicture(id: string): HTMLPictureElement | null {
   const picture = document.createElement('picture');
   picture.className = 'bg-layer';
   picture.dataset['backgroundId'] = id;
-  for (const [type, srcset] of [
-    ['image/avif', source.avif],
-    ['image/webp', source.webp],
-  ] as const) {
+  const variants: { type: string; srcset: string; sizes: string; media?: string }[] = [];
+  if (source.portrait) {
+    const { portraitMedia: media, portraitSizes: sizes } = backgroundData;
+    variants.push({ type: 'image/avif', srcset: source.portrait.avif, sizes, media });
+    variants.push({ type: 'image/webp', srcset: source.portrait.webp, sizes, media });
+  }
+  variants.push({ type: 'image/avif', srcset: source.avif, sizes: backgroundData.sizes });
+  variants.push({ type: 'image/webp', srcset: source.webp, sizes: backgroundData.sizes });
+  for (const variant of variants) {
     const el = document.createElement('source');
-    el.type = type;
-    el.srcset = srcset;
-    el.sizes = backgroundData.sizes;
+    el.type = variant.type;
+    el.srcset = variant.srcset;
+    el.sizes = variant.sizes;
+    if (variant.media) el.media = variant.media;
     picture.append(el);
   }
   const img = document.createElement('img');
@@ -395,6 +423,12 @@ function renderGlobal(state: PersistedState): void {
   els.mute.setAttribute('aria-label', 'Mute ambient sound');
   required<HTMLElement>(els.mute, '[data-icon-muted]').hidden = !muted;
   required<HTMLElement>(els.mute, '[data-icon-unmuted]').hidden = muted;
+  // Like most players, the slider reads 0 while muted.
+  const volume = muted ? 0 : Math.round(state.global.ambientVolume * 100);
+  if (document.activeElement !== els.volumeSlider) els.volumeSlider.value = String(volume);
+  els.volumeSlider.setAttribute('aria-valuetext', muted ? 'Muted' : `${volume}%`);
+  if (!muted && document.activeElement !== els.volumeSlider)
+    settledVolume = state.global.ambientVolume;
 
   const { global, timer } = state;
   const enabled = global.enabledSloganIds;
@@ -458,9 +492,41 @@ function doReset(): void {
   controller.reset(effectiveTiming(state, presetFor(state)));
 }
 
+// Reveal the volume slider for a few seconds after a tap or an adjustment
+// (touch has no hover; keyboard focus keeps it open via :focus-visible).
+let volumeTimer = 0;
+function revealVolume(): void {
+  els.volumeControl.classList.add('is-open');
+  window.clearTimeout(volumeTimer);
+  volumeTimer = window.setTimeout(() => els.volumeControl.classList.remove('is-open'), 4000);
+}
+
 els.mute.addEventListener('click', () => {
   audioGesture();
-  actions.editGlobal({ ambientMuted: !store.get().global.ambientMuted });
+  const { ambientMuted } = store.get().global;
+  actions.editGlobal(
+    ambientMuted ? { ambientMuted: false, ambientVolume: restoreVolume() } : { ambientMuted: true },
+  );
+  revealVolume();
+});
+
+els.volumeSlider.addEventListener('input', () => {
+  audioGesture();
+  revealVolume();
+  const volume = Number(els.volumeSlider.value) / 100;
+  // 0 means muted (YouTube-style); the previous level is kept for unmuting.
+  // Any other value unmutes, as in most players.
+  actions.editGlobal(
+    volume === 0
+      ? { ambientMuted: true, ambientVolume: settledVolume }
+      : { ambientMuted: false, ambientVolume: volume },
+  );
+});
+
+// A finished drag or key press is a level worth restoring later.
+els.volumeSlider.addEventListener('change', () => {
+  const volume = Number(els.volumeSlider.value) / 100;
+  if (volume > 0) settledVolume = volume;
 });
 
 const fullscreen = getFullscreenApi();
@@ -522,7 +588,8 @@ const actions: AppActions = {
   onAmbientPreviewEnd(listener) {
     if (audio) audio.onPreviewEnd = listener;
   },
-  isAmbientAvailable: (id) => isAmbientAvailable(id, PLACEHOLDERS),
+  isAmbientAvailable: (id) => isAmbientAvailable(id, PLACEHOLDERS, AMBIENT_FILES),
+  hasRecording: (id) => AMBIENT_FILES[id] !== undefined,
   wakeLockSupported: wakeLock.supported,
   prefetchTheme(themeId) {
     prefetchBackground(view(store.get(), themeId).config.appearance.backgroundId);
@@ -536,7 +603,7 @@ initSettings({
   actions,
 });
 
-for (const button of [els.mute, els.settings]) button.disabled = false;
+for (const control of [els.mute, els.settings, els.volumeSlider]) control.disabled = false;
 
 // ---- Reconciliation and cross-tab sync --------------------------------------
 

@@ -3,7 +3,10 @@
  *
  * - Ambient: one steady-state voice, at most two during a 1 s crossfade.
  *   Colored noise is generated locally into bounded looping buffers.
- *   Environmental sounds use generated placeholders in development only.
+ *   Recordings stream through HTMLAudioElements (never fully decoded into
+ *   memory) and loop by crossfading two elements, which hides MP3 padding
+ *   gaps and level jumps at the seam. Sounds without a recording use
+ *   generated placeholders in development only.
  * - Alerts: decoded on demand and scheduled on the audio clock at the session
  *   deadline, so they sound on time even when timers are throttled in a
  *   background tab. A completion found late (sleep, suspension) never plays.
@@ -15,8 +18,19 @@ import { createRandom, generateLoopingNoise, type NoiseColor } from './noise.ts'
 
 export type AlertUrls = Partial<Record<NotificationSoundId, Record<AlertKind, string>>>;
 
+export interface AmbientRecording {
+  url: string;
+  /** Loudness trim applied before the shared ambient volume. */
+  gainDb: number;
+  /** Seconds skipped at the start of each pass (e.g. a quiet intro). */
+  loopStartS?: number;
+  /** Seconds before the end at which the next pass takes over (e.g. a quiet outro). */
+  loopEndTrimS?: number;
+}
+
 export interface AudioEngineOptions {
   alertUrls: AlertUrls;
+  recordings: Partial<Record<AmbientSoundId, AmbientRecording>>;
   /** Development builds synthesize stand-ins for environmental recordings. */
   placeholdersEnabled: boolean;
 }
@@ -48,11 +62,34 @@ const NOISE_FOR: Partial<Record<AmbientSoundId, NoiseColor>> = {
   'brown-noise': 'brown',
 };
 
-const RECORDINGS: readonly AmbientSoundId[] = ['rain', 'ocean', 'cafe', 'office', 'woodland'];
+const RECORDINGS: readonly AmbientSoundId[] = [
+  'kitchen',
+  'rain',
+  'ocean',
+  'cafe',
+  'office',
+  'woodland',
+];
 
-export function isAmbientAvailable(id: AmbientSoundId, placeholdersEnabled: boolean): boolean {
+/**
+ * Maps a 0–1 volume setting to gain on a perceptual curve: loudness is heard
+ * logarithmically, so a linear slider crowds all the useful range at the top.
+ * 50% ≈ −12 dB, 25% ≈ −24 dB.
+ */
+export function perceptualGain(volume: number): number {
+  return Math.max(0, Math.min(1, volume)) ** 2;
+}
+
+/** Overlap between the end of one pass of a recording and the start of the next. */
+const LOOP_CROSSFADE_S = 3;
+
+export function isAmbientAvailable(
+  id: AmbientSoundId,
+  placeholdersEnabled: boolean,
+  recordings: Partial<Record<AmbientSoundId, AmbientRecording>> = {},
+): boolean {
   if (id === 'none') return true;
-  if (NOISE_FOR[id]) return true;
+  if (NOISE_FOR[id] || recordings[id]) return true;
   return placeholdersEnabled && RECORDINGS.includes(id);
 }
 
@@ -133,7 +170,12 @@ export class AudioEngine {
     if (!this.owner) return 'none';
     if (this.ambientPreview) return this.ambientPreview.id;
     const { id, muted } = this.desired;
-    if (muted || !isAmbientAvailable(id, this.options.placeholdersEnabled)) return 'none';
+    if (
+      muted ||
+      !isAmbientAvailable(id, this.options.placeholdersEnabled, this.options.recordings)
+    ) {
+      return 'none';
+    }
     return id;
   }
 
@@ -143,7 +185,8 @@ export class AudioEngine {
     if (!ctx || !bus || ctx.state !== 'running') return;
 
     const target = this.targetAmbient();
-    const level = this.ambientPreview || !this.desired.muted ? this.desired.volume : 0;
+    const level =
+      this.ambientPreview || !this.desired.muted ? perceptualGain(this.desired.volume) : 0;
     bus.gain.setTargetAtTime(target === 'none' ? 0 : level, ctx.currentTime, MUTE_FADE_S / 3);
 
     const current = this.voices.at(-1);
@@ -233,8 +276,19 @@ export class AudioEngine {
       stages.at(-1)?.connect(output);
     };
 
+    const recording = this.options.recordings[id];
     const color = NOISE_FOR[id];
-    if (color) {
+    if (recording) {
+      const stopRecording = this.playRecording(recording, output);
+      return {
+        id,
+        output,
+        stop: () => {
+          stopRecording();
+          output.disconnect();
+        },
+      };
+    } else if (color) {
       chain(loop(color));
     } else if (import.meta.env.DEV && this.options.placeholdersEnabled) {
       // DEVELOPMENT PLACEHOLDERS ONLY. `import.meta.env.DEV` is false in
@@ -276,6 +330,103 @@ export class AudioEngine {
         }
         for (const node of nodes) node.disconnect();
       },
+    };
+  }
+
+  /**
+   * Streams a recording into `output`, looping by alternating two audio
+   * elements with an equal-power crossfade. Returns a stop function.
+   */
+  private playRecording(recording: AmbientRecording, output: GainNode): () => void {
+    const ctx = this.ctx as AudioContext;
+    // Level trim, then a gentle limiter so boosted quiet files can't clip on peaks.
+    const trim = ctx.createGain();
+    trim.gain.value = 10 ** (recording.gainDb / 20);
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 3;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+    trim.connect(limiter).connect(output);
+
+    const players = [0, 1].map((index) => {
+      const element = new Audio();
+      // Only the first pass preloads; the second loads at its first handover,
+      // normally from the HTTP cache (assets are fingerprinted and immutable).
+      element.preload = index === 0 ? 'auto' : 'none';
+      element.src = recording.url;
+      const gain = ctx.createGain();
+      ctx.createMediaElementSource(element).connect(gain).connect(trim);
+      return { element, gain };
+    });
+
+    const loopStart = recording.loopStartS ?? 0;
+    const loopEndTrim = recording.loopEndTrimS ?? 0;
+    let current = 0;
+    let handingOver = false;
+    let stopped = false;
+    const play = (element: HTMLAudioElement) => void element.play().catch(() => undefined);
+    const steps = 32;
+    const fadeIn = new Float32Array(steps);
+    const fadeOut = new Float32Array(steps);
+    for (let i = 0; i < steps; i += 1) {
+      fadeIn[i] = Math.sin(((i / (steps - 1)) * Math.PI) / 2);
+      fadeOut[i] = Math.cos(((i / (steps - 1)) * Math.PI) / 2);
+    }
+
+    const handOver = () => {
+      const from = players[current];
+      const to = players[1 - current];
+      if (!from || !to) return;
+      handingOver = true;
+      const t = ctx.currentTime;
+      to.element.currentTime = loopStart;
+      to.gain.gain.cancelScheduledValues(t);
+      to.gain.gain.setValueCurveAtTime(fadeIn, t, LOOP_CROSSFADE_S);
+      from.gain.gain.cancelScheduledValues(t);
+      from.gain.gain.setValueCurveAtTime(fadeOut, t, LOOP_CROSSFADE_S);
+      play(to.element);
+      current = 1 - current;
+      window.setTimeout(
+        () => {
+          if (stopped) return;
+          from.element.pause();
+          handingOver = false;
+        },
+        LOOP_CROSSFADE_S * 1000 + 100,
+      );
+    };
+
+    for (const [index, { element, gain }] of players.entries()) {
+      gain.gain.value = index === 0 ? 1 : 0;
+      // Media events keep firing in background tabs, unlike throttled timers.
+      element.addEventListener('timeupdate', () => {
+        if (stopped || handingOver || index !== current) return;
+        const remaining = element.duration - loopEndTrim - element.currentTime;
+        if (Number.isFinite(remaining) && remaining <= LOOP_CROSSFADE_S) handOver();
+      });
+      // Safety net if a handover was missed: restart from the beginning.
+      element.addEventListener('ended', () => {
+        if (!stopped && index === current) {
+          element.currentTime = loopStart;
+          play(element);
+        }
+      });
+    }
+    const first = players[0];
+    if (first) play(first.element);
+
+    return () => {
+      stopped = true;
+      for (const { element, gain } of players) {
+        element.pause();
+        element.removeAttribute('src');
+        element.load(); // release the network connection and buffers
+        gain.disconnect();
+      }
+      trim.disconnect();
+      limiter.disconnect();
     };
   }
 
@@ -435,13 +586,12 @@ export class AudioEngine {
   /** Temporarily replaces ambient with a sample; previous playback resumes afterwards. */
   previewAmbient(id: AmbientSoundId): void {
     this.stopPreviews();
-    if (
-      !this.isUnlocked ||
-      id === 'none' ||
-      !isAmbientAvailable(id, this.options.placeholdersEnabled)
-    ) {
-      return;
-    }
+    const available = isAmbientAvailable(
+      id,
+      this.options.placeholdersEnabled,
+      this.options.recordings,
+    );
+    if (!this.isUnlocked || id === 'none' || !available) return;
     const timer = window.setTimeout(() => this.stopAmbientPreview(), AMBIENT_PREVIEW_MS);
     this.ambientPreview = { id, timer };
     this.applyAmbient();

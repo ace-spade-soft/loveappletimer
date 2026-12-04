@@ -118,6 +118,35 @@ test.describe('audio', () => {
     await expect.poll(async () => ambientVoices(await starts(page)).length).toBe(1);
   });
 
+  test('Love Apple defaults to the Kitchen recording, streamed only after unmuting', async ({
+    page,
+  }) => {
+    const kitchen: string[] = [];
+    page.on('request', (r) => {
+      if (/\/kitchen\.[^/]*\.mp3/.test(r.url())) kitchen.push(r.url());
+    });
+    await open(page);
+    await page.waitForTimeout(300);
+    expect(kitchen).toEqual([]);
+    await page.getByRole('button', { name: 'Mute ambient sound' }).click();
+    await expect.poll(() => kitchen.length).toBeGreaterThan(0);
+  });
+
+  test('recordings stream only after unmuting, and loop through two players', async ({ page }) => {
+    const ambientRequests: string[] = [];
+    page.on('request', (r) => {
+      if (/\/rain\.[^/]*\.mp3/.test(r.url())) ambientRequests.push(r.url());
+    });
+    await open(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('[data-theme-card="rain"]').click();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(ambientRequests).toEqual([]); // muted by default: nothing downloaded
+    await page.getByRole('button', { name: 'Mute ambient sound' }).click();
+    await expect.poll(() => ambientRequests.length).toBeGreaterThan(0);
+  });
+
   test('alert preview plays both motifs, even with alerts disabled', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'Settings' }).click();

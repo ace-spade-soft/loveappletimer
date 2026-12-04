@@ -59,7 +59,7 @@ Minor defaults and deviations, recorded per AGENTS.md:
 - **Publisher:** Organization "Love Apple Timer" in JSON-LD; the legal pages name the operator as loveappletimer.com, Washington State, USA.
 - **Landing registry** ([src/config/landing-pages.ts](src/config/landing-pages.ts)) is empty: sound-specific routes need real audio and SEO validation first. `[slug].astro` generates nothing until entries are published.
 - **Icons:** Lucide SVG paths are copied inline (v1.86.0, ISC; license in `src/components/common/icons/`) instead of adding a dependency.
-- **Provisional assets:** the tomato mark/favicon, the six landscape backgrounds and the social card are provisional. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
+- **Provisional assets:** the tomato mark/favicon and the social cards are provisional; the background photos await provenance and rights review. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
 - **Not yet configured:** CDN deployment and preview-deployment noindex headers (verify that Cloudflare Pages adds `X-Robots-Tag: noindex` on `*.pages.dev` previews).
 
 ### Milestones 2–3: themes, persistence, timer engine
@@ -86,8 +86,8 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 - **Theme variables without inline styles:** `/theme-vars.css` is generated from the registry at build time, holding each theme's default CSS variables and the portrait focal points. The server-rendered page paints the route's theme with no inline `style` attributes (CSP). Customizations are applied with CSSOM `setProperty`, which CSP allows.
 - **No theme flash on reload:** `/boot.js` (under 1 KB, generated from the registry, render-blocking, same-origin so CSP-safe) reads the saved state before first paint. It marks `<html>` with the theme and background being restored. CSS then hides the server-rendered default photo, applies the restored theme's colors and hides the countdown until the timer script has restored it (with a 3 s safety timeout). Trade-off: for returning visitors on a non-default theme, the browser may still download the default photo it found in the HTML.
 - **Theme switching:** font, colors and photo change together. The switch waits for the new photo to decode, but at most 600 ms. Hovering, focusing or touching a theme card starts loading its photo early. Measured on the production build with a throttled 1.6 Mbps / 150 ms connection: 1.4 s without hover, 0.34 s after a 1 s hover, instant once preloaded. In `astro dev` the first switch is much slower because images are generated on demand.
-- **Portrait screens** crop the landscape photos at a per-photo focal point (Love Apple 15%, Office 25%, others centered) until real portrait art exists. Mobile image downloads are therefore larger than they will be with dedicated portrait files.
-- **Contrast:** each photo's light-biased average tone behind the clock (precomputed from the provisional images), darkened by the overlay, estimates the backdrop. Below 4.5:1 the drawer shows a warning and a soft local backing appears behind the text and controls. The user's chosen color is never changed. All seven default themes pass, and a unit test checks this.
+- **Portrait screens** (3:4 or taller) get a dedicated portrait photo (9:16, served up to 1440 px wide); other screens get the landscape photo (up to 2560 px, limited by the 2048 px masters for now). A theme without a portrait file falls back to cropping its landscape photo at the background's `focalX`. All six themes currently have portrait art.
+- **Contrast:** each photo's light-biased average tone behind the clock (precomputed from the background images; the lighter of the landscape and portrait versions is used), darkened by the overlay, estimates the backdrop. Below 4.5:1 the drawer shows a warning and a soft local backing appears behind the text and controls. The user's chosen color is never changed. All seven default themes pass, and a unit test checks this.
 - **Plain panel:** inverts the background color only when the result reaches 7:1 against white text, otherwise `#202020`.
 - **Settings:** native modal `<dialog>` (focus trap, Escape), focus returns to the opener, a backdrop click closes it, and the accordions are `<details name>` with a script fallback for one open at a time. Theme cards are native radio inputs. Changes save immediately; sliders update live while dragging.
 - **Restore button** reads "Restore Rain defaults" (and so on) to make clear that only the selected theme is affected.
@@ -141,3 +141,34 @@ All drafts. Nothing new is indexable: the editorial and legal pages render with 
 #### Publishing a landing route
 
 Pass the SEO.md/KEYWORDS.md gates, make sure the theme's sound is a real licensed recording, set `draft: false` in its content file and `published: true` in the registry, then update the unit test that asserts nothing is published.
+
+### Background photo update (2026-12-03)
+
+- **New set:** the owner supplied matching landscape (2048×1152) and portrait (1152×2048) photos for all six themes in `src/assets/backgrounds/`, generated with Pixelcut. The old provisional folder is gone.
+- **Resolution:** below the recommended masters (3840×2160 landscape, at least 1440×3200 portrait); accepted by the owner for now. The pipeline already generates up to 2560 px landscape and 1440 px portrait, so larger files will simply drop in. Measured transfer: 106 KB (1440×900 desktop), 115 KB (Retina laptop), 122 KB (phone at 3×), all within budget.
+- **Contrast QA:** tones were re-measured. The new Love Apple kitchen is lighter behind the clock, so its default overlay rose from 0.25 to 0.35 (the cream text now meets 4.5:1). The other themes pass at their proposed overlays.
+- **Art-direction notes for a future pass:** the Love Apple clock sits over the busiest part of the scene (pot, stove, tiles), where THEMES.md asks for calm space. Ocean is a daytime scene rather than dawn. The Cafe pair shows small figures in the piazza (none prominent), and the landscape has a readable "Gelato Pasticceria" shop sign (THEMES.md asks for no text).
+- **Social cards** were regenerated from the new Love Apple and Rain landscapes.
+
+### Ambient recordings (2026-12-03)
+
+- **Files:** `src/assets/audio/ambient/{kitchen,rain,ocean,cafe,office,woodland}.mp3`, supplied by the owner. They play in every build, so the "(dev placeholder)" and "(coming soon)" labels apply only to sounds without a file. Other files in that folder are ignored and not bundled.
+- **Kitchen** (owner decision 2026-12-03) is a new tenth ambient sound and the Love Apple theme's default (THEMES.md had none; THEMES, AUDIO and PRD are updated). The file has a ~6 s quiet intro and a ~5 s quiet stretch near the end, so it loops from 6.5 s to 6.5 s before the end (`loopStartS`/`loopEndTrimS` in `src/config/ambient-files.ts`). Its loudest moments (around 2:58 and 3:17) are about 25 dB above average; the limiter softens them, but they need a listening check. Ambient is muted by default, so first-time visitors don't hear it until they unmute. Users who never customized Love Apple's sound get Kitchen; anyone who chose another sound keeps it.
+- **Streaming loop:** recordings are never fully decoded into memory, which would take about 60–100 MB for a 3–5 minute stereo file on a phone. Each streams through an HTMLAudioElement into Web Audio. Two elements alternate, with a 3 s equal-power crossfade at the loop point. That hides MP3 encoder padding gaps and level jumps at the seam. Only the first element preloads; the second loads at its first handover, normally from the HTTP cache. Loop handovers are driven by media `timeupdate` events, which keep firing in background tabs.
+- **Loudness:** each file has a measured gain trim to −28 dBFS RMS (lowered from −22 after the first listening test) (`src/config/ambient-files.ts`), followed by a gentle limiter (−6 dB threshold) so boosted quiet files can't clip on peaks. The generated noises were lowered to the same range. The ambient volume slider uses a perceptual curve (gain = volume²), so the default 50% is about −12 dB. Re-measure with `node tools/analyze-ambient.mjs` after replacing a file. Levels are RMS-based, not perceptual, so confirm by listening.
+- **Measured 2026-12-03:**
+
+  | File     | Length | Format               | Level    | Peak     | Trim     | Notes                                                                                |
+  | -------- | ------ | -------------------- | -------- | -------- | -------- | ------------------------------------------------------------------------------------ |
+  | kitchen  | 5:24   | stereo 128 kbps      | −40.8 dB | −3.0 dB  | +12.8 dB | Quiet intro/outro skipped by loop points; clatter peaks ~25 dB above average         |
+  | rain     | 3:00   | stereo 128 kbps      | −33.1 dB | −1.6 dB  | +5.1 dB  | On spec                                                                              |
+  | woodland | 2:07   | stereo ~128 kbps VBR | −43.3 dB | −21.0 dB | +15.3 dB | Shorter than the 3–5 min spec                                                        |
+  | office   | 1:41   | mono 192 kbps        | −42.9 dB | −3.4 dB  | +14.9 dB | Short. Peaks 40 dB above average (sudden sounds?) and an 8 dB level jump at the seam |
+  | ocean    | 2:47   | stereo 320 kbps      | −20.3 dB | −3.1 dB  | −7.7 dB  | 6.4 MB: re-encode to 128 kbps (about 2.6 MB)                                         |
+  | cafe     | 4:56   | mono 192 kbps        | −41.6 dB | −23.0 dB | +13.6 dB | 6.8 MB: re-encode to 96–128 kbps                                                     |
+
+- **Gates:** the Rain landing page's "real sound" requirement is met technically, pending the recordings' rights review.
+
+### Volume control on the timer (2026-12-03)
+
+The sound button stays a one-tap mute toggle (PRD: muting is a quick action). A small ambient volume slider floats above it and never shifts the layout. It appears on hover (pointer devices only), whenever the button or slider has keyboard focus (Tab moves from the button to the slider), and for 4 s after a tap on touch screens. Moving the slider while muted unmutes, as in most players. As on YouTube, dragging to 0 mutes (muted icon), muting with the button shows the slider at 0, and unmuting restores the last level you settled on, or the 50% default if that level was under 10%. Keyboard focus keeps the slider open; after a mouse or touch adjustment it hides 4 s after the last change. The slider and the Settings → Sound volume control the same global setting.

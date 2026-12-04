@@ -14,8 +14,8 @@ describe('looping noise', () => {
       const samples = generateLoopingNoise(color, LENGTH, createRandom(1));
       expect(samples).toHaveLength(LENGTH);
       expect(Math.max(...samples.map(Math.abs))).toBeLessThanOrEqual(0.98);
-      expect(rms(samples)).toBeGreaterThan(0.05);
-      expect(rms(samples)).toBeLessThan(0.2);
+      expect(rms(samples)).toBeGreaterThan(0.02);
+      expect(rms(samples)).toBeLessThan(0.1);
       // The jump from the last sample back to the first is no larger than a typical step.
       const steps: number[] = [];
       for (let i = 1; i < LENGTH; i += 1) steps.push(Math.abs(samples[i]! - samples[i - 1]!));

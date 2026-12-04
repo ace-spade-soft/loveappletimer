@@ -98,6 +98,71 @@ test.describe('timer', () => {
     await expect(countdown(page)).toHaveText('24:58');
   });
 
+  test('volume slider: revealed by keyboard focus, adjusting unmutes and is saved', async ({
+    page,
+  }) => {
+    await open(page);
+    const mute = page.getByRole('button', { name: 'Mute ambient sound' });
+    const slider = page.getByRole('slider', { name: 'Ambient volume' });
+    await expect(slider).toBeHidden();
+    await mute.focus();
+    await expect(slider).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(slider).toBeFocused();
+    await slider.fill('30');
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await expect(slider).toHaveAttribute('aria-valuetext', '30%');
+    await page.reload();
+    await expect(page.locator('[data-volume-slider]')).toHaveValue('30');
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('volume 0 means muted; unmuting restores the previous level', async ({ page }) => {
+    await open(page);
+    const mute = page.getByRole('button', { name: 'Mute ambient sound' });
+    const slider = page.locator('[data-volume-slider]');
+    await mute.focus();
+    await slider.fill('40');
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await slider.fill('0');
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Muted');
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await expect(slider).toHaveValue('40');
+    // Muting with the button shows the slider at 0.
+    await mute.click();
+    await expect(slider).toHaveValue('0');
+  });
+
+  test('after a mouse adjustment the slider hides again', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Mute ambient sound' }).hover();
+    const slider = page.locator('[data-volume-slider]');
+    await expect(slider).toBeVisible();
+    const box = (await slider.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await page.mouse.move(100, 100); // pointer leaves; the slider keeps focus
+    await expect(slider).toBeFocused();
+    await expect(slider).toBeVisible(); // still within the reveal window
+    await page.clock.runFor(4_500);
+    await expect(slider).toBeHidden();
+  });
+
+  test('volume popover passes axe when shown', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Mute ambient sound' }).focus();
+    await page.clock.resume(); // axe schedules its own timers
+    const results = await new AxeBuilder({ page })
+      .include('[data-volume-control]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+
   test('mute toggle is global and pressed by default', async ({ page }) => {
     await open(page);
     const mute = page.getByRole('button', { name: 'Mute ambient sound' });

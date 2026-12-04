@@ -13,6 +13,8 @@ export interface AmbientSound {
 
 export const AMBIENT_SOUNDS = [
   { id: 'none', name: 'None', kind: 'none' },
+  // Added for the Love Apple theme (owner decision 2026-12-03).
+  { id: 'kitchen', name: 'Kitchen', kind: 'recording' },
   { id: 'rain', name: 'Rain', kind: 'recording' },
   { id: 'ocean', name: 'Ocean', kind: 'recording' },
   { id: 'cafe', name: 'Cafe', kind: 'recording' },

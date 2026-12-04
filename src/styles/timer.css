@@ -188,6 +188,66 @@ html[data-restoring] .timer-slogan {
   }
 }
 
+/* ---- Ambient volume popover --------------------------------------------- */
+
+.volume-control {
+  position: relative;
+  display: inline-grid;
+}
+
+/* Floats above the button; shown on hover (pointer devices), while the button
+   or slider has focus, and briefly after a tap (.is-open). Never shifts layout. */
+.volume-popover {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  translate: -50% 4px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease,
+    translate 150ms ease,
+    visibility 0s linear 150ms;
+}
+
+/* Keyboard focus keeps it open; mouse focus after a drag does not, so the
+   popover hides a few seconds after the last adjustment (.is-open timer). */
+.volume-control:has(:focus-visible) .volume-popover,
+.volume-control.is-open .volume-popover {
+  opacity: 1;
+  visibility: visible;
+  translate: -50% 0;
+  transition-delay: 0s;
+}
+
+@media (hover: hover) {
+  .volume-control:hover .volume-popover {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+    transition-delay: 0s;
+  }
+
+  /* Bridge the gap so moving from the button to the slider keeps it open. */
+  .volume-popover::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 calc(-1 * var(--space-2));
+  }
+}
+
+.volume-popover input[type='range'] {
+  width: 132px;
+  min-height: var(--touch-target);
+  accent-color: #fff4eb;
+}
+
 /* ---- Low-contrast fallback: local backing, never overwriting the user's choice ---- */
 
 .is-low-contrast .timer-brand::before,
