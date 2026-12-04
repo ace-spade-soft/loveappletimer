@@ -24,6 +24,9 @@ const theme = getThemeOrDefault(page.kind === 'landing' ? page.themeId : 'love-a
 const focusMinutes =
   (page.kind === 'landing' ? page.preset?.focusMinutes : undefined) ?? theme.timer.focusMinutes;
 const sources = await getBackgroundSources();
+const sessionsPerCycle =
+  (page.kind === 'landing' ? page.preset?.sessionsPerCycle : undefined) ??
+  theme.timer.sessionsPerCycle;
 const slogan = getSloganText(SLOGAN_IDS[0] ?? null);
 const routes = themeRoutes(import.meta.env.DEV);
 ---
@@ -49,15 +52,36 @@ const routes = themeRoutes(import.meta.env.DEV);
       <p class="session-label" data-session-label>
         Focus
       </p>
+      <div
+        class="cycle-progress"
+        role="img"
+        aria-label={`Focus, session 1 of ${sessionsPerCycle}`}
+        data-cycle-progress
+      >
+        {Array.from({ length: sessionsPerCycle }, () => (
+          <span class="cycle-pill" />
+        ))}
+      </div>
       <p class="countdown" data-countdown>
         {formatCountdown(focusMinutes * MINUTE_MS)}
       </p>
       <div class="timer-controls" role="group" aria-label="Timer controls">
-        <button type="button" class="control" data-action="start" aria-label="Start" disabled>
-          <Icon name="play" />
+        <button type="button" class="control" data-action="toggle" aria-label="Start" disabled>
+          <span data-icon-start>
+            <Icon name="play" />
+          </span>
+          <span data-icon-pause hidden>
+            <Icon name="pause" />
+          </span>
         </button>
-        <button type="button" class="control" data-action="pause" aria-label="Pause" disabled>
-          <Icon name="pause" />
+        <button
+          type="button"
+          class="control"
+          data-action="skip"
+          aria-label="Skip to next session"
+          disabled
+        >
+          <Icon name="skip-forward" />
         </button>
         <button type="button" class="control" data-action="reset" aria-label="Reset" disabled>
           <Icon name="rotate-ccw" />

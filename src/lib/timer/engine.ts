@@ -214,6 +214,18 @@ function advance(
 }
 
 /**
+ * Ends the current session now and starts the next one running, exactly as if
+ * its deadline had been reached: a skipped focus session counts as completed.
+ * Callers reconcile first. A new slogan is chosen if a focus session begins.
+ */
+export function skip(state: TimerState, now: number, selectSlogan?: SloganSelector): TimerState {
+  const next: TimerState = { ...advance(state, now).state, status: 'running', remainingMs: null };
+  return next.sessionType === 'focus' && selectSlogan
+    ? { ...next, sloganId: selectSlogan(next.sloganId) }
+    : next;
+}
+
+/**
  * Steps a running timer through every session whose deadline has passed.
  * Whole cycles are skipped mathematically. A new slogan is chosen once if any
  * new focus session began.

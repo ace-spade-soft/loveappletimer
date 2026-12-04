@@ -19,6 +19,7 @@ import {
   updateThemeOverrides,
 } from '../lib/themes/index.ts';
 import { createTimerController } from '../lib/timer/controller.ts';
+import { cycleProgress, sessionStartAnnouncement } from '../lib/timer/cycle-progress.ts';
 import {
   formatCountdown,
   isCycleUnderway,
@@ -42,12 +43,6 @@ const SESSION_LABELS: Record<SessionType, string> = {
   focus: 'Focus',
   'short-break': 'Short Break',
   'long-break': 'Long Break',
-};
-
-const ANNOUNCEMENTS: Record<SessionType, string> = {
-  focus: 'Focus session started.',
-  'short-break': 'Short break started.',
-  'long-break': 'Long break started.',
 };
 
 interface BackgroundData {
@@ -80,10 +75,11 @@ const backgroundData = JSON.parse(
 const els = {
   countdown: required<HTMLElement>(root, '[data-countdown]'),
   label: required<HTMLElement>(root, '[data-session-label]'),
+  progress: required<HTMLElement>(root, '[data-cycle-progress]'),
   announcer: required<HTMLElement>(root, '[data-session-announcer]'),
   slogan: required<HTMLElement>(root, '[data-slogan]'),
-  start: required<HTMLButtonElement>(root, '[data-action="start"]'),
-  pause: required<HTMLButtonElement>(root, '[data-action="pause"]'),
+  toggle: required<HTMLButtonElement>(root, '[data-action="toggle"]'),
+  skip: required<HTMLButtonElement>(root, '[data-action="skip"]'),
   reset: required<HTMLButtonElement>(root, '[data-action="reset"]'),
   mute: required<HTMLButtonElement>(root, '[data-action="mute"]'),
   volumeControl: required<HTMLElement>(root, '[data-volume-control]'),
@@ -125,6 +121,9 @@ function view(state: PersistedState, themeId: string): ResolvedView {
 const initialTimer = init.state.timer;
 if (!initialTimer) throw new Error('Timer state was not initialized.');
 
+/** Set when a live completion's transition should be announced. */
+let announceNext = false;
+
 const controller = createTimerController({
   state: initialTimer,
   clock: { now: () => Date.now() },
@@ -134,14 +133,19 @@ const controller = createTimerController({
   },
   selectSlogan: (current) => pickNextSlogan(store.get().global.enabledSloganIds, current),
   listeners: {
-    // Adopted cross-tab state is not written back, avoiding write ping-pong.
-    onState: (timer, reason) =>
-      reason === 'replace'
-        ? store.updateLocal((s) => ({ ...s, timer }))
-        : store.update((s) => ({ ...s, timer })),
+    onState: (timer, reason) => {
+      // Adopted cross-tab state is not written back, avoiding write ping-pong.
+      if (reason === 'replace') store.updateLocal((s) => ({ ...s, timer }));
+      else store.update((s) => ({ ...s, timer }));
+      if (reason === 'skip' || (reason === 'transition' && announceNext)) {
+        els.announcer.textContent = sessionStartAnnouncement(timer);
+      }
+      announceNext = false;
+    },
     onTick: (remainingMs, timer) => renderCountdown(remainingMs, timer),
     onCompletions: (_all, live) => {
-      announce(live);
+      // Announced from onState once the next session is in place.
+      announceNext = live !== null;
       playCompletionAlert(live);
     },
   },
@@ -264,6 +268,7 @@ function renderCountdown(remainingMs: number, timer: TimerState): void {
   const text = formatCountdown(remainingMs);
   els.countdown.textContent = text;
   els.countdown.classList.toggle('is-long', text.length > 5);
+  renderProgress(remainingMs, timer);
   document.title =
     timer.status === 'idle'
       ? baseTitle
@@ -272,15 +277,30 @@ function renderCountdown(remainingMs: number, timer: TimerState): void {
 
 function renderTimer(timer: TimerState): void {
   els.label.textContent = SESSION_LABELS[timer.sessionType];
-  els.start.disabled = timer.status === 'running';
-  els.pause.disabled = timer.status !== 'running';
+  // One Start/Pause control: its icon and name show what a press will do.
+  const running = timer.status === 'running';
+  els.toggle.disabled = false;
+  els.toggle.setAttribute('aria-label', running ? 'Pause' : 'Start');
+  required<HTMLElement>(els.toggle, '[data-icon-start]').hidden = running;
+  required<HTMLElement>(els.toggle, '[data-icon-pause]').hidden = !running;
+  els.skip.disabled = timer.status === 'idle';
   els.reset.disabled = timer.status === 'idle';
   renderCountdown(controller.getRemainingMs(), timer);
 }
 
-function announce(live: SessionCompletion | null): void {
-  if (!live) return;
-  els.announcer.textContent = ANNOUNCEMENTS[live.nextSessionType];
+function renderProgress(remainingMs: number, timer: TimerState): void {
+  const { fills, label } = cycleProgress(timer, remainingMs);
+  const pills = els.progress.children;
+  while (pills.length < fills.length) {
+    els.progress.append(Object.assign(document.createElement('span'), { className: 'cycle-pill' }));
+  }
+  while (pills.length > fills.length) pills[pills.length - 1]?.remove();
+  fills.forEach((fill, i) => {
+    (pills[i] as HTMLElement).style.setProperty('--fill', `${(fill * 100).toFixed(2)}%`);
+  });
+  if (els.progress.getAttribute('aria-label') !== label) {
+    els.progress.setAttribute('aria-label', label);
+  }
 }
 
 let backgroundToken = 0;
@@ -465,17 +485,20 @@ render(store.get());
 syncAmbient();
 syncAlert();
 syncWakeLock();
-announce(null);
 
 // ---- Actions ----------------------------------------------------------------
 
-els.start.addEventListener('click', () => {
+els.toggle.addEventListener('click', () => {
+  if (controller.getState().status === 'running') {
+    controller.pause();
+    return;
+  }
   audioGesture();
   const { state, audioConfig } = activeAudio();
   if (state.global.notificationEnabled) audio?.preloadAlerts(audioConfig.notificationSoundId);
   controller.start();
 });
-els.pause.addEventListener('click', () => controller.pause());
+els.skip.addEventListener('click', () => controller.skip());
 els.reset.addEventListener('click', () => {
   if (isCycleUnderway(controller.getState())) {
     els.resetDialog.returnValue = '';

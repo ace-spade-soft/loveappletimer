@@ -13,6 +13,7 @@ import {
   pause,
   reconcile,
   reset,
+  skip,
   start,
   type SessionCompletion,
   type SloganSelector,
@@ -29,7 +30,7 @@ export interface Scheduler {
 }
 
 export type StateChangeReason =
-  'start' | 'pause' | 'reset' | 'config' | 'transition' | 'replace' | 'reconcile';
+  'start' | 'pause' | 'skip' | 'reset' | 'config' | 'transition' | 'replace' | 'reconcile';
 
 export interface TimerListeners {
   /** Meaningful state changes; persist on these, not on ticks. */
@@ -56,6 +57,8 @@ export interface TimerController {
   getRemainingMs(): number;
   start(): void;
   pause(): void;
+  /** End the current session and start the next one (no completion is announced). */
+  skip(): void;
   reset(config: TimingConfig): void;
   applyConfig(config: TimingConfig): void;
   /** Re-derive state from the clock (visibilitychange, pageshow, focus, storage). */
@@ -129,6 +132,10 @@ export function createTimerController(options: TimerControllerOptions): TimerCon
     pause() {
       runReconcile();
       if (state.status === 'running') setState(pause(state, clock.now()), 'pause');
+    },
+    skip() {
+      runReconcile();
+      setState(skip(state, clock.now(), selectSlogan), 'skip');
     },
     reset(config) {
       runReconcile();

@@ -33,12 +33,16 @@ test.describe('timer', () => {
     await open(page);
     await expect(countdown(page)).toHaveText('25:00');
     await expect(button(page, 'Start')).toBeEnabled();
-    await expect(button(page, 'Pause')).toBeDisabled();
+    await expect(button(page, 'Pause')).toHaveCount(0);
     await expect(button(page, 'Reset')).toBeDisabled();
 
-    await button(page, 'Start').click();
-    await expect(button(page, 'Start')).toBeDisabled();
-    await expect(button(page, 'Pause')).toBeEnabled();
+    // Start and Pause are one control that keeps its place and focus.
+    const toggle = page.locator('[data-action="toggle"]');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAccessibleName('Pause');
+    await expect(toggle).toBeFocused();
+    await expect(button(page, 'Start')).toHaveCount(0);
     await expect(button(page, 'Reset')).toBeEnabled();
     await page.clock.runFor(61_000);
     await expect(countdown(page)).toHaveText('23:59');
@@ -62,6 +66,7 @@ test.describe('timer', () => {
     await page.clock.runFor(10 * MIN);
     await button(page, 'Pause').click();
     await expect(button(page, 'Start')).toBeEnabled();
+    await expect(button(page, 'Pause')).toHaveCount(0);
     await page.clock.runFor(5 * MIN);
     await expect(countdown(page)).toHaveText('15:00');
 
@@ -74,6 +79,46 @@ test.describe('timer', () => {
     await dialog.getByRole('button', { name: 'Reset' }).click();
     await expect(countdown(page)).toHaveText('25:00');
     await expect(button(page, 'Reset')).toBeDisabled();
+  });
+
+  test('skip ends the current session and starts the next', async ({ page }) => {
+    await open(page);
+    await expect(button(page, 'Skip to next session')).toBeDisabled();
+    await button(page, 'Start').click();
+    await page.clock.runFor(10 * MIN);
+    await button(page, 'Pause').click();
+    await button(page, 'Skip to next session').click();
+    await expect(label(page)).toHaveText('Short Break');
+    await expect(countdown(page)).toHaveText('05:00');
+    await expect(button(page, 'Pause')).toBeEnabled();
+    await expect(page.locator('[data-session-announcer]')).toHaveText('Short break started.');
+
+    await button(page, 'Skip to next session').click();
+    await expect(label(page)).toHaveText('Focus');
+    await expect(page.locator('[data-session-announcer]')).toHaveText(
+      'Focus session 2 of 4 started.',
+    );
+  });
+
+  test('pills show progress through the cycle', async ({ page }) => {
+    await open(page);
+    const progress = page.locator('[data-cycle-progress]');
+    const fills = () =>
+      progress
+        .locator('.cycle-pill')
+        .evaluateAll((pills) =>
+          pills.map((p) => (p as HTMLElement).style.getPropertyValue('--fill')),
+        );
+    await expect(progress).toHaveAttribute('aria-label', 'Focus, session 1 of 4');
+    await expect(progress.locator('.cycle-pill')).toHaveCount(4);
+
+    await button(page, 'Start').click();
+    await page.clock.runFor(10 * MIN);
+    expect(await fills()).toEqual(['40.00%', '0.00%', '0.00%', '0.00%']);
+
+    await button(page, 'Skip to next session').click();
+    await expect(progress).toHaveAttribute('aria-label', 'Short break, 1 of 4 focus sessions done');
+    expect(await fills()).toEqual(['100.00%', '0.00%', '0.00%', '0.00%']);
   });
 
   test('restores and reconciles after reload without resetting', async ({ page }) => {

@@ -43,6 +43,7 @@ The initial catalog contains Love Apple, Rain, Ocean, Cafe, Office, Forest and M
 Standard rhythm: 25-minute focus, 5-minute short break, 15-minute long break after every fourth focus. Repeat automatically until paused or reset. A standard complete cycle is 130 minutes. Themes may provide different durations (Office proposes 50/10/20). All durations and cycle length are editable.
 
 - Start begins or resumes; Pause freezes remaining time; Reset returns to first focus, idle, with latest effective configuration. Confirm reset if a cycle is underway.
+- Skip (owner decision 2026-12-04) ends the current session immediately and starts the next one running, as if it had completed: a skipped focus counts toward the cycle. No completion sound; the new session is announced. Available while running or paused, no confirmation.
 - On focus completion increment focus count and select short or long break. On long break completion reset count and begin next cycle.
 - Theme switch while idle applies all settings immediately. While running or paused, update visuals and audio immediately, preserve current session duration and remaining time; new durations apply to subsequent sessions, cycle length at next cycle boundary.
 - Timer continues logically across reload, navigation, background tabs and device sleep. Recover using timestamps; do not replay missed alerts. Browser suspension may prevent timely sound playback.

@@ -116,6 +116,24 @@ html[data-restoring] .timer-slogan {
   padding-left: 0.35em;
 }
 
+/* One pill per focus session in the cycle; the running one fills as time passes. */
+.cycle-progress {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  width: min(100%, 18rem);
+  margin-top: var(--space-3);
+}
+
+.cycle-pill {
+  flex: 0 1 1.5rem;
+  min-width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, currentColor var(--fill, 0%), transparent 0);
+}
+
 .countdown {
   margin: 0;
   font-family: var(--clock-font, var(--font-ui));

@@ -36,7 +36,7 @@ test.describe('route skeleton', () => {
     const controls = page.getByRole('group', { name: 'Timer controls' }).getByRole('button');
     await expect(controls).toHaveCount(3);
     await expect(controls.nth(0)).toHaveAccessibleName('Start');
-    await expect(controls.nth(1)).toHaveAccessibleName('Pause');
+    await expect(controls.nth(1)).toHaveAccessibleName('Skip to next session');
     await expect(controls.nth(2)).toHaveAccessibleName('Reset');
   });
 

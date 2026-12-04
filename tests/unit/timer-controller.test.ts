@@ -106,4 +106,19 @@ describe('timer controller', () => {
     expect(c.getState().sessionType).toBe('focus');
     expect(c.getState().completedFocusCount).toBe(1);
   });
+
+  it('skips to the next session without announcing a completion', () => {
+    const completions = vi.fn();
+    const reasons: string[] = [];
+    const c = setup({ onCompletions: completions, onState: (_s, r) => reasons.push(r) });
+    c.start();
+    vi.advanceTimersByTime(MINUTE_MS);
+    c.skip();
+    expect(c.getState()).toMatchObject({ sessionType: 'short-break', status: 'running' });
+    expect(c.getRemainingMs()).toBe(5 * MINUTE_MS);
+    vi.advanceTimersByTime(5 * MINUTE_MS);
+    expect(c.getState().sessionType).toBe('focus');
+    expect(reasons).toEqual(['start', 'skip', 'transition']);
+    expect(completions).toHaveBeenCalledTimes(1); // the natural break end only
+  });
 });

@@ -14,6 +14,7 @@ import {
   pause,
   reconcile,
   reset,
+  skip,
   start,
   type TimerState,
 } from '../../src/lib/timer/engine.ts';
@@ -180,6 +181,45 @@ describe('missed transition reconciliation', () => {
     const clockWentBack = T0 - min(60);
     expect(getRemainingMs(s, clockWentBack)).toBe(min(25));
     expect(reconcile(s, clockWentBack).state.endTimestamp).toBe(clockWentBack + min(25));
+  });
+});
+
+describe('skip', () => {
+  it('ends focus early, counts it as completed and starts the break now', () => {
+    const s = skip(running(), T0 + min(10));
+    expect(s).toMatchObject({
+      status: 'running',
+      sessionType: 'short-break',
+      sessionId: 2,
+      completedFocusCount: 1,
+      endTimestamp: T0 + min(15),
+      remainingMs: null,
+    });
+  });
+
+  it('starts a paused timer on the next session', () => {
+    const s = skip(pause(running(), T0 + min(3)), T0 + min(20));
+    expect(s).toMatchObject({ status: 'running', sessionType: 'short-break' });
+    expect(getRemainingMs(s, T0 + min(20))).toBe(min(5));
+  });
+
+  it('follows the locked cycle: last focus to long break, long break to a new cycle', () => {
+    let s = running({ ...STANDARD, sessionsPerCycle: 2 });
+    s = applyConfig(s, { ...STANDARD, sessionsPerCycle: 4 });
+    for (let i = 0; i < 3; i += 1) s = skip(s, T0 + i);
+    expect(s).toMatchObject({ sessionType: 'long-break', completedFocusCount: 2, cycleLength: 2 });
+    s = skip(s, T0 + 3);
+    expect(s).toMatchObject({ sessionType: 'focus', completedFocusCount: 0, cycleLength: 4 });
+    expect(s.cycleId).toBe(2);
+  });
+
+  it('selects a new slogan only when skipping into focus', () => {
+    const select = (current: string | null) => (current === 'a' ? 'b' : 'a');
+    let s: TimerState = { ...running(), sloganId: 'a' };
+    s = skip(s, T0 + 1, select);
+    expect(s.sloganId).toBe('a');
+    s = skip(s, T0 + 2, select);
+    expect(s.sloganId).toBe('b');
   });
 });
 
