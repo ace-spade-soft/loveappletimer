@@ -52,9 +52,9 @@
 }
 
 @font-face {
-  font-family: 'DM Sans';
+  font-family: 'Nunito Sans';
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url('../assets/fonts/dm-sans-latin-300-normal.woff2') format('woff2');
+  src: url('../assets/fonts/nunito-sans-latin-300-normal.woff2') format('woff2');
 }

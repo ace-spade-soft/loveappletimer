@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { CLOCK_FONTS } from '../../src/config/fonts.ts';
 
 const MIN = 60_000;
 
@@ -171,6 +172,36 @@ test.describe('timer', () => {
     await expect(mute).toHaveAttribute('aria-pressed', 'false');
     await page.reload();
     await expect(mute).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+test.describe('clock fonts', () => {
+  test('every clock font has fixed-width digits, so the countdown never jitters', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const results = await page.evaluate(
+      async (fonts) => {
+        return Promise.all(
+          fonts.map(async ({ family, weight }) => {
+            await document.fonts.load(`${weight} 100px "${family}"`);
+            const widths = [...'0123456789'].map((digit) => {
+              const span = document.createElement('span');
+              span.style.cssText = `position:absolute;font:${weight} 100px "${family}";font-variant-numeric:tabular-nums`;
+              span.textContent = digit;
+              document.body.append(span);
+              const width = Math.round(span.getBoundingClientRect().width * 10) / 10;
+              span.remove();
+              return width;
+            });
+            return { family, distinctWidths: new Set(widths).size };
+          }),
+        );
+      },
+      CLOCK_FONTS.map(({ family, weight }) => ({ family, weight })),
+    );
+    for (const result of results)
+      expect(result, result.family).toEqual({ family: result.family, distinctWidths: 1 });
   });
 });
 

@@ -11,7 +11,7 @@ All themes have four focus sessions per cycle. IDs are stable; theme display nam
 | ocean / Ocean | Freedom | Outfit Light | #F5F1E8 | .25 | ocean | chime | 25/5/15 | #182630 |
 | cafe / Cafe | Companionship | Cormorant Garamond | #F5EBDD | .35 | cafe | bell | 25/5/15 | #2B211B |
 | office / Office | Clarity | IBM Plex Mono Regular | #F4F5F6 | .30 | office | wood | 50/10/20 | #20262C |
-| forest / Forest | Stillness | DM Sans Light | #E8EDDF | .30 | woodland | zen | 25/5/15 | #1B2920 |
+| forest / Forest | Stillness | Nunito Sans Light (replaced DM Sans 2026-12-04: no tabular digits) | #E8EDDF | .30 | woodland | zen | 25/5/15 | #1B2920 |
 | plain / Minimalist (display name renamed from Plain, owner decision 2026-12-04) | Simplicity | Inter Light | auto | 0 | none | wood | 25/5/15 | adaptive |
 
 ## Art direction

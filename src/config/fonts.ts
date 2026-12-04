@@ -38,9 +38,11 @@ export const CLOCK_FONTS = [
     fallback: 'ui-monospace, "SFMono-Regular", Menlo, monospace',
   },
   {
-    id: 'dm-sans-light',
-    name: 'DM Sans Light',
-    family: 'DM Sans',
+    // Replaced DM Sans (2026-12-04): its digits are proportional, which made
+    // the countdown jitter. Every clock font must have tabular digits (E2E test).
+    id: 'nunito-sans-light',
+    name: 'Nunito Sans Light',
+    family: 'Nunito Sans',
     weight: 300,
     fallback: 'system-ui, sans-serif',
   },

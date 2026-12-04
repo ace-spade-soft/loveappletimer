@@ -71,7 +71,7 @@ export const THEMES: readonly ThemeDefinition[] = deepFreeze([
     { ambientSoundId: 'office', notificationSoundId: 'wood' },
     { focusMinutes: 50, shortBreakMinutes: 10, longBreakMinutes: 20, sessionsPerCycle: 4 },
   ),
-  photo('forest', 'Forest', 'forest-stream', 'dm-sans-light', 0.3, {
+  photo('forest', 'Forest', 'forest-stream', 'nunito-sans-light', 0.3, {
     ambientSoundId: 'woodland',
     notificationSoundId: 'zen',
   }),
