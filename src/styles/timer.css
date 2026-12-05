@@ -331,6 +331,73 @@ html[data-restoring] .timer-slogan {
   accent-color: #fff4eb;
 }
 
+/* ---- Music credit (Jamendo) ---------------------------------------------- */
+
+/* Title, artist, license and provider of the playing track. Narrow screens:
+   its own row above the utilities. Wider: bottom left, beside the utilities. */
+.music-credit {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.music-credit a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+/* Noto Sans Math draws ⊜ 0.065em lower than the Noto Sans Symbols 2 glyphs
+   (measured); raise it so all four share one center line. */
+.music-credit .cc-nd {
+  position: relative;
+  top: -0.065em;
+}
+
+/* Symbols in the text color (Unicode, per CC's trademark policy). */
+.music-credit .cc-symbols {
+  font-family: 'CC Symbols', var(--font-ui);
+  font-size: 1.15em;
+  letter-spacing: 0.15em;
+  /* No trailing letter-spacing after the last symbol. */
+  margin-inline-end: -0.15em;
+  text-decoration: none;
+}
+
+.music-credit [data-tooltip]::after {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
+
+@media (min-width: 600px) {
+  /* Same cell, aligned to opposite ends. Both need an explicit column, or the
+     grid adds a second column for the second item. */
+  .music-credit,
+  .utility-controls {
+    grid-area: 3 / 1;
+  }
+
+  .music-credit:not([hidden]) {
+    display: flex;
+    justify-self: start;
+    align-self: center;
+    max-width: calc(100% - 20rem);
+    margin: 0;
+    white-space: pre;
+  }
+
+  .music-track {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .music-note,
+  .music-source {
+    flex: none;
+  }
+}
+
 /* ---- Tooltips ------------------------------------------------------------- */
 
 /* Icon-only controls name their action on hover (after a short delay) and on

@@ -4,6 +4,7 @@
  * writes edits through AppActions; changes save automatically.
  */
 import { TIMING_BOUNDS } from '../config/defaults.ts';
+import { musicPlaylistFor } from '../config/music.ts';
 import type { PersistedState } from '../lib/storage/schema.ts';
 import { isPlainTheme } from '../lib/themes/index.ts';
 import { isLowContrast } from '../lib/themes/appearance.ts';
@@ -319,13 +320,18 @@ export function initSettings({ dialog, opener, actions }: SettingsOptions): void
       import.meta.env.DEV &&
       RECORDING_IDS.has(audio.ambientSoundId) &&
       !actions.hasRecording(audio.ambientSoundId);
+    const isMusic = musicPlaylistFor(audio.ambientSoundId) !== null;
     if (ambientNote) {
-      ambientNote.hidden = available && !placeholder;
+      ambientNote.hidden = available && !placeholder && !isMusic;
       ambientNote.textContent = !available
-        ? 'This sound is not available yet.'
-        : import.meta.env.DEV
-          ? 'Development placeholder, not the final recording.'
-          : '';
+        ? isMusic
+          ? 'This music is unavailable right now. Please try again later.'
+          : 'This sound is not available yet.'
+        : isMusic
+          ? 'Streamed from Jamendo, with each track credited on the timer. On iPhone, use the device volume.'
+          : import.meta.env.DEV
+            ? 'Development placeholder, not the final recording.'
+            : '';
     }
     if (ambientPreview) ambientPreview.disabled = !available || audio.ambientSoundId === 'none';
     setValue('notificationSoundId', audio.notificationSoundId);
@@ -354,5 +360,8 @@ export function initSettings({ dialog, opener, actions }: SettingsOptions): void
 
   actions.subscribe((state) => {
     if (dialog.open) render(state);
+  });
+  actions.onAvailabilityChange(() => {
+    if (dialog.open) render(actions.getState());
   });
 }

@@ -262,7 +262,8 @@
   font: inherit;
 }
 
-.settings select option {
+.settings select option,
+.settings select optgroup {
   background: #242424;
   color: #f7f3ee;
 }

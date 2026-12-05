@@ -58,3 +58,23 @@
   font-display: swap;
   src: url('../assets/fonts/nunito-sans-latin-300-normal.woff2') format('woff2');
 }
+
+/*
+ * Creative Commons license symbols for the music credit, applied through
+ * Unicode as CC's trademark policy allows, so they take the text color.
+ * Subsets of Fontsource 5.3.0 builds (SIL OFL 1.1): Noto Sans Symbols 2 for
+ * CC, BY, NC and SA; Noto Sans Math for ND (circled equals, U+229C).
+ */
+@font-face {
+  font-family: 'CC Symbols';
+  font-display: block;
+  src: url('../assets/fonts/noto-sans-symbols-2-cc-subset.woff2') format('woff2');
+  unicode-range: U+1F10E-1F10F, U+1F16D, U+1F16F;
+}
+
+@font-face {
+  font-family: 'CC Symbols';
+  font-display: block;
+  src: url('../assets/fonts/noto-sans-math-cc-subset.woff2') format('woff2');
+  unicode-range: U+229C;
+}

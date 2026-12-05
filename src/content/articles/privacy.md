@@ -15,6 +15,10 @@ FOLLOW-UP before publishing:
 - Confirm the email retention statement.
 - Confirm the analytics decision. This draft states that there is none; if
   analytics are added, update "What we do not collect" and add a section.
+- Music from Jamendo (owner decision 2026-12-04): confirm the wording of the
+  "Music from Jamendo" section with legal review. Operator verified as Jamendo
+  S.A., Luxembourg (its privacy policy, 2026-12-04); confirm the privacy policy
+  link is the right one for listeners (it is on licensing.jamendo.com).
 - The hosting provider is intentionally not named (owner preference); only the
   generic "Technical data" note remains. Confirm with legal review, especially
   if EU/UK visitors are in scope (GDPR asks for categories of recipients).
@@ -41,11 +45,15 @@ This information is created and stored on your device. It is not sent to us, and
 - **No accounts:** there is no sign-up, login or profile.
 - **No cookies:** the site does not set cookies.
 - **No analytics or tracking:** the site does not use analytics, advertising or tracking tools, and it does not load third-party scripts. <!-- REVIEW if analytics are added. -->
-- **No third-party resources:** fonts, images and sounds are served from our own website, so loading them does not tell another company that you visited.
+- **No third-party resources by default:** fonts, images and sounds are served from our own website, so loading them does not tell another company that you visited. The one exception is music, which you can choose to play (see below).
 
 ## Technical data
 
 Like any website, the servers that deliver the site necessarily receive technical information such as your IP address and browser type in order to send you the pages. We do not use this information to identify or track you.
+
+## Music from Jamendo
+
+The music choices in the sound settings (such as Ambient music or Lo-fi music) are streamed from [Jamendo](https://www.jamendo.com), a music platform operated by Jamendo S.A. in Luxembourg. Only when you select music and turn the sound on does your browser connect to Jamendo's servers to fetch the audio. Like any server, they receive technical information such as your IP address and browser type to deliver it. Jamendo's handling of that information is described in [Jamendo's privacy policy](https://licensing.jamendo.com/en/legal/privacypolicy). We do not send Jamendo any of your settings or other information. If you never choose music, your browser never contacts Jamendo.
 
 ## If you contact us
 

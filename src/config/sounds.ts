@@ -8,7 +8,7 @@ import type { AmbientSoundId, NotificationSoundId } from '../types/theme.ts';
 export interface AmbientSound {
   id: AmbientSoundId;
   name: string;
-  kind: 'none' | 'recording' | 'generated';
+  kind: 'none' | 'recording' | 'generated' | 'music';
 }
 
 export const AMBIENT_SOUNDS = [
@@ -25,6 +25,11 @@ export const AMBIENT_SOUNDS = [
   { id: 'brown-noise', name: 'Brown noise', kind: 'generated' },
   { id: 'pink-noise', name: 'Pink noise', kind: 'generated' },
   { id: 'white-noise', name: 'White noise', kind: 'generated' },
+  // Streamed from Jamendo (owner decision 2026-12-04); see src/config/music.ts.
+  { id: 'music-ambient', name: 'Ambient music', kind: 'music' },
+  { id: 'music-piano', name: 'Piano music', kind: 'music' },
+  { id: 'music-chillout', name: 'Chillout music', kind: 'music' },
+  { id: 'music-lofi', name: 'Lo-fi music', kind: 'music' },
 ] as const satisfies readonly AmbientSound[];
 
 export interface NotificationSound {

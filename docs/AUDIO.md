@@ -2,7 +2,7 @@
 Version 2.0 · 2026-12-02
 
 ## Catalog
-Theme ambient choices: None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Library, Brown noise, Pink noise, White noise. (Kitchen added for the Love Apple theme by owner decision, 2026-12-03; Library for the Library theme, 2026-12-04.) Five environmental recordings pending; reject first synthesized environmental prototypes (static-like). Prefer authentic field recordings or dedicated AI sound generation with verified commercial web redistribution rights. No music.
+Theme ambient choices: None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Library, Brown noise, Pink noise, White noise. (Kitchen added for the Love Apple theme by owner decision, 2026-12-03; Library for the Library theme, 2026-12-04.) Five environmental recordings pending; reject first synthesized environmental prototypes (static-like). Prefer authentic field recordings or dedicated AI sound generation with verified commercial web redistribution rights. No music in themes or recordings; music exists only as the opt-in Jamendo choices below (owner decision 2026-12-04).
 
 | ID | Direction |
 |---|---|
@@ -18,6 +18,15 @@ Theme ambient choices: None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Libra
 | white-noise | Consistent broadband noise |
 
 Colored noise may use Web Audio with bounded reusable buffers or AudioWorklet if justified; no third-party runtime dependency. Avoid clipping, clicks and obvious repetition. Prototype noise files not approved production assets.
+
+## Music (Jamendo)
+Owner decision 2026-12-04. Four extra ambient choices, grouped as "Music (via Jamendo)": Ambient music, Piano music, Chillout music, Lo-fi music. In the Sound settings the list reads None, then the groups Ambience (recordings), Music (via Jamendo) and Noise, with noise last (owner request 2026-12-04). No theme uses music by default, so the browser contacts Jamendo only after a visitor chooses music and turns sound on.
+
+- **Curation:** the owner picks calm instrumental tracks (2.5–10 min, nothing dark or scary) on a listening page built by `tools/jamendo-candidates.mjs`. The chosen IDs live in `src/config/music-selection.json`.
+- **Refresh:** `tools/jamendo-refresh.mjs` looks the IDs up with the private API key (`.env`, never committed or shipped) and writes `public/music/<playlist>.json`. The build reads only these files. Re-run periodically, since Jamendo's terms ask apps to reflect removals reasonably soon.
+- **Playback:** Jamendo's audio server sends no CORS headers, so music cannot use Web Audio. One plain media element plays a shuffled playlist (no repeats until exhausted), fades with element volume and resumes where it paused. Tracks range from about −9 to −33 dBFS RMS, so the refresh tool measures each one (first minute, nothing stored) and the player turns it down to a −20 dBFS music target. Quieter tracks play at full element volume, since a media element cannot boost. The target sits above the ambient −28 because sparse music sounds quieter than dense noise at the same RMS; owner reported −12 dB fixed trims as far too quiet (2026-12-04). There is no limiter, and iOS ignores element volume (device volume only). Failed tracks are skipped; a playlist where every track fails shows as unavailable.
+- **Terms:** Jamendo API use is free for non-commercial sites only (ads or affiliate income count as commercial); most tracks are CC BY-NC or BY-NC-ND. While music is offered the site stays non-commercial; any paid plan needs licensing@jamendo.com first. Never self-host or cache Jamendo audio.
+- **Credit:** while music plays, the timer shows "♪ Title by Artist · CC symbols · via Jamendo", with the title linked to the track's Jamendo page and the symbols to the license's Creative Commons deed (accessible name and tooltip "License: CC BY-NC-ND 3.0" etc.). The symbols are the Unicode CC characters in a small self-hosted font subset, so they take the theme's text color: CC's Trademark Policy allows trademarks applied through Unicode, but not recolored copies of its icon files. Title and artist may be shortened; license and provider always show.
 
 ## Notifications
 Four original synthesized families provisionally approved: Chime (melodic), Zen (singing bowl-like), Wood (organic percussion), Bell (traditional metallic); None disables theme notification. Each pair uses descending notes for focus complete and ascending for short/long break complete. No separate pair selectors. Eight reference MP3s included. Defaults per THEMES. Review in actual app before production; normalize levels and ensure tails not cut. Duration ~1–3s. Do not replay missed notifications.

@@ -52,7 +52,7 @@ Standard rhythm: 25-minute focus, 5-minute short break, 15-minute long break aft
 
 ## 7. Audio
 
-None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Library, Brown noise, Pink noise and White noise (Kitchen added for Love Apple, owner decision 2026-12-03; Library for the Library theme, 2026-12-04). Loop licensed local tracks or generate colored noise locally; load on demand. Ambient continues when paused or reset. Ambient mute and volume are global; notification family is theme-specific, enable and volume global. Four families: Chime, Zen, Wood, Bell, plus None. Descending notes signal focus completion, ascending notes break completion. See AUDIO.md. Handle browser autoplay restrictions without blocking timer operation. Full-page navigation may interrupt audio; allow explicit resume.
+None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Library, Brown noise, Pink noise and White noise (Kitchen added for Love Apple, owner decision 2026-12-03; Library for the Library theme, 2026-12-04). Loop licensed local tracks or generate colored noise locally; load on demand. Ambient continues when paused or reset. Ambient mute and volume are global; notification family is theme-specific, enable and volume global. Four families: Chime, Zen, Wood, Bell, plus None. Music (owner decision 2026-12-04): four opt-in Jamendo playlists (Ambient, Piano, Chillout, Lo-fi music) as additional ambient choices, credited on the timer while playing; the site stays non-commercial while they are offered (see AUDIO.md). Descending notes signal focus completion, ascending notes break completion. See AUDIO.md. Handle browser autoplay restrictions without blocking timer operation. Full-page navigation may interrupt audio; allow explicit resume.
 
 ## 8. Branding and slogans
 

@@ -201,3 +201,56 @@ test.describe('browser features', () => {
     await expect.poll(wake).toEqual(['request', 'release']);
   });
 });
+
+test.describe('music', () => {
+  test('music streams from Jamendo only after unmuting, with a visible credit', async ({
+    page,
+  }) => {
+    const jamendo: string[] = [];
+    await page.route('https://*.storage.jamendo.com/**', (route) => {
+      jamendo.push(route.request().url());
+      return route.fulfill({ path: 'src/assets/audio/notifications/chime-focus.mp3' });
+    });
+    await open(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('summary', { hasText: 'Sound' }).click();
+    await page.locator('#ambient-sound').selectOption('music-piano');
+    await expect(page.locator('[data-ambient-note]')).toContainText('Streamed from Jamendo');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(jamendo).toEqual([]);
+
+    const credit = page.locator('[data-music-credit]');
+    await expect(credit).toBeHidden();
+    await page.getByRole('button', { name: 'Mute ambient sound' }).click();
+    await expect.poll(() => jamendo.length).toBeGreaterThan(0);
+    await expect(credit).toBeVisible();
+    await expect(credit).toContainText('via Jamendo');
+    await expect(credit.locator('a').first()).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.jamendo\.com\/track\/\d+$/,
+    );
+    await expect(credit.locator('a').nth(1)).toHaveAttribute('href', /creativecommons\.org/);
+    // CC symbols in the text color, named in full for screen readers.
+    await expect(credit.locator('a').nth(1)).toHaveAccessibleName(/^License: CC BY/);
+    await expect(credit.locator('a').nth(1)).toContainText('\u{1F16D}\u{1F16F}');
+    // Web Audio voices stay silent while music plays.
+    expect(ambientVoices(await starts(page))).toEqual([]);
+
+    await page.getByRole('button', { name: 'Mute ambient sound' }).click();
+    await expect(credit).toBeHidden();
+  });
+
+  test('a music playlist that cannot load is reported unavailable', async ({ page }) => {
+    await page.route('**/music/lofi.json', (route) => route.fulfill({ status: 404 }));
+    await open(page);
+    await page.getByRole('button', { name: 'Mute ambient sound' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('summary', { hasText: 'Sound' }).click();
+    await page.locator('#ambient-sound').selectOption('music-lofi');
+    await expect(page.locator('[data-ambient-note]')).toHaveText(
+      'This music is unavailable right now. Please try again later.',
+    );
+    await expect(page.locator('[data-music-credit]')).toBeHidden();
+  });
+});

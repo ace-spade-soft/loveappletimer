@@ -4,7 +4,7 @@ Version 2.0 · 2026-12-02
 
 Read PRD, TDD, UI-UX, THEMES, AUDIO, SEO, KEYWORDS, CONTENT, ASSET-LICENSES before coding. This file belongs at repository root; move the other Markdown files into docs/ if following TDD layout. Written requirements override mockup artifacts. Do not invent features, keyword metrics, assets, legal claims or product decisions. Ask for material unresolved decisions; document minor implementation defaults and deviations.
 
-Use Astro static SSG, strict TypeScript, native CSS/browser APIs, npm lockfile. No React, backend, DB, auth, client router, tracking or unnecessary dependencies. Use one responsive DOM/state/logic. No separate theme button, About, global restore, or custom theme creation. Do not bake UI into background assets. Use placeholders clearly marked in development only; no fake production audio. Keep reference assets outside public/. No network calls for timer operation beyond static assets.
+Use Astro static SSG, strict TypeScript, native CSS/browser APIs, npm lockfile. No React, backend, DB, auth, client router, tracking or unnecessary dependencies. Use one responsive DOM/state/logic. No separate theme button, About, global restore, or custom theme creation. Do not bake UI into background assets. Use placeholders clearly marked in development only; no fake production audio. Keep reference assets outside public/. No network calls for timer operation beyond static assets; the one exception is opt-in Jamendo music streaming (owner decision 2026-12-04, see AUDIO.md), and the Jamendo API key is used only by tools, never shipped.
 
 ## Work sequence
 

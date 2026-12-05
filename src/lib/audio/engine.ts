@@ -7,10 +7,13 @@
  *   memory) and loop by crossfading two elements, which hides MP3 padding
  *   gaps and level jumps at the seam. Sounds without a recording use
  *   generated placeholders in development only.
+ * - Music (Jamendo playlists) cannot go through Web Audio (no CORS), so the
+ *   engine only decides when it plays and hands it to a MusicPlayer.
  * - Alerts: decoded on demand and scheduled on the audio clock at the session
  *   deadline, so they sound on time even when timers are throttled in a
  *   background tab. A completion found late (sleep, suspension) never plays.
  */
+import { musicPlaylistFor } from '../../config/music.ts';
 import type { AmbientSoundId, NotificationSoundId } from '../../types/theme.ts';
 import { LIVE_COMPLETION_WINDOW_MS } from '../timer/engine.ts';
 import type { AlertKind } from './alerts.ts';
@@ -33,6 +36,8 @@ export interface AudioEngineOptions {
   recordings: Partial<Record<AmbientSoundId, AmbientRecording>>;
   /** Development builds synthesize stand-ins for environmental recordings. */
   placeholdersEnabled: boolean;
+  /** Plays music choices; without it, music is silent. */
+  music?: { play(playlist: string, gain: number): void; stop(): void };
 }
 
 interface Voice {
@@ -90,7 +95,7 @@ export function isAmbientAvailable(
   recordings: Partial<Record<AmbientSoundId, AmbientRecording>> = {},
 ): boolean {
   if (id === 'none') return true;
-  if (NOISE_FOR[id] || recordings[id]) return true;
+  if (NOISE_FOR[id] || recordings[id] || musicPlaylistFor(id)) return true;
   return placeholdersEnabled && RECORDINGS.includes(id);
 }
 
@@ -185,9 +190,14 @@ export class AudioEngine {
     const bus = this.ambientBus;
     if (!ctx || !bus || ctx.state !== 'running') return;
 
-    const target = this.targetAmbient();
+    const chosen = this.targetAmbient();
     const level =
       this.ambientPreview || !this.desired.muted ? perceptualGain(this.desired.volume) : 0;
+    // Music plays outside Web Audio; the Web Audio voices fall silent meanwhile.
+    const playlist = musicPlaylistFor(chosen);
+    if (playlist) this.options.music?.play(playlist, level);
+    else this.options.music?.stop();
+    const target = playlist ? 'none' : chosen;
     bus.gain.setTargetAtTime(target === 'none' ? 0 : level, ctx.currentTime, MUTE_FADE_S / 3);
 
     const current = this.voices.at(-1);

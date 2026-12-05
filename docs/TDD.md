@@ -36,7 +36,7 @@ Consolidate modules where practical; avoid empty abstractions. Configure `site: 
 ## 3. Theme domain model
 
 ```ts
-export type AmbientSoundId = 'none' | 'ocean' | 'rain' | 'office' | 'cafe' | 'woodland' | 'kitchen' | 'library' | 'brown-noise' | 'pink-noise' | 'white-noise';
+export type AmbientSoundId = 'none' | 'ocean' | 'rain' | 'office' | 'cafe' | 'woodland' | 'kitchen' | 'library' | 'brown-noise' | 'pink-noise' | 'white-noise' | 'music-ambient' | 'music-piano' | 'music-chillout' | 'music-lofi';
 export type NotificationSoundId = 'none' | 'chime' | 'zen' | 'wood' | 'bell';
 export interface ThemeConfig {
   appearance: { backgroundId: string; backgroundColor: string | null; clockFontId: string; overlayOpacity: number; foregroundColor: string | null };

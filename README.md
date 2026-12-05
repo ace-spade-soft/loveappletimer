@@ -54,6 +54,7 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 - [ ] Pixelcut terms confirmed for commercial use and redistribution of the background photos (record plan and date in `docs/ASSET-LICENSES.md`).
 - [ ] Source and license recorded for all seven ambient recordings (including Library) and the notification sounds.
+- [ ] Jamendo music: refresh the playlists (`node --env-file=.env tools/jamendo-refresh.mjs`) shortly before launch, and consider confirming the build-time list approach with api@jamendo.com. The site must stay free of ads and affiliate income while music is offered.
 - [ ] Library photos: provenance recorded, and the garbled "ABSTRN ALGEBRA" spine (landscape) retouched. (The portrait was replaced on 2026-12-04 without the "UW CLASS OF 2026" backpack.)
 - [ ] Final tomato logo/favicon; regenerate icons with `node tools/generate-icons.mjs`.
 - [ ] Licensed historical illustration for the Love Apple story (optional but planned).
@@ -203,6 +204,15 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
 - **Ambient:** `library.mp3`, stereo 128 kbps, 3:04, −43.5 dB RMS, peak −25.2 dB, trim +15.5 dB, seam levels matched (−43.7/−43.4 dB), so no loop points are needed. Owner decision 2026-12-04: Library plays 6 dB below the common level (trim +9.5 dB, about −34 dBFS), because a library should sound quieter than an office. Level approved by the owner after listening (2026-12-04).
 - **Page:** `/study-timer` with original copy, social card cropped from the landscape photo, linked from every other theme page's Explore list.
 - **Art direction:** see the Library row in `docs/ASSET-LICENSES.md` (students in the scene, readable text, UW backpack).
+
+### Music from Jamendo (2026-12-04)
+
+- **What:** four opt-in music choices in Settings → Sound ("Music (via Jamendo)"): Ambient, Piano, Chillout and Lo-fi music, 22–33 owner-picked tracks each (about 1.5–2 hours per playlist). No theme defaults to music. Details and terms in `docs/AUDIO.md`.
+- **Curating:** `node --env-file=.env tools/jamendo-candidates.mjs [perPool] [--pools=piano,lofi]` builds a listening page at `tools/out/jamendo-review.html` (gitignored; open it as a file). It searches calm instrumental tracks and skips titles or tags that mention dark, scary, horror and similar moods. Ticks are saved in the browser and exported with "Download selection"; the chosen IDs go in `src/config/music-selection.json`.
+- **Refreshing:** `node --env-file=.env tools/jamendo-refresh.mjs` writes `public/music/<playlist>.json`, measuring the loudness of new tracks (`--remeasure` for all). Commit the result. The build never calls Jamendo, so CI needs no key. Tracks removed from Jamendo are reported and dropped; a unit test checks the files against the selection.
+- **Key:** `JAMENDO_CLIENT_ID` in `.env` (gitignored). Jamendo's terms call it private. Both tools refuse to write output that contains it. Audio URLs carry only an opaque, unvalidated `from=` token.
+- **Playback:** a plain media element, because Jamendo's audio server sends no CORS headers (Web Audio would be silent). Shuffled without repeats, fades, resumes where paused, per-track loudness (each track's measured `rmsDb` turned down to a −20 dBFS music target; tune `MUSIC_TARGET_DB` in `src/lib/audio/music.ts` by ear, no re-measuring needed), skips failed tracks and reports a fully failed playlist as unavailable. iOS ignores element volume, so music there follows the device volume. The settings note says so.
+- **Credit and privacy:** the timer shows "♪ Title by Artist · CC symbols · via Jamendo" while music plays. The license appears as Unicode CC symbols in the text color (4–6 KB font subsets of Noto Sans Symbols 2 and Noto Sans Math), since CC's Trademark Policy allows its marks through Unicode but not as recolored icon files; the tooltip and accessible name spell it out. The privacy policy has a "Music from Jamendo" section, and the CSP allows `media-src https://*.storage.jamendo.com`.
 
 ### Pop-out timer (2026-12-04)
 

@@ -36,6 +36,14 @@ import { ALERT_URLS } from '../config/alert-files.ts';
 import { AMBIENT_FILES } from '../config/ambient-files.ts';
 import { alertKindFor } from '../lib/audio/alerts.ts';
 import { AudioEngine, isAmbientAvailable } from '../lib/audio/engine.ts';
+import { MusicPlayer } from '../lib/audio/music.ts';
+import {
+  licenseLabel,
+  licenseSymbols,
+  musicPlaylistFor,
+  musicPlaylistUrl,
+  type MusicTrack,
+} from '../config/music.ts';
 import { getFullscreenApi } from '../lib/browser/fullscreen.ts';
 import { createTabOwnership } from '../lib/browser/tab-ownership.ts';
 import { createWakeLockController, type WakeLockApi } from '../lib/browser/wake-lock.ts';
@@ -94,6 +102,7 @@ const els = {
   settings: required<HTMLButtonElement>(root, '[data-action="settings"]'),
   fullscreen: required<HTMLButtonElement>(root, '[data-action="fullscreen"]'),
   pip: required<HTMLButtonElement>(root, '[data-action="pip"]'),
+  musicCredit: required<HTMLElement>(root, '[data-music-credit]'),
   backdrop: required<HTMLElement>(root, '[data-backdrop]'),
   resetDialog: required<HTMLDialogElement>(root, '[data-reset-dialog]'),
 };
@@ -168,13 +177,85 @@ function applyTiming(): void {
 
 /** Environmental placeholders exist in development builds only. */
 const PLACEHOLDERS = import.meta.env.DEV;
+/** Notified when a music playlist turns out to be unavailable. */
+const availabilityListeners = new Set<() => void>();
+const music = new MusicPlayer({
+  async loadPlaylist(playlist) {
+    const response = await fetch(musicPlaylistUrl(playlist));
+    if (!response.ok) throw new Error(`Playlist ${playlist}: HTTP ${response.status}`);
+    return ((await response.json()) as { tracks: MusicTrack[] }).tracks;
+  },
+  onTrack: renderMusicCredit,
+  onUnavailable: () => {
+    for (const listener of availabilityListeners) listener();
+  },
+});
 const audio = AudioEngine.isSupported()
   ? new AudioEngine({
       alertUrls: ALERT_URLS,
       recordings: AMBIENT_FILES,
       placeholdersEnabled: PLACEHOLDERS,
+      music,
     })
   : null;
+
+/** Jamendo names may contain HTML entities (e.g. F&Uuml;R): decode them as plain text. */
+function decodeEntities(text: string): string {
+  return new DOMParser().parseFromString(text, 'text/html').documentElement.textContent ?? text;
+}
+
+/**
+ * Credit for the track now playing, required by Jamendo's terms and the
+ * Creative Commons licenses: title (linked to its Jamendo page), artist,
+ * license (linked) and Jamendo as the provider.
+ */
+function renderMusicCredit(track: MusicTrack | null): void {
+  els.musicCredit.hidden = track === null;
+  if (!track) {
+    els.musicCredit.replaceChildren();
+    return;
+  }
+  const link = (href: string, text: string) =>
+    Object.assign(document.createElement('a'), {
+      href,
+      textContent: text,
+      target: '_blank',
+      rel: 'noopener',
+    });
+  const span = (className: string, ...children: (Node | string)[]) => {
+    const element = Object.assign(document.createElement('span'), { className });
+    element.append(...children);
+    return element;
+  };
+  const note = span('music-note', '♪ ');
+  note.setAttribute('aria-hidden', 'true');
+  // License as CC symbols (as on Jamendo), named in full for screen readers and
+  // in the tooltip; the plain label is the fallback for unrecognized licenses.
+  const label = licenseLabel(track.license);
+  const symbols = licenseSymbols(track.license);
+  const license = link(track.license, symbols || label);
+  if (symbols) {
+    // ND (⊜) comes from a math font that sets it lower; it gets its own span.
+    license.replaceChildren(
+      ...Array.from(symbols, (symbol) =>
+        symbol === '\u229C' ? span('cc-nd', symbol) : document.createTextNode(symbol),
+      ),
+    );
+    license.className = 'cc-symbols';
+    license.setAttribute('aria-label', `License: ${label}`);
+    license.dataset['tooltip'] = `License: ${label}`;
+  }
+  // Only the title and artist may be shortened; license and provider always show.
+  els.musicCredit.replaceChildren(
+    note,
+    span(
+      'music-track',
+      link(track.shareUrl, decodeEntities(track.name)),
+      ` by ${decodeEntities(track.artist)}`,
+    ),
+    span('music-source', ' · ', license, ' · via Jamendo'),
+  );
+}
 const ownership = createTabOwnership({
   tabId: writerId,
   onChange: (owner) => audio?.setOwner(owner),
@@ -655,7 +736,14 @@ const actions: AppActions = {
   onAmbientPreviewEnd(listener) {
     if (audio) audio.onPreviewEnd = listener;
   },
-  isAmbientAvailable: (id) => isAmbientAvailable(id, PLACEHOLDERS, AMBIENT_FILES),
+  isAmbientAvailable: (id) => {
+    const playlist = musicPlaylistFor(id);
+    if (playlist && music.isUnavailable(playlist)) return false;
+    return isAmbientAvailable(id, PLACEHOLDERS, AMBIENT_FILES);
+  },
+  onAvailabilityChange(listener) {
+    availabilityListeners.add(listener);
+  },
   hasRecording: (id) => AMBIENT_FILES[id] !== undefined,
   wakeLockSupported: wakeLock.supported,
   prefetchTheme(themeId) {

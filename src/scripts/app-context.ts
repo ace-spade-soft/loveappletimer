@@ -32,6 +32,8 @@ export interface AppActions {
   stopPreviews(): void;
   onAmbientPreviewEnd(listener: () => void): void;
   isAmbientAvailable(id: AmbientSoundId): boolean;
+  /** Notified when a sound's availability changes (a music playlist failed). */
+  onAvailabilityChange(listener: () => void): void;
   /** Whether a real recording exists (vs. a development placeholder). */
   hasRecording(id: AmbientSoundId): boolean;
   readonly wakeLockSupported: boolean;

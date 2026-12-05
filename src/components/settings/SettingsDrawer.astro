@@ -21,6 +21,12 @@ export interface Props {
 const { sources } = Astro.props;
 // Environmental recordings are pending licensing: development builds use
 // generated placeholders, production marks them as coming soon.
+/** Ambient choices after None, in this order (owner request 2026-12-04: noise last). */
+const AMBIENT_GROUPS = [
+  { kind: 'recording', label: 'Ambience' },
+  { kind: 'music', label: 'Music (via Jamendo)' },
+  { kind: 'generated', label: 'Noise' },
+] as const;
 const recordingSuffix = import.meta.env.DEV ? ' (dev placeholder)' : ' (coming soon)';
 const thumb = (id: string) => sources.find((s) => s.id === id)?.thumbnail;
 const photos = BACKGROUNDS.filter((bg) => bg.kind === 'photo');
@@ -236,11 +242,20 @@ const timingFields = [
           <div class="field">
             <label for="ambient-sound">Ambient sound</label>
             <select id="ambient-sound" name="ambientSoundId">
-              {AMBIENT_SOUNDS.map((sound) => (
-                <option value={sound.id}>
-                  {sound.name}
-                  {sound.kind === 'recording' && !AMBIENT_FILES[sound.id] ? recordingSuffix : ''}
-                </option>
+              {AMBIENT_SOUNDS.filter((sound) => sound.kind === 'none').map((sound) => (
+                <option value={sound.id}>{sound.name}</option>
+              ))}
+              {AMBIENT_GROUPS.map((group) => (
+                <optgroup label={group.label}>
+                  {AMBIENT_SOUNDS.filter((sound) => sound.kind === group.kind).map((sound) => (
+                    <option value={sound.id}>
+                      {sound.name}
+                      {sound.kind === 'recording' && !AMBIENT_FILES[sound.id]
+                        ? recordingSuffix
+                        : ''}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <p class="field-note" data-ambient-note hidden></p>
