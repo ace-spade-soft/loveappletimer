@@ -110,7 +110,9 @@ export const PLAIN_COLOR_PRESETS: readonly ColorPreset[] = [
   { value: '#172436', name: 'Navy' },
   { value: '#B8C5B1', name: 'Sage' },
   { value: '#18382C', name: 'Forest green' },
-  { value: '#E75246', name: 'Tomato red' },
+  // Replaced tomato red (owner decision 2026-12-05): the apple's mid-green, on
+  // which the automatic charcoal text reaches 8.6:1, so no contrast backing is needed.
+  { value: '#91D400', name: 'Apple green' },
 ];
 
 export const FOREGROUND_PRESETS: readonly ColorPreset[] = [
@@ -120,7 +122,7 @@ export const FOREGROUND_PRESETS: readonly ColorPreset[] = [
   { value: '#51392B', name: 'Espresso' },
   { value: '#18382C', name: 'Forest green' },
   { value: '#172436', name: 'Navy' },
-  { value: '#E75246', name: 'Tomato red' },
+  { value: '#91D400', name: 'Apple green' },
   { value: '#64748B', name: 'Slate' },
 ];
 

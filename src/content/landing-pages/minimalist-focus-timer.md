@@ -17,7 +17,7 @@ The Minimalist theme uses a near-black background with a light clock in a clean 
 
 ## Pick your color
 
-In the settings, choose from six background colors, including cream, navy, sage and tomato red, or set any color with the color picker. You can also change the clock font, the text color and every timer interval. If you'd like a little background sound after all, add rain, brown noise or any other ambient sound. Your choices are saved in your browser, and the theme becomes "Custom Minimalist" until you restore it.
+In the settings, choose from six background colors, including cream, navy, sage and apple green, or set any color with the color picker. You can also change the clock font, the text color and every timer interval. If you'd like a little background sound after all, add rain, brown noise or any other ambient sound. Your choices are saved in your browser, and the theme becomes "Custom Minimalist" until you restore it.
 
 ## Questions
 

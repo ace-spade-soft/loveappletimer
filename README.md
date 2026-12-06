@@ -167,7 +167,7 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
 - **Homepage** below-the-fold copy now covers how to start, the standard cycle and customization (CONTENT.md brief).
 - **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. The `published` flag remains for future pages (unpublished entries render only in `astro dev`, with a draft banner and `noindex`); all seven theme pages are published (see "Theme landing pages" below).
 
-- **Editorial palette:** article, legal and 404 pages use a fixed dark palette: the brand charcoal `#242424` (as below the timer on the home page; owner request 2026-12-05, was Love Apple's panel brown `#30251E`), cream text (14.3:1) and a light tomato link color (7.8:1). Images sit on a light mat so diagrams stay legible. Following the visitor's active theme is a possible later enhancement (option B).
+- **Editorial palette:** article, legal and 404 pages use a fixed dark palette: the brand charcoal `#242424` (as below the timer on the home page; owner request 2026-12-05, was Love Apple's panel brown `#30251E`), cream text (14.3:1) and underlined light apple green links (`#B4E819`, 10.7:1; was light tomato until 2026-12-05). Images sit on a light mat so diagrams stay legible. Following the visitor's active theme is a possible later enhancement (option B).
 
 ### Background photo update (2026-12-03)
 

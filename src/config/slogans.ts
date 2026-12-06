@@ -4,7 +4,8 @@ export const SLOGANS = [
   { id: 'make-time', text: 'Make time for what matters.' },
   { id: 'little-love', text: 'Focus with a little love.' },
   { id: 'love-your-time', text: 'Love your time.' },
-  { id: 'little-tomato', text: 'Little tomato. A lot of focus.' },
+  // Replaced 'little-tomato' ('Little tomato. A lot of focus.'), owner decision 2026-12-05.
+  { id: 'small-apple', text: 'Small apple. Big focus.' },
   { id: 'do-what-you-love', text: 'Do what you love. Focus on what matters.' },
 ] as const;
 

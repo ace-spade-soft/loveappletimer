@@ -64,6 +64,10 @@ export function normalizeThemePreferences(raw: unknown): ThemePreferences {
   return prefs;
 }
 
+/** Slogans replaced by a new one keep their on/off setting (2026-12-05). */
+const RENAMED_SLOGANS: Record<string, string> = { 'little-tomato': 'small-apple' };
+const renamedSlogan = (id: unknown) => (typeof id === 'string' ? (RENAMED_SLOGANS[id] ?? id) : id);
+
 export function normalizeGlobalPreferences(raw: unknown): GlobalPreferences {
   const defaults = defaultGlobalPreferences();
   if (!isRecord(raw)) return defaults;
@@ -80,7 +84,7 @@ export function normalizeGlobalPreferences(raw: unknown): GlobalPreferences {
     notificationEnabled: bool('notificationEnabled', defaults.notificationEnabled),
     slogansEnabled: bool('slogansEnabled', defaults.slogansEnabled),
     enabledSloganIds: Array.isArray(enabled)
-      ? SLOGAN_IDS.filter((id) => enabled.includes(id))
+      ? SLOGAN_IDS.filter((id) => enabled.map(renamedSlogan).includes(id))
       : defaults.enabledSloganIds,
   };
 }

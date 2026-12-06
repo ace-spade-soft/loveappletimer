@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  normalizeGlobalPreferences,
   defaultState,
   isNewer,
   parseState,
@@ -51,11 +52,16 @@ describe('parseState', () => {
         'make-time',
         'little-love',
         'love-your-time',
-        'little-tomato',
+        'small-apple',
         'do-what-you-love',
       ],
     });
     expect(defaultState().theme).toEqual({ activeThemeId: 'love-apple', overrides: {} });
+  });
+
+  it('keeps a replaced slogan switched on under its new ID', () => {
+    const prefs = normalizeGlobalPreferences({ enabledSloganIds: ['make-time', 'little-tomato'] });
+    expect(prefs.enabledSloganIds).toEqual(['make-time', 'small-apple']);
   });
 
   it('round-trips a valid state', () => {

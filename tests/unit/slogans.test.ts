@@ -10,7 +10,7 @@ describe('slogans', () => {
       'Make time for what matters.',
       'Focus with a little love.',
       'Love your time.',
-      'Little tomato. A lot of focus.',
+      'Small apple. Big focus.',
       'Do what you love. Focus on what matters.',
     ]);
   });
@@ -30,7 +30,7 @@ describe('slogans', () => {
   });
 
   it('only picks enabled slogans', () => {
-    const enabled = ['make-time', 'little-tomato'];
+    const enabled = ['make-time', 'small-apple'];
     for (let i = 0; i < 50; i += 1) {
       expect(enabled).toContain(pickNextSlogan(enabled, null));
     }

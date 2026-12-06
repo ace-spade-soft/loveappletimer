@@ -5,7 +5,9 @@
   --article-bg: var(--color-charcoal);
   --article-text: var(--color-cream);
   --article-muted: #d9cfc6;
-  --article-link: #f4a394;
+  /* Light apple green from the logo (10.7:1); links stay underlined because
+     the hue alone is close to the cream text. Was light tomato (2026-12-05). */
+  --article-link: #b4e819;
   --article-line: rgb(255 244 235 / 0.16);
 
   background: var(--article-bg);

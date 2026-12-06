@@ -19,5 +19,5 @@ Fall in love with focus.
 Make time for what matters.
 Focus with a little love.
 Love your time.
-Little tomato. A lot of focus.
+Small apple. Big focus. (replaced "Little tomato. A lot of focus.", owner decision 2026-12-05)
 Do what you love. Focus on what matters.
