@@ -13,16 +13,18 @@ The timer is the product; useful theme-specific entry points and educational con
 | Free online Pomodoro timer, aesthetic timer | / | Love Apple initially; last theme on return | Essential |
 | Pomodoro Technique, method | /pomodoro-technique | N/A | Essential |
 | Love apple meaning, tomato history | /love-apple | N/A | Essential brand story |
-| Pomodoro timer with rain sounds | /pomodoro-timer-with-rain | Rain | High |
-| Pomodoro timer with ocean sounds | /pomodoro-timer-with-ocean-sounds | Ocean | High |
-| Pomodoro timer with cafe sounds | /pomodoro-timer-with-cafe-sounds | Cafe | High |
+| Pomodoro timer with rain sounds | /focus-timer-with-rain-sounds | Rain | High |
+| Pomodoro timer with ocean sounds | /focus-timer-with-ocean-sounds | Ocean | High |
+| Pomodoro timer with cafe sounds | /focus-timer-with-cafe-sounds | Cafe | High |
 | Deep work timer | /deep-work-timer | Office | Candidate |
-| Pomodoro timer with forest sounds (was: nature Pomodoro timer) | /pomodoro-timer-with-forest-sounds | Forest | Candidate; renamed 2026-12-04 because "nature" spans several themes |
-| Minimalist Pomodoro timer | /minimalist-pomodoro-timer | Plain | Candidate; may overlap homepage |
+| Pomodoro timer with forest sounds (was: nature Pomodoro timer) | /focus-timer-with-forest-sounds | Forest | Candidate; renamed 2026-12-04 because "nature" spans several themes |
+| Minimalist Pomodoro timer | /minimalist-focus-timer | Plain | Candidate; may overlap homepage |
 | Aesthetic Pomodoro timer | / | Love Apple / all themes | Consolidate into homepage; no separate route at launch |
 | Study timer | /study-timer | Library (owner decision 2026-12-04; was Cafe or Forest) | Candidate |
 | 50/10 Pomodoro timer | /50-10-pomodoro-timer | Office or other preset | Later |
 | 25/5 Pomodoro timer | /25-5-pomodoro-timer | Love Apple | Later; check overlap |
+
+Theme page URLs use "focus" instead of "pomodoro" (owner decision 2026-12-05, prompted by the Pomodoro® trademark guidelines at pomodorotechnique.com). The keyword column still lists the searched phrases; whether titles and copy may target them is a question for the trademark attorney. `/pomodoro-technique` keeps its name: the article describes the technique, credits Francesco Cirillo and carries the trademark notice.
 
 These priorities are hypotheses, not measured KD or search-volume findings. Earlier discussion contained preliminary third-party estimates; do not treat them as validated or current. No fresh keyword or competitor audit was performed for this revision.
 
@@ -38,16 +40,16 @@ One shared Astro timer implementation; typed landing registry references theme a
 
 | Page | Proposed title | H1 |
 |---|---|---|
-| Home | Free Online Pomodoro Timer \| LoveAppleTimer | Free Online Pomodoro Timer |
-| Rain | Pomodoro Timer with Rain Sounds \| LoveAppleTimer | Pomodoro Timer with Rain Sounds |
-| Ocean | Pomodoro Timer with Ocean Sounds \| LoveAppleTimer | Pomodoro Timer with Ocean Sounds |
-| Cafe | Pomodoro Timer with Cafe Sounds \| LoveAppleTimer | Pomodoro Timer with Cafe Sounds |
+| Home | Free Online Focus Timer \| LoveAppleTimer | Free Online Focus Timer |
+| Rain | Focus Timer with Rain Sounds \| LoveAppleTimer | Focus Timer with Rain Sounds |
+| Ocean | Focus Timer with Ocean Sounds \| LoveAppleTimer | Focus Timer with Ocean Sounds |
+| Cafe | Focus Timer with Cafe Sounds \| LoveAppleTimer | Focus Timer with Cafe Sounds |
 | Technique | What Is the Pomodoro Technique? A Complete Guide | The Pomodoro Technique |
 | Love Apple | Why Is a Tomato Called a Love Apple? | The Story of the Love Apple |
 
-Home description: Fall in love with focus. A free, aesthetic online Pomodoro timer with calming backgrounds, ambient sounds and customizable focus sessions. No signup.
+Home description: Fall in love with focus. A free, aesthetic online focus timer with calming backgrounds, ambient sounds and customizable sessions and breaks. No signup.
 
-Rain description: Focus with a free online Pomodoro timer, gentle rain sounds and a calming rainy-window background. Customize your focus and break sessions.
+Rain description: Work with a free online focus timer, gentle rain sounds and a calming rainy-window background. Customize your focus and break sessions.
 
 Write distinct descriptions for every published route. Titles and descriptions should be natural, not forced to exact character limits.
 

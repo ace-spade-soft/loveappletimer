@@ -32,4 +32,4 @@ Exams, homework and long reading assignments all need different rhythms. In the 
 
 **Can I use it on my phone?** Yes. It works in mobile browsers, and on some devices you can add it to your home screen.
 
-**What is the Pomodoro Technique?** A way of working in short, focused intervals with regular breaks. Read more in [our guide to the Pomodoro Technique](/pomodoro-technique).
+**What is the technique?** A way of working in short, focused intervals with regular breaks. Read more in [The Pomodoro Technique®](/pomodoro-technique).

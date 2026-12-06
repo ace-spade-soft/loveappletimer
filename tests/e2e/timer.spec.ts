@@ -184,7 +184,7 @@ test.describe('timer', () => {
     );
     await expect(tip('[data-action="reset"]')).toHaveAttribute('data-tooltip', 'Reset');
     await expect(tip('[data-action="settings"]')).toHaveAttribute('data-tooltip', 'Settings');
-    await expect(tip('a.utility')).toHaveAttribute('data-tooltip', 'The Pomodoro Technique');
+    await expect(tip('a.utility')).toHaveAttribute('data-tooltip', 'The Pomodoro Technique®');
     await expect(tip('[data-action="mute"]')).toHaveAttribute(
       'data-tooltip',
       'Unmute ambient sound',
@@ -393,11 +393,11 @@ test.describe('settings and themes', () => {
       return;
     }
     await page.waitForURL(`**${routes['rain']}`);
-    await expect(page.locator('#page-heading')).toHaveText('Pomodoro Timer with Rain Sounds');
+    await expect(page.locator('#page-heading')).toHaveText('Focus Timer with Rain Sounds');
     await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeVisible();
     await page.locator('[data-theme-card="love-apple"]').click();
     await page.waitForURL((url) => url.pathname === '/');
-    await expect(page.locator('#page-heading')).toHaveText('Free Online Pomodoro Timer');
+    await expect(page.locator('#page-heading')).toHaveText('Free Online Focus Timer');
   });
 
   test('Back and Forward return to the previous theme and page', async ({ page }) => {
@@ -405,20 +405,20 @@ test.describe('settings and themes', () => {
     await button(page, 'Start').click();
     await openSettings(page);
     await page.locator('[data-theme-card="rain"]').click();
-    await page.waitForURL('**/pomodoro-timer-with-rain');
+    await page.waitForURL('**/focus-timer-with-rain-sounds');
     await page.locator('[data-theme-card="office"]').click();
     await page.waitForURL('**/deep-work-timer');
     await page.keyboard.press('Escape');
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/pomodoro-timer-with-rain$/);
+    await expect(page).toHaveURL(/\/focus-timer-with-rain-sounds$/);
     await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
-    await expect(page.locator('#page-heading')).toHaveText('Pomodoro Timer with Rain Sounds');
+    await expect(page.locator('#page-heading')).toHaveText('Focus Timer with Rain Sounds');
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'love-apple');
-    await expect(page.locator('#page-heading')).toHaveText('Free Online Pomodoro Timer');
+    await expect(page.locator('#page-heading')).toHaveText('Free Online Focus Timer');
 
     await page.goForward();
     await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
@@ -442,15 +442,15 @@ test.describe('settings and themes', () => {
     await open(page);
     await page.waitForTimeout(500);
     expect(new URL(page.url()).pathname).toBe('/');
-    await expect(page.locator('#page-heading')).toHaveText('Free Online Pomodoro Timer');
+    await expect(page.locator('#page-heading')).toHaveText('Free Online Focus Timer');
   });
 
   test('Explore links switch theme and page in place, without a reload', async ({ page }) => {
     await open(page);
     await button(page, 'Start').click();
     await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
-    await page.getByRole('link', { name: 'Pomodoro Timer with Rain Sounds' }).click();
-    await page.waitForURL('**/pomodoro-timer-with-rain');
+    await page.getByRole('link', { name: 'Focus Timer with Rain Sounds' }).click();
+    await page.waitForURL('**/focus-timer-with-rain-sounds');
     await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
     await page.getByRole('link', { name: 'Deep Work Timer' }).click();
     await page.waitForURL('**/deep-work-timer');

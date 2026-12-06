@@ -56,8 +56,18 @@ button {
   text-decoration: none;
 }
 
+/* Optical centering: the heart-shaped body carries the apple's weight and sits
+   below the box center (stem and leaf are light), so lift the 28px mark 3px
+   (option C, owner choice 2026-12-05). */
+.logo .apple-mark {
+  position: relative;
+  top: -3px;
+}
+
 .logo-wordmark {
-  font-size: 1.25rem;
+  /* Tall letters match the apple's heart-shaped body (Inter "l" is 0.73em);
+     centered on the mark by the flex container. */
+  font-size: 1.7rem;
   font-weight: 500;
   letter-spacing: -0.01em;
 }

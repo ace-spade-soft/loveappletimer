@@ -27,7 +27,7 @@ FOLLOW-UP before publishing:
 
 **Effective date:** December 3, 2026
 
-Love Apple Timer ("we", "us") is a free online Pomodoro timer at loveappletimer.com, operated by loveappletimer.com, based in Washington State, USA. This policy explains what information the site uses and why. The short version: there are no accounts and no cookies, and your settings stay in your own browser.
+Love Apple Timer ("we", "us") is a free online focus timer at loveappletimer.com, operated by loveappletimer.com, based in Washington State, USA. This policy explains what information the site uses and why. The short version: there are no accounts and no cookies, and your settings stay in your own browser.
 
 ## What stays in your browser
 

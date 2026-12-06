@@ -1,1 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="18.5" rx="13.5" ry="11" fill="#E75246"/><path d="M6 19.5c3 2.2 6.4 3.2 10 3.2s7-1 10-3.2" fill="none" stroke="#C93C31" stroke-width="1.2"/><path d="M16 8.6c-1.6-1.8-4.4-2.2-6.4-1.2 1.6.4 2.8 1.2 3.6 2.2-2 .1-3.8.9-4.8 2.2 2-.3 4 0 5.6.8l2-1.6 2 1.6c1.6-.8 3.6-1.1 5.6-.8-1-1.3-2.8-2.1-4.8-2.2.8-1 2-1.8 3.6-2.2-2-1-4.8-.6-6.4 1.2z" fill="#43845B"/><path d="M16 8.8V4.6" stroke="#43845B" stroke-width="1.6" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 40 860 860">
+  <defs>
+    <linearGradient id="la-appleBase" x1="0.12" y1="0.15" x2="0.91" y2="0.88">
+      <stop offset="0" stop-color="#E2F95D"/>
+      <stop offset=".21" stop-color="#B4E819"/>
+      <stop offset=".5" stop-color="#91D400"/>
+      <stop offset=".78" stop-color="#5DA600"/>
+      <stop offset="1" stop-color="#427F07"/>
+    </linearGradient>
+    <radialGradient id="la-appleVolume" cx=".48" cy=".30" r=".78" fx=".37" fy=".20">
+      <stop offset="0" stop-color="#F2FF73" stop-opacity=".53"/>
+      <stop offset=".42" stop-color="#B7EB20" stop-opacity=".05"/>
+      <stop offset=".80" stop-color="#327900" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#245F00" stop-opacity=".44"/>
+    </radialGradient>
+    <radialGradient id="la-orangeBlush" cx=".1" cy=".35" r=".62">
+      <stop offset="0" stop-color="#FC9B24" stop-opacity=".80"/>
+      <stop offset=".48" stop-color="#FFBF3A" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#E7E722" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="la-topLight" x1=".1" y1="0" x2=".65" y2=".88">
+      <stop offset="0" stop-color="#FAFF99" stop-opacity=".78"/>
+      <stop offset=".4" stop-color="#E0FF50" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="la-stem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#734009"/><stop offset=".32" stop-color="#BA7917"/><stop offset=".62" stop-color="#95500D"/><stop offset="1" stop-color="#603809"/>
+    </linearGradient>
+    <linearGradient id="la-leaf" x1=".2" y1=".9" x2=".8" y2=".1">
+      <stop offset="0" stop-color="#37850E"/><stop offset=".33" stop-color="#5FAF12"/><stop offset=".68" stop-color="#84C913"/><stop offset="1" stop-color="#3F970A"/>
+    </linearGradient>
+    <linearGradient id="la-glint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".92"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="la-shadow" x="-40%" y="-130%" width="180%" height="360%"><feGaussianBlur stdDeviation="19"/></filter>
+    <clipPath id="la-fruitClip"><path d="M499 358 C463 318 405 279 330 276 C227 271 142 345 138 457 C132 596 239 714 346 802 C408 852 459 880 497 890 C538 881 595 847 654 800 C765 715 861 595 855 456 C851 344 764 271 667 278 C600 281 544 319 499 358 Z"/></clipPath>
+  </defs>
+  <path d="M499 358 C463 318 405 279 330 276 C227 271 142 345 138 457 C132 596 239 714 346 802 C408 852 459 880 497 890 C538 881 595 847 654 800 C765 715 861 595 855 456 C851 344 764 271 667 278 C600 281 544 319 499 358 Z" fill="url(#la-appleBase)"/>
+  <g clip-path="url(#la-fruitClip)">
+    <rect x="135" y="272" width="727" height="620" fill="url(#la-appleVolume)"/>
+    <rect x="135" y="272" width="727" height="620" fill="url(#la-orangeBlush)"/>
+    <path d="M151 475 C180 346 275 297 342 304 C420 306 447 368 500 375 C561 366 587 307 679 303 C767 304 833 365 849 475 C791 374 716 353 662 366 C598 375 546 420 501 420 C455 420 415 373 338 366 C267 350 204 398 151 475 Z" fill="url(#la-topLight)" opacity=".55"/>
+    <path d="M202 448 C217 382 266 333 327 327" fill="none" stroke="#F8FFAD" stroke-width="11" opacity=".26" stroke-linecap="round"/>
+    <path d="M787 400 C830 464 828 551 803 615" fill="none" stroke="#347900" stroke-width="27" opacity=".11" stroke-linecap="round"/>
+    <path d="M229 436 C243 382 292 348 334 345 C355 344 372 352 375 363 C380 377 362 389 337 395 C299 405 278 426 259 469 C247 498 221 472 229 436 Z" fill="url(#la-glint)" opacity=".82"/>
+  </g>
+  <path d="M495 359 C500 309 495 228 468 177 C454 147 433 127 419 111 C409 100 411 86 426 78 C439 69 455 74 464 86 C516 143 543 224 529 359 Z" fill="url(#la-stem)" stroke="#774312" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M427 91 C438 89 448 98 458 111" fill="none" stroke="#DBA34C" stroke-width="7" opacity=".75" stroke-linecap="round"/>
+  <path d="M524 330 C553 260 600 241 637 222" stroke="#3A7F12" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <path d="M551 287 C547 210 576 133 644 88 C705 47 775 53 852 58 C812 117 802 191 741 229 C685 264 615 268 551 287 Z" fill="url(#la-leaf)" stroke="#3E8B12" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M562 279 C640 206 733 132 841 63" fill="none" stroke="#BAE754" stroke-width="7" opacity=".7" stroke-linecap="round"/>
+  <g fill="none" stroke="#B2DF5B" stroke-width="3" opacity=".52" stroke-linecap="round">
+    <path d="M630 225 Q632 167 653 102"/><path d="M691 177 Q703 123 727 70"/><path d="M754 127 Q767 91 789 58"/>
+    <path d="M638 223 Q692 234 729 233"/><path d="M702 168 Q751 178 786 169"/>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 ---
-import TomatoMark from './TomatoMark.astro';
+import AppleMark from './AppleMark.astro';
 import { SITE } from '../../config/site.ts';
 
 export interface Props {
@@ -12,7 +12,7 @@ const { href, label } = Astro.props;
 ---
 
 <a class="logo" href={href} aria-label={label}>
-  <TomatoMark />
+  <AppleMark />
   <span class="logo-wordmark" aria-hidden="true">
     {SITE.wordmark}
   </span>

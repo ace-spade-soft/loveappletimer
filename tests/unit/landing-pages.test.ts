@@ -5,7 +5,7 @@ import type { TimerLandingPage } from '../../src/types/landing-page.ts';
 
 function page(overrides: Partial<TimerLandingPage>): TimerLandingPage {
   return {
-    slug: 'pomodoro-timer-with-rain',
+    slug: 'focus-timer-with-rain-sounds',
     themeId: 'rain',
     seo: {
       title: 'T',
@@ -41,8 +41,8 @@ describe('landing page registry', () => {
       contentIds: new Set(['rain']),
     });
     expect(errors).toEqual([
-      '"pomodoro-timer-with-rain" references missing content "nope".',
-      '"pomodoro-timer-with-rain" references unknown theme "disco".',
+      '"focus-timer-with-rain-sounds" references missing content "nope".',
+      '"focus-timer-with-rain-sounds" references unknown theme "disco".',
     ]);
   });
 
@@ -56,9 +56,9 @@ describe('landing page registry', () => {
     expect(published['love-apple']).toBe('/');
     const withDrafts = themeRoutes(true);
     expect(withDrafts['love-apple']).toBe('/');
-    expect(withDrafts['rain']).toBe('/pomodoro-timer-with-rain');
+    expect(withDrafts['rain']).toBe('/focus-timer-with-rain-sounds');
     expect(withDrafts['office']).toBe('/deep-work-timer');
-    expect(withDrafts['plain']).toBe('/minimalist-pomodoro-timer');
+    expect(withDrafts['plain']).toBe('/minimalist-focus-timer');
     expect(withDrafts['library']).toBe('/study-timer');
     expect(Object.keys(withDrafts)).toHaveLength(8);
   });

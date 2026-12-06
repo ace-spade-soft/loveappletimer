@@ -1,7 +1,8 @@
 .article-page {
-  /* Dark warm editorial palette: Love Apple's panel brown with cream text
-     (13.8:1). Every text color below meets WCAG AA on this background. */
-  --article-bg: #30251e;
+  /* Editorial palette: the brand charcoal used below the timer on the home
+     page (owner request 2026-12-05; was Love Apple's panel brown), with cream
+     text (14.3:1). Every text color below meets WCAG AA on this background. */
+  --article-bg: var(--color-charcoal);
   --article-text: var(--color-cream);
   --article-muted: #d9cfc6;
   --article-link: #f4a394;

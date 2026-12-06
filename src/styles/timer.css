@@ -84,10 +84,6 @@ html[data-restoring] .timer-slogan {
   justify-self: start;
 }
 
-.timer-brand .logo-wordmark {
-  font-size: 1.25rem;
-}
-
 .timer-slogan {
   margin: 0;
   font-size: 0.875rem;

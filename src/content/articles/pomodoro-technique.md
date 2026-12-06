@@ -1,7 +1,7 @@
 ---
-title: 'What Is the Pomodoro Technique? A Complete Guide'
-description: 'Where the Pomodoro Technique comes from, how a pomodoro works step by step, the standard cycle, how to adapt it and what research says about it.'
-heading: 'The Pomodoro Technique'
+title: 'What Is the Pomodoro Technique®? A Complete Guide'
+description: 'Where the Pomodoro Technique® comes from, how a pomodoro works step by step, the standard cycle, how to adapt it and what research says about it.'
+heading: 'The Pomodoro Technique®'
 kind: guide
 draft: false
 ---
@@ -12,11 +12,11 @@ fact-check against the linked sources, then set draft: false and add
 publishedDate (and remove this path from src/config/indexing.ts).
 -->
 
-The Pomodoro Technique is a simple way to work in focused intervals with regular breaks. You pick a task, set a timer for 25 minutes, work on that one task until the timer rings, and then rest for a few minutes. Each 25-minute interval is called a _pomodoro_.
+The Pomodoro Technique® is a simple way to work in focused intervals with regular breaks. You pick a task, set a timer for 25 minutes, work on that one task until the timer rings, and then rest for a few minutes. Each 25-minute interval is called a _pomodoro_.
 
 ## Where it comes from
 
-The technique was developed by Francesco Cirillo. In his own words, "the basic idea for the Pomodoro Technique came to me in the late '80s, during my first years at university" [1]. He started by asking himself whether he could really study for just ten minutes, and looked for something to time himself with [1].
+The technique was developed by Francesco Cirillo; the Pomodoro Technique® is a registered trademark by Francesco Cirillo. In his own words, "the basic idea for the Pomodoro Technique came to me in the late '80s, during my first years at university" [1]. He started by asking himself whether he could really study for just ten minutes, and looked for something to time himself with [1].
 
 The timer he found was shaped like a tomato, and _pomodoro_ is Italian for tomato. That is how the technique got its name [1]. Cirillo later described the method in a free text first published in 2006 [1] and in a book, _The Pomodoro Technique_, published in 2018 [2].
 
@@ -58,7 +58,7 @@ Research on the technique itself is still limited, and the results are mixed:
 
 - In a one-day study of university students, those who took fixed, Pomodoro-style breaks reported less fatigue and distraction and more concentration and motivation than students who chose their own breaks. However, the groups did not differ in how much work they completed [3].
 - A later study with students compared different ways of taking breaks, including Pomodoro-style breaks, and found no differences in productivity, task completion or flow [4].
-- A meta-analysis of short "micro-breaks" (not the Pomodoro Technique specifically) found small improvements in energy and less fatigue, but no clear overall effect on performance [5].
+- A meta-analysis of short "micro-breaks" (not the Pomodoro Technique® specifically) found small improvements in energy and less fatigue, but no clear overall effect on performance [5].
 - A recent review rates the overall evidence as moderate to low in certainty. It notes that fixed timers can interrupt concentration on tasks that need long, uninterrupted focus, and may not suit everyone [6].
 
 In short, regular breaks may help you feel fresher and more focused. Whether you get more done is less certain, so treat the technique as a tool to try, not a guarantee.
@@ -105,4 +105,4 @@ _Pomodoro_ means tomato in Italian, a name that goes back to _pomi d'oro_, or "g
 
 </div>
 
-_The Pomodoro® Technique was developed by Francesco Cirillo. Pomodoro® is a registered trademark of Francesco Cirillo. Love Apple Timer is not affiliated with or endorsed by him._
+_The Pomodoro Technique® was developed by Francesco Cirillo. This website is not affiliated with, associated with, or endorsed by the Pomodoro Technique® or Francesco Cirillo._

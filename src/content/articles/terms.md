@@ -1,6 +1,6 @@
 ---
 title: 'Terms of Service | LoveAppleTimer'
-description: 'The terms for using Love Apple Timer, a free online Pomodoro timer.'
+description: 'The terms for using Love Apple Timer, a free online focus timer.'
 heading: 'Terms of Service'
 kind: legal
 draft: false
@@ -22,7 +22,7 @@ These terms apply to your use of Love Apple Timer at loveappletimer.com (the "si
 
 ## The service
 
-Love Apple Timer is a free online Pomodoro timer with themed focus environments. No account is required. We may change, improve or discontinue features at any time.
+Love Apple Timer is a free online focus timer with themed environments. No account is required. We may change, improve or discontinue features at any time.
 
 ## Using the site
 
@@ -38,7 +38,7 @@ The timer runs in your browser. Browsers and devices may pause or delay web page
 
 ## Content and trademarks
 
-The site's design, text, images and sounds belong to us or to their licensors and are protected by intellectual property laws. Third-party content is used under its own license; see the credits where provided. The Pomodoro® Technique was developed by Francesco Cirillo. Pomodoro® is a registered trademark of Francesco Cirillo. Love Apple Timer is not affiliated with or endorsed by him. <!-- Wording follows francescocirillo.com and pomodorotechnique.com (Dec 2026); confirm with legal review. -->
+The site's design, text, images and sounds belong to us or to their licensors and are protected by intellectual property laws. Third-party content is used under its own license; see the credits where provided. The Pomodoro Technique® was developed by Francesco Cirillo; the Pomodoro Technique® is a registered trademark by Francesco Cirillo. This website is not affiliated with, associated with, or endorsed by the Pomodoro Technique® or Francesco Cirillo. <!-- Wording follows francescocirillo.com and pomodorotechnique.com (Dec 2026); confirm with legal review. -->
 
 ## Disclaimer
 

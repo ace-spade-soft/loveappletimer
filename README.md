@@ -56,7 +56,7 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 - [ ] Source and license recorded for all seven ambient recordings (including Library) and the notification sounds.
 - [ ] Jamendo music: refresh the playlists (`node --env-file=.env tools/jamendo-refresh.mjs`) shortly before launch, and consider confirming the build-time list approach with api@jamendo.com. The site must stay free of ads and affiliate income while music is offered.
 - [ ] Library photos: provenance recorded, and the garbled "ABSTRN ALGEBRA" spine (landscape) retouched. (The portrait was replaced on 2026-12-04 without the "UW CLASS OF 2026" backpack.)
-- [ ] Final tomato logo/favicon; regenerate icons with `node tools/generate-icons.mjs`.
+- [ ] Green apple logo (generated with ChatGPT, 2026-12-05): record account/plan and date in `docs/ASSET-LICENSES.md`, and run a trademark clearance search before launch. After any change to `public/favicon.svg`, regenerate icons with `node tools/generate-icons.mjs`.
 - [ ] Licensed historical illustration for the Love Apple story (optional but planned).
 - [ ] Font and icon license notices reachable from the site.
 
@@ -96,7 +96,7 @@ Minor defaults and deviations, recorded per AGENTS.md:
 - **Publisher:** Organization "Love Apple Timer" in JSON-LD; the legal pages name the operator as loveappletimer.com, Washington State, USA.
 - **Landing registry** ([src/config/landing-pages.ts](src/config/landing-pages.ts)) is empty: sound-specific routes need real audio and SEO validation first. `[slug].astro` generates nothing until entries are published.
 - **Icons:** Lucide SVG paths are copied inline (v1.86.0, ISC; license in `src/components/common/icons/`) instead of adding a dependency.
-- **Provisional assets:** the tomato mark/favicon and the social cards are provisional; the background photos await provenance and rights review. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
+- **Provisional assets:** the social cards are provisional (the green apple logo of 2026-12-05 replaced the provisional tomato mark); the background photos await provenance and rights review. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
 - **Not yet configured:** CDN deployment and preview-deployment noindex headers (verify that Cloudflare Pages adds `X-Robots-Tag: noindex` on `*.pages.dev` previews).
 
 ### Milestones 2–3: themes, persistence, timer engine
@@ -117,7 +117,7 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 
 ### Milestone 4: timer UI and settings
 
-- **H1 placement:** the H1 ("Free Online Pomodoro Timer") opens the section just below the timer viewport. The first viewport matches the approved references (no heading text over the photo), and the H1 is still visible, static and first in the heading order.
+- **H1 placement:** the H1 ("Free Online Focus Timer", "Pomodoro" removed 2026-12-05) opens the section just below the timer viewport. The first viewport matches the approved references (no heading text over the photo), and the H1 is still visible, static and first in the heading order.
 - **Fonts:** Latin WOFF2 files from the Fontsource 5.3.0 builds of the official families (OFL 1.1, licenses in `src/assets/fonts/licenses/`): Inter 300/400/400 italic, Cormorant Garamond 400, Outfit 300, IBM Plex Mono 400, Nunito Sans 300 (replaced DM Sans on 2026-12-04, whose digits are proportional and made the countdown jitter; an E2E test now checks every clock font for tabular digits). The wordmark uses Inter 400 instead of 500 to stay within the 80 KB first-load font budget (about 72 KB on a first visit). Alternative clock fonts download only when used, for example when the theme cards are shown.
 - **Office zero:** IBM Plex Mono draws a dotted zero, which is unslashed but not plain, and the font has no plain-zero alternate. Kept pending visual review; switching Office to another monospace font is a small change.
 - **Theme variables without inline styles:** `/theme-vars.css` is generated from the registry at build time, holding each theme's default CSS variables and the portrait focal points. The server-rendered page paints the route's theme with no inline `style` attributes (CSP). Customizations are applied with CSSOM `setProperty`, which CSP allows.
@@ -167,7 +167,7 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
 - **Homepage** below-the-fold copy now covers how to start, the standard cycle and customization (CONTENT.md brief).
 - **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. The `published` flag remains for future pages (unpublished entries render only in `astro dev`, with a draft banner and `noindex`); all seven theme pages are published (see "Theme landing pages" below).
 
-- **Editorial palette:** article, legal and 404 pages use a fixed dark warm palette: Love Apple's panel brown `#30251E`, cream text (13.8:1) and a light tomato link color (7.5:1). Images sit on a light mat so diagrams stay legible. Following the visitor's active theme is a possible later enhancement (option B).
+- **Editorial palette:** article, legal and 404 pages use a fixed dark palette: the brand charcoal `#242424` (as below the timer on the home page; owner request 2026-12-05, was Love Apple's panel brown `#30251E`), cream text (14.3:1) and a light tomato link color (7.8:1). Images sit on a light mat so diagrams stay legible. Following the visitor's active theme is a possible later enhancement (option B).
 
 ### Background photo update (2026-12-03)
 
@@ -229,18 +229,19 @@ The sound button stays a one-tap mute toggle (PRD: muting is a quick action). A 
 
 Owner decision: one route per theme except Love Apple (the homepage), published **all together or not at all**, with no per-theme keyword gate. Measured volumes are tiny (for example "pomodoro rain": 10–60 a month globally, KD 45, results dominated by YouTube), so these pages are a low-cost long tail, not a traffic engine.
 
-| Route                                | Theme      | Angle                                                                    |
-| ------------------------------------ | ---------- | ------------------------------------------------------------------------ |
-| `/pomodoro-timer-with-rain`          | Rain       | More than a rain video: real timer, own lengths, rain through breaks     |
-| `/pomodoro-timer-with-ocean-sounds`  | Ocean      | Rhythm of waves; good-for list                                           |
-| `/pomodoro-timer-with-cafe-sounds`   | Cafe       | Cafe feeling at home, no music or conversation                           |
-| `/deep-work-timer`                   | Office     | 50/10/20 longer sessions and why                                         |
-| `/pomodoro-timer-with-forest-sounds` | Forest     | Forest scene and sounds; break ideas; not affiliated with the Forest app |
-| `/minimalist-pomodoro-timer`         | Minimalist | Nothing but the time; color choices; no image download                   |
+| Route                             | Theme      | Angle                                                                    |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------ |
+| `/focus-timer-with-rain-sounds`   | Rain       | More than a rain video: real timer, own lengths, rain through breaks     |
+| `/focus-timer-with-ocean-sounds`  | Ocean      | Rhythm of waves; good-for list                                           |
+| `/focus-timer-with-cafe-sounds`   | Cafe       | Cafe feeling at home, no music or conversation                           |
+| `/deep-work-timer`                | Office     | 50/10/20 longer sessions and why                                         |
+| `/focus-timer-with-forest-sounds` | Forest     | Forest scene and sounds; break ideas; not affiliated with the Forest app |
+| `/minimalist-focus-timer`         | Minimalist | Nothing but the time; color choices; no image download                   |
 
 Each page has unique copy (about 330–400 words, its own structure, a short FAQ), metadata and a 1200×630 social image (crops of the theme photo; Minimalist uses a generated solid card). All six are published in the build and linked from the "Explore" section.
 
-- **Naming (2026-12-04):** the Plain theme's display name is now **Minimalist** (its internal ID stays `plain`, so saved customizations carry over). The Forest page moved from `/nature-pomodoro-timer` to `/pomodoro-timer-with-forest-sounds`, matching the Rain/Ocean/Cafe pattern. "Nature" describes several themes (and any future ones), not one. Theme names describe the scene; URLs describe what people search.
+- **URLs (2026-12-05):** theme pages moved from `pomodoro-…` to `focus-…` addresses (`/focus-timer-with-rain-sounds`, `-ocean-sounds`, `-cafe-sounds`, `-forest-sounds`, `/minimalist-focus-timer`) to reduce use of the Pomodoro® trademark. Not launched yet, so no redirects. `/pomodoro-technique` is unchanged.
+- **Naming (2026-12-04):** the Plain theme's display name is now **Minimalist** (its internal ID stays `plain`, so saved customizations carry over). The Forest page moved from `/nature-pomodoro-timer` to `/focus-timer-with-forest-sounds`, matching the Rain/Ocean/Cafe pattern. "Nature" describes several themes (and any future ones), not one. Theme names describe the scene; URLs describe what people search.
 
 - **Selecting a theme moves to its page (2026-12-04, owner decision, overriding TDD §4):** choosing a theme in settings replaces the URL with that theme's page (Love Apple → `/`). The below-the-fold content, tab title and sharing metadata are swapped in place by fetching the static page, so there is no reload: timer, sound and the open drawer continue. Each selection adds a history entry, so Back and Forward return to the previous theme and page (the entry stores its theme ID; `popstate` restores it). Only buildable pages are targeted. Changes adopted from other tabs and restoring defaults don't navigate. If the fetch fails (offline), the theme still changes and the URL stays.
 

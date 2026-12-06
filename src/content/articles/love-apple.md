@@ -53,7 +53,7 @@ A popular story claims that wealthy diners were poisoned by lead leaching from p
 
 ## From kitchen to timer
 
-Centuries later, a tomato-shaped kitchen timer gave a university student the name for his time-management method. Francesco Cirillo called each 25-minute interval a _pomodoro_, after the timer [5]. Read more in [our guide to the Pomodoro Technique](/pomodoro-technique).
+Centuries later, a tomato-shaped kitchen timer gave a university student the name for his time-management method. Francesco Cirillo called each 25-minute interval a _pomodoro_, after the timer [5]. Read more in [The Pomodoro Technique®](/pomodoro-technique).
 
 We named this timer after the tomato's other name: a little reminder to give your time some love.
 

@@ -1,7 +1,7 @@
 {
   "name": "Love Apple Timer",
   "short_name": "Love Apple",
-  "description": "A free, immersive Pomodoro timer with calming focus environments.",
+  "description": "A free, immersive focus timer with calming environments.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,5 +1,5 @@
-// Generates PROVISIONAL home-screen icons from public/favicon.svg (placeholder
-// tomato; final mark pending). Re-run after replacing the SVG:
+// Generates the home-screen icons from public/favicon.svg (the Love Apple mark,
+// a green heart-shaped apple). Re-run after replacing the SVG:
 //   node tools/generate-icons.mjs
 // Uses sharp, which Astro already installs for image processing.
 import sharp from 'sharp';

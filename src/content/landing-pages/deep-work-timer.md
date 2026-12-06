@@ -26,7 +26,7 @@ Fifty minutes isn't a rule. In the settings you can set any focus length up to 1
 
 ## Questions
 
-**Is this still the Pomodoro Technique?** It's based on the same idea of focused blocks with regular breaks, with longer intervals. Read more in [our guide to the Pomodoro Technique](/pomodoro-technique).
+**Is this still the same technique?** It's based on the same idea of focused blocks with regular breaks, with longer intervals. Read more in [The Pomodoro Technique®](/pomodoro-technique).
 
 **Can I switch to 25-minute sessions?** Yes. Change the focus length in the settings, or pick another theme.
 

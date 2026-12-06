@@ -24,15 +24,15 @@ Priority is assigned at cluster level: A = core launch; B = validate for early r
 | 1 | / | Publish; core and aesthetic terms |
 | 1 | /pomodoro-technique | Publish; original educational guide |
 | 1 | /love-apple | Publish; brand story, not primarily traffic-driven |
-| 2 | /pomodoro-timer-with-rain | First themed test |
-| 2 | /pomodoro-timer-with-ocean-sounds | Validate demand and differentiation |
-| 2 | /pomodoro-timer-with-cafe-sounds | Validate demand and differentiation |
+| 2 | /focus-timer-with-rain-sounds | First themed test |
+| 2 | /focus-timer-with-ocean-sounds | Validate demand and differentiation |
+| 2 | /focus-timer-with-cafe-sounds | Validate demand and differentiation |
 | 2 | /study-timer | Validate study intent |
 | 2 | /50-10-pomodoro-timer | Validate duration intent against Office/deep work |
 | 2 | /deep-work-timer | Publish only if distinct from 50/10 |
 | 3 | /25-5-pomodoro-timer | Consolidate into home unless distinct |
-| 3 | /pomodoro-timer-with-forest-sounds (was /nature-pomodoro-timer) | Validate Forest brand ambiguity |
-| 3 | /minimalist-pomodoro-timer | Consolidate into home unless distinct |
+| 3 | /focus-timer-with-forest-sounds (was /nature-pomodoro-timer) | Validate Forest brand ambiguity |
+| 3 | /minimalist-focus-timer | Consolidate into home unless distinct |
 | 3 | /guides/pomodoro-breaks | Expand if guide impressions support it |
 | 3 | /guides/25-vs-50-minute-pomodoro | Expand if distinct informational intent |
 | 3 | /guides/pomodoro-for-adhd | Deferred; evidence and intent review |
@@ -70,7 +70,7 @@ Target: `/` | Theme: Love Apple / last selected | Priority: A
 
 ### Rain
 
-Target: `/pomodoro-timer-with-rain` | Theme: Rain | Priority: B
+Target: `/focus-timer-with-rain-sounds` | Theme: Rain | Priority: B
 
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|
@@ -85,7 +85,7 @@ Target: `/pomodoro-timer-with-rain` | Theme: Rain | Priority: B
 
 ### Ocean
 
-Target: `/pomodoro-timer-with-ocean-sounds` | Theme: Ocean | Priority: B
+Target: `/focus-timer-with-ocean-sounds` | Theme: Ocean | Priority: B
 
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|
@@ -97,7 +97,7 @@ Target: `/pomodoro-timer-with-ocean-sounds` | Theme: Ocean | Priority: B
 
 ### Cafe
 
-Target: `/pomodoro-timer-with-cafe-sounds` | Theme: Cafe | Priority: B
+Target: `/focus-timer-with-cafe-sounds` | Theme: Cafe | Priority: B
 
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|
@@ -123,7 +123,7 @@ Target: `/deep-work-timer` | Theme: Office | Priority: B
 
 ### Forest
 
-Target: `/pomodoro-timer-with-forest-sounds` (renamed from `/nature-pomodoro-timer` on 2026-12-04) | Theme: Forest | Priority: C
+Target: `/focus-timer-with-forest-sounds` (renamed from `/nature-pomodoro-timer` on 2026-12-04) | Theme: Forest | Priority: C
 
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|
@@ -136,7 +136,7 @@ Target: `/pomodoro-timer-with-forest-sounds` (renamed from `/nature-pomodoro-tim
 
 ### Minimalist / Plain
 
-Target: `/minimalist-pomodoro-timer` | Theme: Plain | Priority: C
+Target: `/minimalist-focus-timer` | Theme: Plain | Priority: C
 
 | Keyword | US/mo | Global/mo | KD | CPC USD | Evidence |
 |---|---:|---:|---:|---:|---|

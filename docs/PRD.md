@@ -56,7 +56,7 @@ None, Kitchen, Rain, Ocean, Cafe, Office, Woodland, Library, Brown noise, Pink n
 
 ## 8. Branding and slogans
 
-Stylish clickable tomato/love apple logo, favicon and warm minimalist identity. Proposed palette: tomato red #E75246, leaf green #43845B, warm cream #FFF4EB, charcoal #242424. Display a slogan on first load and rotate at each new focus session, retaining it through the following break. Avoid consecutive repeats when possible. Global toggles for each slogan and all slogans; logo remains visible.
+Stylish clickable love apple logo (a green heart-shaped apple, owner decision 2026-12-05, replacing the tomato), favicon and warm minimalist identity. Proposed palette: tomato red #E75246, leaf green #43845B, warm cream #FFF4EB, charcoal #242424. Display a slogan on first load and rotate at each new focus session, retaining it through the following break. Avoid consecutive repeats when possible. Global toggles for each slogan and all slogans; logo remains visible.
 
 - Fall in love with focus.
 - Make time for what matters.
