@@ -65,6 +65,18 @@ test.describe('route skeleton', () => {
     await expect(page.locator('[data-action="pip"]')).toBeHidden();
   });
 
+  test('Explore links are grouped and leave out the current page', async ({ page }) => {
+    await page.goto('/deep-work-timer');
+    const explore = page.getByRole('navigation', { name: 'Explore more' });
+    await expect(explore.getByRole('heading', { level: 3 })).toHaveText([
+      'Focus environments',
+      'Focus with music',
+      'Learn & discover',
+    ]);
+    await expect(explore.getByRole('link', { name: 'Office', exact: true })).toHaveCount(0);
+    await expect(explore.getByRole('link', { name: 'Piano', exact: true })).toHaveCount(1);
+  });
+
   test('legal links open in a new tab from the timer', async ({ page }) => {
     await page.goto('/');
     for (const name of ['Privacy', 'Terms of Service']) {

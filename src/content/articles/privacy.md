@@ -53,7 +53,7 @@ Like any website, the servers that deliver the site necessarily receive technica
 
 ## Music from Jamendo
 
-The music choices in the sound settings (such as Ambient music or Lo-fi music) are streamed from [Jamendo](https://www.jamendo.com), a music platform operated by Jamendo S.A. in Luxembourg. Only when you select music and turn the sound on does your browser connect to Jamendo's servers to fetch the audio. Like any server, they receive technical information such as your IP address and browser type to deliver it. Jamendo's handling of that information is described in [Jamendo's privacy policy](https://licensing.jamendo.com/en/legal/privacypolicy). We do not send Jamendo any of your settings or other information. If you never choose music, your browser never contacts Jamendo.
+The music choices in the sound settings (such as Ambient music or Lo-fi music) are streamed from [Jamendo](https://www.jamendo.com), a music platform operated by Jamendo S.A. in Luxembourg. Only when you select music, or a theme that plays music, and turn the sound on does your browser connect to Jamendo's servers to fetch the audio. Like any server, they receive technical information such as your IP address and browser type to deliver it. Jamendo's handling of that information is described in [Jamendo's privacy policy](https://licensing.jamendo.com/en/legal/privacypolicy). We do not send Jamendo any of your settings or other information. If you never turn on music, your browser never contacts Jamendo.
 
 ## If you contact us
 

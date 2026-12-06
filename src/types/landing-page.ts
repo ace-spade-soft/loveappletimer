@@ -11,6 +11,8 @@ export interface TimerLandingPage {
     socialImage: string;
     socialImageAlt: string;
   };
+  /** One-word link label in the Explore section, e.g. "Rain" (owner decision 2026-12-06). */
+  navLabel: string;
   contentId: string;
   relatedSlugs: string[];
   published: boolean;

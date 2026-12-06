@@ -19,6 +19,10 @@ The timer is the product; useful theme-specific entry points and educational con
 | Deep work timer | /deep-work-timer | Office | Candidate |
 | Pomodoro timer with forest sounds (was: nature Pomodoro timer) | /focus-timer-with-forest-sounds | Forest | Candidate; renamed 2026-12-04 because "nature" spans several themes |
 | Minimalist Pomodoro timer | /minimalist-focus-timer | Plain | Candidate; may overlap homepage |
+| Focus timer with piano music | /focus-timer-with-piano-music | Twilight Bar (illustrated, 2026-12-06) | Candidate |
+| Focus timer with lo-fi music, lofi study timer | /focus-timer-with-lofi-music | Attic Study (illustrated, 2026-12-06) | Candidate; music keywords now backed by real playback |
+| Focus timer with chillout music | /focus-timer-with-chillout-music | Golden Hour (illustrated, 2026-12-06) | Candidate |
+| Focus timer with ambient music | /focus-timer-with-ambient-music | Starlight Camping (illustrated, 2026-12-06) | Candidate |
 | Aesthetic Pomodoro timer | / | Love Apple / all themes | Consolidate into homepage; no separate route at launch |
 | Study timer | /study-timer | Library (owner decision 2026-12-04; was Cafe or Forest) | Candidate |
 | 50/10 Pomodoro timer | /50-10-pomodoro-timer | Office or other preset | Later |

@@ -27,7 +27,7 @@ Full-viewport calming background; centered large digital countdown, session labe
 
 ## 5. Theme-first personalization
 
-The initial catalog contains Love Apple, Rain, Ocean, Cafe, Office, Forest, Library (added for students, owner decision 2026-12-04) and Minimalist (renamed from Plain, owner decision 2026-12-04). See THEMES.md for proposed defaults. Each theme includes background, clock font, foreground color, overlay (photo only), ambient and notification sound, focus duration, short break, long break and number of focus sessions per cycle.
+The initial catalog contains Love Apple, Rain, Ocean, Cafe, Office, Forest, Library (added for students, owner decision 2026-12-04) and Minimalist (renamed from Plain, owner decision 2026-12-04), plus four illustrated themes paired with music (owner decision 2026-12-06): Twilight Bar, Attic Study, Golden Hour and Starlight Camping. Theme cards are grouped as Photo, Illustrated and Background (Minimalist, at the bottom); background images as Photo and Illustrated. See THEMES.md for proposed defaults. Each theme includes background, clock font, foreground color, overlay (photo only), ambient and notification sound, focus duration, short break, long break and number of focus sessions per cycle.
 
 - Theme cards show thumbnail, name and focus/break rhythm; selecting a card applies its configuration immediately except for active timer timing rules below.
 - Four accordion sections (Appearance, Timing, Sound, Slogans) expose editable fields; theme cards always visible above them. Changes save automatically.
@@ -81,7 +81,7 @@ Mobile-first portrait and landscape; desktop/tablet support; safe areas, dynamic
 
 ## 12. MVP and exclusions
 
-MVP: seven themes, per-theme overrides, shared timer, audio, slogans, settings, fullscreen, local persistence, educational pages, validated theme landing pages, technical SEO, responsive/accessibility testing. Exclude accounts, cloud sync, dashboards, tasks, leaderboards, subscriptions, ads within timer, native apps and custom theme creation. MVP also includes lightweight home-screen installation and optional wake lock where supported. Future: seasonal themes, full offline support, additional SEO presets, embeds, user-defined slogans.
+MVP: twelve themes (eight photo themes, Minimalist and, since 2026-12-06, four illustrated themes with music), per-theme overrides, shared timer, audio, slogans, settings, fullscreen, local persistence, educational pages, validated theme landing pages, technical SEO, responsive/accessibility testing. Exclude accounts, cloud sync, dashboards, tasks, leaderboards, subscriptions, ads within timer, native apps and custom theme creation. MVP also includes lightweight home-screen installation and optional wake lock where supported. Future: seasonal themes, full offline support, additional SEO presets, embeds, user-defined slogans.
 
 ## 13. Acceptance criteria
 

@@ -344,7 +344,7 @@ test.describe('settings and themes', () => {
   test('opens to theme cards, closes with Escape and restores focus', async ({ page }) => {
     await open(page);
     await openSettings(page);
-    await expect(page.locator('input[name="theme"]')).toHaveCount(8);
+    await expect(page.locator('input[name="theme"]')).toHaveCount(12);
     await expect(page.locator('input[name="theme"][value="love-apple"]')).toBeChecked();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeHidden();
@@ -449,10 +449,10 @@ test.describe('settings and themes', () => {
     await open(page);
     await button(page, 'Start').click();
     await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
-    await page.getByRole('link', { name: 'Focus Timer with Rain Sounds' }).click();
+    await page.getByRole('link', { name: 'Rain', exact: true }).click();
     await page.waitForURL('**/focus-timer-with-rain-sounds');
     await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'rain');
-    await page.getByRole('link', { name: 'Deep Work Timer' }).click();
+    await page.getByRole('link', { name: 'Office', exact: true }).click();
     await page.waitForURL('**/deep-work-timer');
     await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'office');
     await expect(page.locator('#page-heading')).toHaveText('Deep Work Timer');
@@ -558,7 +558,7 @@ test.describe('settings and themes', () => {
     await page.locator('[data-theme-card="plain"]').click();
     await page.locator('details[data-section="appearance"] summary').click();
     await expect(page.getByRole('group', { name: 'Background color' })).toBeVisible();
-    await expect(page.getByLabel('Photo dimming')).toBeHidden();
+    await expect(page.getByLabel('Dimming')).toBeHidden();
     await swatch(page, 'Background color', 'Cream').click();
     await expect(page.locator('[data-theme-card="plain"] [data-card-name]')).toHaveText(
       'Custom Minimalist',

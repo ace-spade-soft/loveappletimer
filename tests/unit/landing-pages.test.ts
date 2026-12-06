@@ -14,6 +14,7 @@ function page(overrides: Partial<TimerLandingPage>): TimerLandingPage {
       socialImage: '/social/x.jpg',
       socialImageAlt: 'A',
     },
+    navLabel: 'Rain',
     contentId: 'rain',
     relatedSlugs: [],
     published: true,
@@ -60,19 +61,24 @@ describe('landing page registry', () => {
     expect(withDrafts['office']).toBe('/deep-work-timer');
     expect(withDrafts['plain']).toBe('/minimalist-focus-timer');
     expect(withDrafts['library']).toBe('/study-timer');
-    expect(Object.keys(withDrafts)).toHaveLength(8);
+    expect(withDrafts['attic-study']).toBe('/focus-timer-with-lofi-music');
+    expect(Object.keys(withDrafts)).toHaveLength(12);
   });
 
   it('publishes one page per theme except Love Apple (the homepage)', () => {
     const published = LANDING_PAGES.filter((p) => p.published).map((p) => p.themeId);
     expect(published.sort()).toEqual([
+      'attic-study',
       'cafe',
       'forest',
+      'golden-hour',
       'library',
       'ocean',
       'office',
       'plain',
       'rain',
+      'starlight-camping',
+      'twilight-bar',
     ]);
   });
 

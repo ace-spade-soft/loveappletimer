@@ -556,8 +556,62 @@ html[data-restoring] .timer-slogan {
   font-weight: 400;
 }
 
+/* Explore more: centered groups of one-word links (owner mockup 2026-12-06).
+   Rows are exactly one 44px touch target tall, with no extra gaps. */
+.explore {
+  margin-top: calc(var(--space-8) * 1.5);
+  padding-top: var(--space-6);
+  border-top: 1px solid rgb(255 244 235 / 0.16);
+  text-align: center;
+}
+
+.explore h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.explore h3 {
+  margin: var(--space-8) 0 var(--space-1);
+  color: rgb(255 244 235 / 0.7);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .explore ul {
-  padding-left: var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.explore li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  text-decoration: none;
+}
+
+.explore li a:hover,
+.explore li a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The two articles have long titles: one per row. */
+#explore-learn + ul {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 480px) {
+  .explore ul {
+    grid-template-columns: 1fr;
+  }
 }
 
 .explore a,

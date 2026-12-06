@@ -29,6 +29,7 @@ export function validateLandingPages(
     if (refs.contentIds && !refs.contentIds.has(page.contentId)) {
       errors.push(`"${page.slug}" references missing content "${page.contentId}".`);
     }
+    if (!page.navLabel.trim()) errors.push(`"${page.slug}" has an empty navLabel.`);
     if (!getTheme(page.themeId))
       errors.push(`"${page.slug}" references unknown theme "${page.themeId}".`);
     for (const [field, value] of Object.entries(page.preset ?? {})) {

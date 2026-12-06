@@ -64,7 +64,7 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 - [ ] Owner fact-check of `/pomodoro-technique` and `/love-apple`. Resolve the `[VERIFY]` notes in the HTML comments at the top of each file, then remove those comments.
 - [ ] Add real `publishedDate` values to the articles on launch day (enables Article structured data and visible dates).
-- [ ] Review the seven theme page texts against the final recordings (Cafe: no intelligible speech; Forest: stream and birds; Library: hushed reading room).
+- [ ] Review the seven ambience theme page texts against the final recordings (Cafe: no intelligible speech; Forest: stream and birds; Library: hushed reading room), and the four music pages against their playlists.
 
 **Legal**
 
@@ -123,7 +123,7 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 - **Theme variables without inline styles:** `/theme-vars.css` is generated from the registry at build time, holding each theme's default CSS variables and the portrait focal points. The server-rendered page paints the route's theme with no inline `style` attributes (CSP). Customizations are applied with CSSOM `setProperty`, which CSP allows.
 - **No theme flash on reload:** `/boot.js` (under 1 KB, generated from the registry, render-blocking, same-origin so CSP-safe) reads the saved state before first paint. It marks `<html>` with the theme and background being restored. CSS then hides the server-rendered default photo, applies the restored theme's colors and hides the countdown until the timer script has restored it (with a 3 s safety timeout). Trade-off: for returning visitors on a non-default theme, the browser may still download the default photo it found in the HTML.
 - **Theme switching:** font, colors and photo change together. The switch waits for the new photo to decode, but at most 600 ms. Hovering, focusing or touching a theme card starts loading its photo early. Measured on the production build with a throttled 1.6 Mbps / 150 ms connection: 1.4 s without hover, 0.34 s after a 1 s hover, instant once preloaded. In `astro dev` the first switch is much slower because images are generated on demand.
-- **Portrait screens** (3:4 or taller) get a dedicated portrait photo (9:16, served up to 1440 px wide); other screens get the landscape photo (up to 2560 px, limited by the 2048 px masters for now). A theme without a portrait file falls back to cropping its landscape photo at the background's `focalX`. All seven photo themes currently have portrait art.
+- **Portrait screens** (3:4 or taller) get a dedicated portrait photo (9:16, served up to 1440 px wide); other screens get the landscape photo (up to 2560 px, limited by the 2048 px masters for now). A theme without a portrait file falls back to cropping its landscape photo at the background's `focalX`. All eleven image themes (seven photo, four illustrated) have portrait art.
 - **Contrast:** each photo's light-biased average tone behind the clock (precomputed from the background images; the lighter of the landscape and portrait versions is used), darkened by the overlay, estimates the backdrop. Below 4.5:1 the drawer shows a warning and a soft local backing appears behind the text and controls. The user's chosen color is never changed. All seven default themes pass, and a unit test checks this.
 - **Plain panel:** inverts the background color only when the result reaches 7:1 against white text, otherwise `#202020`.
 - **Settings:** native modal `<dialog>` (focus trap, Escape), focus returns to the opener, a backdrop click closes it, and the accordions are `<details name>` with a script fallback for one open at a time. Theme cards are native radio inputs. Changes save immediately; sliders update live while dragging.
@@ -165,7 +165,7 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
   - Effective date: December 3, 2026. The lawyer's review is still open. The trademark wording follows Cirillo's official sites.
   - The contact email was removed from the JSON-LD publisher node; it is optional there and mostly attracts scrapers. It still appears in the visible Contact links.
 - **Homepage** below-the-fold copy now covers how to start, the standard cycle and customization (CONTENT.md brief).
-- **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. The `published` flag remains for future pages (unpublished entries render only in `astro dev`, with a draft banner and `noindex`); all seven theme pages are published (see "Theme landing pages" below).
+- **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. The `published` flag remains for future pages (unpublished entries render only in `astro dev`, with a draft banner and `noindex`); all eleven theme pages are published (see "Theme landing pages" below).
 
 - **Editorial palette:** article, legal and 404 pages use a fixed dark palette: the brand charcoal `#242424` (as below the timer on the home page; owner request 2026-12-05, was Love Apple's panel brown `#30251E`), cream text (14.3:1) and underlined light apple green links (`#B4E819`, 10.7:1; was light tomato until 2026-12-05). Images sit on a light mat so diagrams stay legible. Following the visitor's active theme is a possible later enhancement (option B).
 
@@ -205,9 +205,21 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
 - **Page:** `/study-timer` with original copy, social card cropped from the landscape photo, linked from every other theme page's Explore list.
 - **Art direction:** see the Library row in `docs/ASSET-LICENSES.md` (students in the scene, readable text, UW backpack).
 
+### Explore links (2026-12-06)
+
+The Explore section below the timer has three groups: **Focus environments** (theme pages with photo or solid backgrounds), **Focus with music** (illustrated themes) and **Learn & discover** (the two articles). Each page leaves out its own link, and empty groups are hidden (`src/components/common/ExploreLinks.astro`, which takes the page's `currentPath`). Links use one-word labels (`navLabel` in the landing page registry: Rain, Office, Lo-fi…) in a centered three-column grid, one column on phones, each row one 44 px touch target; the page headings keep the full descriptive titles.
+
+### Illustrated themes (2026-12-06)
+
+- **What:** Twilight Bar (Piano music), Attic Study (Lo-fi), Golden Hour (Chillout) and Starlight Camping (Ambient), from owner-supplied anime-style WebP masters (3840x2160 / 2160x3840). Theme cards are grouped as Photo, Illustrated and Background (Minimalist, at the bottom); the background picker as Photo and Illustrated (`style` on each image background). Each has a landing page named after its music (`/focus-timer-with-piano-music`, `-lofi-music`, `-chillout-music`, `-ambient-music`), with original copy and a social card cropped from the landscape image.
+- **Defaults:** see the THEMES.md table. Tones measured like the photos; Golden Hour needs 0.40 dimming for its bright sunset, the others 0.25–0.30.
+- **Weight:** variants are capped at 2560 px (landscape) and 1440 px (portrait), as for the photos; larger masters no longer add a full-size variant. Measured on a 390 px phone at 3x: 182–205 KB per background, similar to the Library photo (193 KB). Starlight Camping is 5 KB over the 200 KB mobile target; accepted by the owner (2026-12-06). Desktop 1440x900: about 200–230 KB.
+- **Provenance:** generated with ChatGPT and upscaled with Upscayl (see ASSET-LICENSES).
+- **Accepted:** on phones the Attic Study student's head sits behind the clock. Still legible; the owner prefers this over moving the clock or regenerating the image (2026-12-06).
+
 ### Music from Jamendo (2026-12-04)
 
-- **What:** four opt-in music choices in Settings → Sound ("Music (via Jamendo)"): Ambient, Piano, Chillout and Lo-fi music, 22–33 owner-picked tracks each (about 1.5–2 hours per playlist). No theme defaults to music. Details and terms in `docs/AUDIO.md`.
+- **What:** four opt-in music choices in Settings → Sound ("Music (via Jamendo)"): Ambient, Piano, Chillout and Lo-fi music, 22–33 owner-picked tracks each (about 1.5–2 hours per playlist). The four illustrated themes (2026-12-06) default to one playlist each; sound stays muted until the visitor turns it on. Details and terms in `docs/AUDIO.md`.
 - **Curating:** `node --env-file=.env tools/jamendo-candidates.mjs [perPool] [--pools=piano,lofi]` builds a listening page at `tools/out/jamendo-review.html` (gitignored; open it as a file). It searches calm instrumental tracks and skips titles or tags that mention dark, scary, horror and similar moods. Ticks are saved in the browser and exported with "Download selection"; the chosen IDs go in `src/config/music-selection.json`.
 - **Refreshing:** `node --env-file=.env tools/jamendo-refresh.mjs` writes `public/music/<playlist>.json`, measuring the loudness of new tracks (`--remeasure` for all). Commit the result. The build never calls Jamendo, so CI needs no key. Tracks removed from Jamendo are reported and dropped; a unit test checks the files against the selection.
 - **Key:** `JAMENDO_CLIENT_ID` in `.env` (gitignored). Jamendo's terms call it private. Both tools refuse to write output that contains it. Audio URLs carry only an opaque, unvalidated `from=` token.
@@ -229,14 +241,18 @@ The sound button stays a one-tap mute toggle (PRD: muting is a quick action). A 
 
 Owner decision: one route per theme except Love Apple (the homepage), published **all together or not at all**, with no per-theme keyword gate. Measured volumes are tiny (for example "pomodoro rain": 10–60 a month globally, KD 45, results dominated by YouTube), so these pages are a low-cost long tail, not a traffic engine.
 
-| Route                             | Theme      | Angle                                                                    |
-| --------------------------------- | ---------- | ------------------------------------------------------------------------ |
-| `/focus-timer-with-rain-sounds`   | Rain       | More than a rain video: real timer, own lengths, rain through breaks     |
-| `/focus-timer-with-ocean-sounds`  | Ocean      | Rhythm of waves; good-for list                                           |
-| `/focus-timer-with-cafe-sounds`   | Cafe       | Cafe feeling at home, no music or conversation                           |
-| `/deep-work-timer`                | Office     | 50/10/20 longer sessions and why                                         |
-| `/focus-timer-with-forest-sounds` | Forest     | Forest scene and sounds; break ideas; not affiliated with the Forest app |
-| `/minimalist-focus-timer`         | Minimalist | Nothing but the time; color choices; no image download                   |
+| Route                              | Theme             | Angle                                                                    |
+| ---------------------------------- | ----------------- | ------------------------------------------------------------------------ |
+| `/focus-timer-with-rain-sounds`    | Rain              | More than a rain video: real timer, own lengths, rain through breaks     |
+| `/focus-timer-with-ocean-sounds`   | Ocean             | Rhythm of waves; good-for list                                           |
+| `/focus-timer-with-cafe-sounds`    | Cafe              | Cafe feeling at home, no music or conversation                           |
+| `/deep-work-timer`                 | Office            | 50/10/20 longer sessions and why                                         |
+| `/focus-timer-with-forest-sounds`  | Forest            | Forest scene and sounds; break ideas; not affiliated with the Forest app |
+| `/minimalist-focus-timer`          | Minimalist        | Nothing but the time; color choices; no image download                   |
+| `/focus-timer-with-piano-music`    | Twilight Bar      | Illustrated jazz café at dusk; calm piano playlist; Jamendo credit       |
+| `/focus-timer-with-lofi-music`     | Attic Study       | Illustrated attic study at night; lo-fi playlist with breaks built in    |
+| `/focus-timer-with-chillout-music` | Golden Hour       | Illustrated sunset terrace; chillout playlist                            |
+| `/focus-timer-with-ambient-music`  | Starlight Camping | Illustrated lakeside camp under the stars; ambient playlist              |
 
 Each page has unique copy (about 330–400 words, its own structure, a short FAQ), metadata and a 1200×630 social image (crops of the theme photo; Minimalist uses a generated solid card). All six are published in the build and linked from the "Explore" section.
 

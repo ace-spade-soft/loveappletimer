@@ -8,9 +8,12 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { BACKGROUNDS } from '../../config/backgrounds.ts';
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/backgrounds/*.jpg', {
-  eager: true,
-});
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/backgrounds/*.{jpg,webp}',
+  {
+    eager: true,
+  },
+);
 
 const FILE_FOR_BACKGROUND: Record<string, string> = {
   'love-apple-kitchen': 'love-apple',
@@ -20,6 +23,10 @@ const FILE_FOR_BACKGROUND: Record<string, string> = {
   'office-city': 'office',
   'forest-stream': 'forest',
   'library-hall': 'library',
+  'twilight-bar': 'twilight-bar',
+  'attic-study': 'attic-study',
+  'golden-hour': 'golden-hour',
+  'starlight-camping': 'starlight-camping',
 };
 
 const WIDTHS = [640, 960, 1280, 1920, 2560];
@@ -45,12 +52,19 @@ export interface BackgroundSources {
 
 function imageFor(id: string, orientation: 'landscape' | 'portrait'): ImageMetadata | undefined {
   const name = FILE_FOR_BACKGROUND[id];
-  return files[`../../assets/backgrounds/${name}-${orientation}.jpg`]?.default;
+  // Masters may be JPEG (photos) or WebP (illustrations).
+  return (
+    files[`../../assets/backgrounds/${name}-${orientation}.jpg`]?.default ??
+    files[`../../assets/backgrounds/${name}-${orientation}.webp`]?.default
+  );
 }
 
 function widthsFor(src: ImageMetadata, candidates: readonly number[]): number[] {
   const widths = candidates.filter((w) => w <= src.width);
-  if (src.width > (widths.at(-1) ?? 0)) widths.push(src.width);
+  // A smaller master adds its own width; larger masters (e.g. 3840 px) stay
+  // capped at the largest candidate to keep downloads within budget.
+  const max = candidates.at(-1) ?? 0;
+  if (src.width > (widths.at(-1) ?? 0) && src.width <= max) widths.push(src.width);
   return widths;
 }
 

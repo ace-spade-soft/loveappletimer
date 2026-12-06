@@ -73,7 +73,7 @@ const jsonLd = buildGraph([
     )}
     <h1 id="page-heading">{page.seo.heading}</h1>
     <Content />
-    <ExploreLinks />
+    <ExploreLinks currentPath={`/${page.slug}`} />
   </section>
   <SiteFooter newTab />
 </TimerLayout>

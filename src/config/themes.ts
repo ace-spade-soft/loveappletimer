@@ -81,6 +81,23 @@ export const THEMES: readonly ThemeDefinition[] = deepFreeze([
     ambientSoundId: 'library',
     notificationSoundId: 'chime',
   }),
+  // Illustrated themes, each paired with a Jamendo playlist (owner decision 2026-12-06).
+  photo('twilight-bar', 'Twilight Bar', 'twilight-bar', 'cormorant-garamond', 0.3, {
+    ambientSoundId: 'music-piano',
+    notificationSoundId: 'chime',
+  }),
+  photo('attic-study', 'Attic Study', 'attic-study', 'nunito-sans-light', 0.3, {
+    ambientSoundId: 'music-lofi',
+    notificationSoundId: 'wood',
+  }),
+  photo('golden-hour', 'Golden Hour', 'golden-hour', 'outfit-light', 0.4, {
+    ambientSoundId: 'music-chillout',
+    notificationSoundId: 'zen',
+  }),
+  photo('starlight-camping', 'Starlight Camping', 'starlight-camping', 'inter-light', 0.25, {
+    ambientSoundId: 'music-ambient',
+    notificationSoundId: 'chime',
+  }),
   {
     id: 'plain',
     // Display name renamed from "Plain" (owner decision 2026-12-04); ID stays 'plain'.

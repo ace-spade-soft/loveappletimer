@@ -1,25 +1,68 @@
 ---
+/**
+ * Explore links below the timer, grouped (owner decision 2026-12-06): theme
+ * pages with photo or solid backgrounds, illustrated theme pages with music,
+ * then the articles. The current page is left out.
+ */
 import { getBuildableLandingPages } from '../../config/landing-pages.ts';
+import { backgroundStyle } from '../../config/backgrounds.ts';
+import { getThemeOrDefault } from '../../lib/themes/index.ts';
+
+export interface Props {
+  /** Path of the page showing the links, e.g. `/study-timer`; its own link is omitted. */
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
 
 // Production lists published theme pages only; `astro dev` also lists drafts
 // (labeled) so they are easy to review.
 const landingPages = getBuildableLandingPages(import.meta.env.DEV);
+const isMusic = (themeId: string) =>
+  backgroundStyle(getThemeOrDefault(themeId).appearance.backgroundId) === 'illustrated';
+const pageLink = (page: (typeof landingPages)[number]) => ({
+  href: `/${page.slug}`,
+  label: page.navLabel,
+  draft: !page.published,
+});
+
+const groups = [
+  {
+    id: 'explore-environments',
+    title: 'Focus environments',
+    links: landingPages.filter((page) => !isMusic(page.themeId)).map(pageLink),
+  },
+  {
+    id: 'explore-music',
+    title: 'Focus with music',
+    links: landingPages.filter((page) => isMusic(page.themeId)).map(pageLink),
+  },
+  {
+    id: 'explore-learn',
+    title: 'Learn & discover',
+    links: [
+      { href: '/pomodoro-technique', label: 'The Pomodoro Technique®', draft: false },
+      { href: '/love-apple', label: 'The Story of the Love Apple', draft: false },
+    ],
+  },
+]
+  .map((group) => ({ ...group, links: group.links.filter((link) => link.href !== currentPath) }))
+  .filter((group) => group.links.length > 0);
 ---
 
 <nav class="explore" aria-labelledby="explore-heading">
-  <h2 id="explore-heading">Explore</h2>
-  <ul>
-    <li>
-      <a href="/pomodoro-technique">The Pomodoro Technique®</a>
-    </li>
-    <li>
-      <a href="/love-apple">The Story of the Love Apple</a>
-    </li>
-    {landingPages.map((page) => (
-      <li>
-        <a href={`/${page.slug}`}>{page.seo.heading}</a>
-        {!page.published && ' (draft)'}
-      </li>
-    ))}
-  </ul>
+  <h2 id="explore-heading">Explore more</h2>
+  {groups.map((group) => (
+    <section class="explore-group" aria-labelledby={group.id}>
+      <h3 id={group.id}>{group.title}</h3>
+      <ul>
+        {group.links.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+            {link.draft && ' (draft)'}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
 </nav>

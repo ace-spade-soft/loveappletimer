@@ -1,3 +1,4 @@
+import { backgroundStyle } from '../../src/config/backgrounds.ts';
 import { describe, expect, it } from 'vitest';
 import { THEMES } from '../../src/config/themes.ts';
 import type { ThemePreferences } from '../../src/types/theme.ts';
@@ -23,6 +24,14 @@ describe('theme registry', () => {
     expect(validateThemeRegistry()).toEqual([]);
   });
 
+  it('groups themes by background style: photo, illustrated, solid', () => {
+    const style = (id: string) => backgroundStyle(getThemeOrDefault(id).appearance.backgroundId);
+    expect(style('rain')).toBe('photo');
+    expect(style('plain')).toBe('solid');
+    expect(style('golden-hour')).toBe('illustrated');
+    expect(getThemeOrDefault('starlight-camping').audio.ambientSoundId).toBe('music-ambient');
+  });
+
   it('contains the launch themes with THEMES.md defaults', () => {
     expect(THEMES.map((t) => t.id)).toEqual([
       'love-apple',
@@ -32,6 +41,10 @@ describe('theme registry', () => {
       'office',
       'forest',
       'library',
+      'twilight-bar',
+      'attic-study',
+      'golden-hour',
+      'starlight-camping',
       'plain',
     ]);
     expect(getThemeOrDefault('love-apple').name).toBe('Love Apple');

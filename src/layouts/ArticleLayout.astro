@@ -18,6 +18,12 @@ export interface Props {
 }
 
 const { seo, heading, breadcrumbs, draft = false, published, modified } = Astro.props;
+// Main navigation, without a link to the page itself (owner decision 2026-12-06).
+const navLinks = [
+  { href: '/', label: 'Timer' },
+  { href: '/pomodoro-technique', label: 'Pomodoro Technique®' },
+  { href: '/love-apple', label: 'The Love Apple' },
+].filter((link) => link.href !== seo.path);
 const formatDate = (date: Date) =>
   date.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -32,15 +38,11 @@ const formatDate = (date: Date) =>
     <Logo href="/" label="Love Apple Timer home" />
     <nav aria-label="Main">
       <ul class="article-nav">
-        <li>
-          <a href="/">Timer</a>
-        </li>
-        <li>
-          <a href="/pomodoro-technique">Pomodoro Technique®</a>
-        </li>
-        <li>
-          <a href="/love-apple">The Love Apple</a>
-        </li>
+        {navLinks.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
       </ul>
     </nav>
   </header>

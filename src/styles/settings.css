@@ -79,13 +79,31 @@
 
 /* ---- Theme cards --------------------------------------------------------- */
 
+.theme-picker {
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  border: 0;
+}
+
+/* Photo / Illustrated groups (themes and backgrounds), owner decision 2026-12-06. */
+.picker-group + .picker-group {
+  margin-top: var(--space-4);
+}
+
+.picker-group-title {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--panel-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4) var(--space-3);
-  margin: 0 0 var(--space-6);
-  padding: 0;
-  border: 0;
 }
 
 @media (max-width: 600px) {
