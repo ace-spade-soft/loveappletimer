@@ -1,20 +1,40 @@
 ---
-import ArticleLayout from '../layouts/ArticleLayout.astro';
+/**
+ * Not-found page (owner design 2026-12-06): a big "404", a smile, and the
+ * love apple wobbling in to rest against the number.
+ */
+import AppleMark from '../components/branding/AppleMark.astro';
+import SiteFooter from '../components/common/SiteFooter.astro';
+import SiteHeader from '../components/common/SiteHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/article.css';
+import '../styles/not-found.css';
 
 const path = '/404';
 ---
 
-<ArticleLayout
+<BaseLayout
   seo={{
     title: 'Page Not Found | LoveAppleTimer',
     description: 'This page could not be found. Return to the Love Apple Timer.',
     path,
   }}
-  heading="Page not found"
-  breadcrumbs={[
-    { name: 'Home', path: '/' },
-    { name: 'Page not found', path },
-  ]}
+  bodyClass="article-page"
 >
-  <p>We couldn't find that page. Your timer is right where you left it.</p>
-</ArticleLayout>
+  <SiteHeader currentPath={path} />
+  <main id="main" class="not-found">
+    <h1 class="not-found-title">
+      <span class="not-found-code">
+        404
+        <AppleMark size={96} idPrefix="nf" class="not-found-apple" />
+      </span>
+      <span class="not-found-label">Page not found</span>
+    </h1>
+    <p class="not-found-slogan">Well, that’s one way to take a break.</p>
+    <p class="not-found-note">Your timer is right where you left it.</p>
+    <a class="not-found-button" href="/">
+      Back to timer
+    </a>
+  </main>
+  <SiteFooter />
+</BaseLayout>

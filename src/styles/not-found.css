@@ -1,0 +1,126 @@
+/* ---- 404 page (owner design 2026-12-06) ---------------------------------- */
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  min-height: 70dvh;
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+
+.not-found-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-weight: 300;
+}
+
+.not-found-code {
+  position: relative;
+  font-size: clamp(6rem, 24vw, 11rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.not-found-label {
+  margin-top: var(--space-2);
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--article-muted);
+}
+
+/* The apple rests against the bottom right of the "4", sized with the number. */
+.not-found-apple {
+  position: absolute;
+  right: -0.36em;
+  bottom: 0.02em;
+  width: 0.4em;
+  height: 0.4em;
+  transform-origin: 50% 100%;
+  animation: apple-wobble-in 1.9s cubic-bezier(0.22, 0.8, 0.3, 1) 0.3s both;
+}
+
+/* Rolls in from the right, lands with a small bounce, rocks and settles. */
+@keyframes apple-wobble-in {
+  0% {
+    opacity: 0;
+    transform: translateX(260%) rotate(140deg);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateX(0) rotate(-18deg);
+  }
+
+  38% {
+    transform: translateY(-14%) rotate(14deg);
+  }
+
+  48% {
+    transform: translateY(0) rotate(-10deg);
+  }
+
+  60% {
+    transform: rotate(7deg);
+  }
+
+  72% {
+    transform: rotate(-4deg);
+  }
+
+  84% {
+    transform: rotate(2deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-apple {
+    animation: none;
+  }
+}
+
+.not-found-slogan {
+  margin: var(--space-8) 0 var(--space-2);
+  text-wrap: balance;
+  font-size: clamp(1.25rem, 4vw, 1.625rem);
+  font-style: italic;
+}
+
+.not-found-note {
+  margin: 0;
+  color: var(--article-muted);
+}
+
+/* Apple green with charcoal text (8.6:1). */
+.not-found-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  margin-top: var(--space-8);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  background: #91d400;
+  color: var(--color-charcoal);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.not-found-button:hover {
+  background: #a6dc1e;
+}
+
+.not-found-button:focus-visible {
+  outline: 2px solid var(--article-text);
+  outline-offset: 3px;
+}

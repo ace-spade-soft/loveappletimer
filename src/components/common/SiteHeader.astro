@@ -1,0 +1,32 @@
+---
+/**
+ * Header of the article, legal and 404 pages: logo plus main navigation,
+ * without a link to the page itself (owner decision 2026-12-06).
+ */
+import Logo from '../branding/Logo.astro';
+
+export interface Props {
+  /** Path of the current page, e.g. `/love-apple`. */
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const navLinks = [
+  { href: '/', label: 'Timer' },
+  { href: '/pomodoro-technique', label: 'Pomodoro Technique®' },
+  { href: '/love-apple', label: 'The Love Apple' },
+].filter((link) => link.href !== currentPath);
+---
+
+<header class="article-header">
+  <Logo href="/" label="Love Apple Timer home" />
+  <nav aria-label="Main">
+    <ul class="article-nav">
+      {navLinks.map((link) => (
+        <li>
+          <a href={link.href}>{link.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>

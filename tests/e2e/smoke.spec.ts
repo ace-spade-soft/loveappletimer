@@ -20,7 +20,9 @@ test.describe('route skeleton', () => {
   test('unknown routes return a real 404', async ({ page }) => {
     const response = await page.goto('/does-not-exist');
     expect(response?.status()).toBe(404);
-    await expect(page.locator('h1')).toHaveText('Page not found');
+    await expect(page.locator('h1')).toHaveText(/404\s*Page not found/);
+    await expect(page.getByText('Well, that’s one way to take a break.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to timer' })).toHaveAttribute('href', '/');
   });
 
   test('logo links to the love apple story and tomato to the guide', async ({ page }) => {

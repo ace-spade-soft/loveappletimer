@@ -2,26 +2,20 @@
 /**
  * Love Apple mark: a green apple with a heart-shaped silhouette (owner,
  * 2026-12-05; replaces the provisional tomato). Generated from
- * src/assets/branding/love-apple-heart-master.svg with gradient IDs prefixed
- * (la-) and the view box cropped to a square around the apple. Decorative:
- * always paired with visible or accessible text.
+ * src/assets/branding/love-apple-heart-master.svg with the view box cropped to
+ * a square around the apple. Decorative: always paired with visible or
+ * accessible text. Gradient IDs take a prefix so two marks on one page (the
+ * logo and the 404 apple) never share an ID.
  */
 export interface Props {
   size?: number;
+  /** Prefix for gradient and clip IDs; unique per mark on a page. */
+  idPrefix?: string;
+  class?: string;
 }
 
-const { size = 28 } = Astro.props;
----
-
-<svg
-  class="apple-mark"
-  width={size}
-  height={size}
-  viewBox="66 40 860 860"
-  aria-hidden="true"
-  focusable="false"
->
-  <defs>
+const { size = 28, idPrefix = 'la', class: className } = Astro.props;
+const markup = `<defs>
     <linearGradient id="la-appleBase" x1="0.12" y1="0.15" x2="0.91" y2="0.88">
       <stop offset="0" stop-color="#E2F95D" />
       <stop offset=".21" stop-color="#B4E819" />
@@ -145,5 +139,15 @@ const { size = 28 } = Astro.props;
     <path d="M754 127 Q767 91 789 58" />
     <path d="M638 223 Q692 234 729 233" />
     <path d="M702 168 Q751 178 786 169" />
-  </g>
-</svg>
+  </g>`.replace(/(id="|url\(#)la-/g, `$1${idPrefix}-`);
+---
+
+<svg
+  class:list={['apple-mark', className]}
+  width={size}
+  height={size}
+  viewBox="66 40 860 860"
+  aria-hidden="true"
+  focusable="false"
+  set:html={markup}
+/>
