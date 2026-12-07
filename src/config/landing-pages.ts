@@ -1,15 +1,45 @@
-import { DEFAULT_THEME_ID } from './defaults.ts';
 import type { TimerLandingPage } from '../types/landing-page.ts';
 
 /**
  * Theme landing page registry (docs/TDD.md §4, docs/SEO.md §4).
  *
- * One route per theme except Love Apple (the homepage), all published (owner
+ * One route per theme, Love Apple included since 2026-12-07 (it also stays the
+ * homepage's theme), all published (owner
  * decision 2026-12-04: no per-page draft gating before launch; rights and copy
  * review are pre-launch checklist items). The `published` flag remains for
  * future pages: unpublished entries render in `astro dev` only.
  */
 export const LANDING_PAGES: readonly TimerLandingPage[] = [
+  {
+    // Love Apple's own page (owner decision 2026-12-07); the homepage stays its front door.
+    slug: 'focus-timer-with-kitchen-sounds',
+    themeId: 'love-apple',
+    seo: {
+      title: 'Focus Timer with Kitchen Sounds | LoveAppleTimer',
+      description:
+        'Focus in a sunlit Italian kitchen with a free online focus timer and the gentle sounds of a simmering pot. Customize every interval.',
+      heading: 'Focus Timer with Kitchen Sounds',
+      socialImage: '/social/focus-timer-with-kitchen-sounds.jpg',
+      socialImageAlt:
+        'A sunlit Italian home kitchen with blue-and-white tiles, a pot simmering on the stove, sliced tomatoes, basil, garlic and olive oil.',
+    },
+    navLabel: 'Kitchen',
+    contentId: 'focus-timer-with-kitchen-sounds',
+    relatedSlugs: [
+      'focus-timer-with-rain-sounds',
+      'focus-timer-with-ocean-sounds',
+      'focus-timer-with-cafe-sounds',
+      'deep-work-timer',
+      'focus-timer-with-forest-sounds',
+      'study-timer',
+      'minimalist-focus-timer',
+      'focus-timer-with-piano-music',
+      'focus-timer-with-lofi-music',
+      'focus-timer-with-chillout-music',
+      'focus-timer-with-ambient-music',
+    ],
+    published: true,
+  },
   {
     slug: 'focus-timer-with-rain-sounds',
     themeId: 'rain',
@@ -25,6 +55,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Rain',
     contentId: 'focus-timer-with-rain-sounds',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
       'deep-work-timer',
@@ -53,6 +84,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Ocean',
     contentId: 'focus-timer-with-ocean-sounds',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-cafe-sounds',
       'deep-work-timer',
@@ -81,6 +113,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Cafe',
     contentId: 'focus-timer-with-cafe-sounds',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'deep-work-timer',
@@ -109,6 +142,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Office',
     contentId: 'deep-work-timer',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -136,6 +170,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Forest',
     contentId: 'focus-timer-with-forest-sounds',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -165,6 +200,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Library',
     contentId: 'study-timer',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -192,6 +228,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Minimalist',
     contentId: 'minimalist-focus-timer',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -221,6 +258,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Piano',
     contentId: 'focus-timer-with-piano-music',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -249,6 +287,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Lo-fi',
     contentId: 'focus-timer-with-lofi-music',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -277,6 +316,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Chillout',
     contentId: 'focus-timer-with-chillout-music',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -305,6 +345,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     navLabel: 'Ambient',
     contentId: 'focus-timer-with-ambient-music',
     relatedSlugs: [
+      'focus-timer-with-kitchen-sounds',
       'focus-timer-with-rain-sounds',
       'focus-timer-with-ocean-sounds',
       'focus-timer-with-cafe-sounds',
@@ -341,7 +382,9 @@ export function getPublishedLandingPages(): TimerLandingPage[] {
  * absent (the URL stays as it is).
  */
 export function themeRoutes(includeDrafts: boolean): Record<string, string> {
-  const routes: Record<string, string> = { [DEFAULT_THEME_ID]: '/' };
+  // Love Apple has its own page too (owner decision 2026-12-07), but stays the
+  // homepage's theme: see the "/" exceptions in timer-app.ts.
+  const routes: Record<string, string> = {};
   for (const page of getBuildableLandingPages(includeDrafts)) {
     routes[page.themeId] ??= `/${page.slug}`;
   }

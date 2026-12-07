@@ -251,10 +251,11 @@ The sound button stays a one-tap mute toggle (PRD: muting is a quick action). A 
 
 ### Theme landing pages (2026-12-04)
 
-Owner decision: one route per theme except Love Apple (the homepage), published **all together or not at all**, with no per-theme keyword gate. Measured volumes are tiny (for example "pomodoro rain": 10–60 a month globally, KD 45, results dominated by YouTube), so these pages are a low-cost long tail, not a traffic engine.
+Owner decision: one route per theme (Love Apple added 2026-12-07 as `/focus-timer-with-kitchen-sounds`; the homepage stays its front door), published **all together or not at all**, with no per-theme keyword gate. Measured volumes are tiny (for example "pomodoro rain": 10–60 a month globally, KD 45, results dominated by YouTube), so these pages are a low-cost long tail, not a traffic engine.
 
 | Route                              | Theme             | Angle                                                                    |
 | ---------------------------------- | ----------------- | ------------------------------------------------------------------------ |
+| `/focus-timer-with-kitchen-sounds` | Love Apple        | Sunlit Italian kitchen, simmering sounds; the love apple name            |
 | `/focus-timer-with-rain-sounds`    | Rain              | More than a rain video: real timer, own lengths, rain through breaks     |
 | `/focus-timer-with-ocean-sounds`   | Ocean             | Rhythm of waves; good-for list                                           |
 | `/focus-timer-with-cafe-sounds`    | Cafe              | Cafe feeling at home, no music or conversation                           |
@@ -273,6 +274,7 @@ Each page has unique copy (about 330–400 words, its own structure, a short FAQ
 
 - **Selecting a theme moves to its page (2026-12-04, owner decision, overriding TDD §4):** choosing a theme in settings replaces the URL with that theme's page (Love Apple → `/`). The below-the-fold content, tab title and sharing metadata are swapped in place by fetching the static page, so there is no reload: timer, sound and the open drawer continue. Each selection adds a history entry, so Back and Forward return to the previous theme and page (the entry stores its theme ID; `popstate` restores it). Only buildable pages are targeted. Changes adopted from other tabs and restoring defaults don't navigate. If the fetch fails (offline), the theme still changes and the URL stays.
 
+- **Love Apple page (2026-12-07):** `/focus-timer-with-kitchen-sounds`, listed first as "Kitchen" under Focus environments, so every theme has a page and an Explore link. Two exceptions keep `/` as Love Apple's front door: returning to `/` with Love Apple saved (and every first visit) stays home, and choosing Love Apple while on `/` doesn't navigate.
 - **Homepage opens the saved theme's page (2026-12-04):** on `/`, if the restored theme has its own page, that page is swapped in place and the history entry replaced (`history.replaceState`), so Back doesn't bounce through `/`. Love Apple and first visits stay on `/`. Theme pages opened directly keep their own theme. Crawlers have no saved state and always see the regular homepage.
 
 - **Links to theme pages switch in place (2026-12-04):** clicking a theme page link (for example in "Explore") is handled like choosing that theme in settings: no reload, so the timer and ambient sound continue, a history entry is added and the view scrolls back to the top. Ctrl/Cmd/Shift/Alt-click, middle-click and links with a `target` keep normal browser behavior. Without JavaScript these are ordinary links.

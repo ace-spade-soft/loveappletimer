@@ -31,7 +31,7 @@ import type { TimingConfig } from '../types/theme.ts';
 import type { AppActions, ResolvedView } from './app-context.ts';
 import { initSettings } from './settings-controller.ts';
 import { initPip, type TimerView } from './pip-window.ts';
-import { defaultGlobalPreferences } from '../config/defaults.ts';
+import { DEFAULT_THEME_ID, defaultGlobalPreferences } from '../config/defaults.ts';
 import { ALERT_URLS } from '../config/alert-files.ts';
 import { AMBIENT_FILES } from '../config/ambient-files.ts';
 import { alertKindFor } from '../lib/audio/alerts.ts';
@@ -886,6 +886,11 @@ function applyThemeSelection(themeId: string): string {
 async function showThemePage(themeId: string, mode: 'push' | 'replace' | 'restore'): Promise<void> {
   const path = mode === 'restore' ? location.pathname : routes[themeId];
   if (!path) return;
+  // "/" is Love Apple's front door: choosing Love Apple there stays home.
+  if (mode !== 'restore' && themeId === DEFAULT_THEME_ID && location.pathname === '/') {
+    history.replaceState({ themeId } satisfies ThemeHistoryState, '');
+    return;
+  }
   if (mode !== 'restore' && path === location.pathname) {
     history.replaceState({ themeId } satisfies ThemeHistoryState, '');
     return;
@@ -932,7 +937,8 @@ if (!(history.state as ThemeHistoryState | null)?.themeId) {
 // directly keep their own theme (initialization precedence, TDD §4).
 if (page.kind === 'home') {
   const saved = store.get().theme.activeThemeId;
-  if (routes[saved] && routes[saved] !== '/') void showThemePage(saved, 'replace');
+  // Love Apple (also every first visit) stays on the homepage.
+  if (saved !== DEFAULT_THEME_ID && routes[saved]) void showThemePage(saved, 'replace');
 }
 
 // Links to theme pages (e.g. "Explore") switch in place like choosing the theme

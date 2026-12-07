@@ -397,8 +397,18 @@ test.describe('settings and themes', () => {
     await page.waitForURL(`**${routes['rain']}`);
     await expect(page.locator('#page-heading')).toHaveText('Focus Timer with Rain Sounds');
     await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeVisible();
+    // Love Apple has its own page too; only "/" itself stays its front door.
     await page.locator('[data-theme-card="love-apple"]').click();
-    await page.waitForURL((url) => url.pathname === '/');
+    await page.waitForURL('**/focus-timer-with-kitchen-sounds');
+    await expect(page.locator('#page-heading')).toHaveText('Focus Timer with Kitchen Sounds');
+  });
+
+  test('choosing Love Apple on the homepage stays on the homepage', async ({ page }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('[data-theme-card="love-apple"]').click();
+    await page.waitForTimeout(300);
+    expect(new URL(page.url()).pathname).toBe('/');
     await expect(page.locator('#page-heading')).toHaveText('Free Online Focus Timer');
   });
 

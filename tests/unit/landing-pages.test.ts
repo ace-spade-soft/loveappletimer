@@ -52,11 +52,11 @@ describe('landing page registry', () => {
     expect(validateLandingPages([page({ preset: { focusMinutes: 50 } })])).toEqual([]);
   });
 
-  it('maps themes to their pages: Love Apple to home, drafts only when included', () => {
+  it('maps every theme to its own page, Love Apple included', () => {
     const published = themeRoutes(false);
-    expect(published['love-apple']).toBe('/');
+    expect(published['love-apple']).toBe('/focus-timer-with-kitchen-sounds');
     const withDrafts = themeRoutes(true);
-    expect(withDrafts['love-apple']).toBe('/');
+    expect(withDrafts['love-apple']).toBe('/focus-timer-with-kitchen-sounds');
     expect(withDrafts['rain']).toBe('/focus-timer-with-rain-sounds');
     expect(withDrafts['office']).toBe('/deep-work-timer');
     expect(withDrafts['plain']).toBe('/minimalist-focus-timer');
@@ -65,7 +65,7 @@ describe('landing page registry', () => {
     expect(Object.keys(withDrafts)).toHaveLength(12);
   });
 
-  it('publishes one page per theme except Love Apple (the homepage)', () => {
+  it('publishes one page per theme', () => {
     const published = LANDING_PAGES.filter((p) => p.published).map((p) => p.themeId);
     expect(published.sort()).toEqual([
       'attic-study',
@@ -73,6 +73,7 @@ describe('landing page registry', () => {
       'forest',
       'golden-hour',
       'library',
+      'love-apple',
       'ocean',
       'office',
       'plain',
