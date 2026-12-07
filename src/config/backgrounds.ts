@@ -31,6 +31,8 @@ export interface SolidBackground {
 
 export type Background = PhotoBackground | SolidBackground;
 
+// Photo tones re-measured 2026-12-06 from the high-resolution WebP masters
+// (new portraits are reframed; the lighter of landscape and portrait counts).
 export const BACKGROUNDS = [
   {
     id: 'love-apple-kitchen',
@@ -39,7 +41,7 @@ export const BACKGROUNDS = [
     name: 'Italian kitchen',
     foreground: '#FFF4EB',
     panelTint: '#30251E',
-    tone: '#B5A190',
+    tone: '#DDB9A8',
     focalX: 15,
   },
   {
@@ -49,7 +51,7 @@ export const BACKGROUNDS = [
     name: 'Rainy window',
     foreground: '#F1F5F2',
     panelTint: '#182521',
-    tone: '#6D6E68',
+    tone: '#707269',
     focalX: 50,
   },
   {
@@ -59,7 +61,7 @@ export const BACKGROUNDS = [
     name: 'Coast at dawn',
     foreground: '#F5F1E8',
     panelTint: '#182630',
-    tone: '#88908E',
+    tone: '#B9C4C5',
     focalX: 50,
   },
   {
@@ -69,7 +71,7 @@ export const BACKGROUNDS = [
     name: 'Italian cafe',
     foreground: '#F5EBDD',
     panelTint: '#2B211B',
-    tone: '#977F69',
+    tone: '#B4997E',
     focalX: 50,
   },
   {
@@ -79,7 +81,7 @@ export const BACKGROUNDS = [
     name: 'City office',
     foreground: '#F4F5F6',
     panelTint: '#20262C',
-    tone: '#827E7A',
+    tone: '#807972',
     focalX: 25,
   },
   {
@@ -89,7 +91,7 @@ export const BACKGROUNDS = [
     name: 'Forest stream',
     foreground: '#E8EDDF',
     panelTint: '#1B2920',
-    tone: '#5C6052',
+    tone: '#606E60',
     focalX: 50,
   },
   {
@@ -100,7 +102,7 @@ export const BACKGROUNDS = [
     name: 'Library reading room',
     foreground: '#F7EEE2',
     panelTint: '#2A221D',
-    tone: '#906F5C',
+    tone: '#7D634C',
     focalX: 50,
   },
   // Illustrated set (owner, 2026-12-06): tones measured like the photos.

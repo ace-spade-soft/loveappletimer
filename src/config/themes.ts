@@ -46,7 +46,7 @@ export const THEMES: readonly ThemeDefinition[] = deepFreeze([
   // final kitchen photo (cream text needs 4.5:1 behind the clock).
   // Ambient: Kitchen (owner decision 2026-12-03; THEMES.md originally had none).
   // Display name capitalized (owner decision 2026-12-04); the logo wordmark stays lowercase.
-  photo('love-apple', 'Love Apple', 'love-apple-kitchen', 'cormorant-garamond', 0.35, {
+  photo('love-apple', 'Love Apple', 'love-apple-kitchen', 'cormorant-garamond', 0.45, {
     ambientSoundId: 'kitchen',
     notificationSoundId: 'bell',
   }),
@@ -54,7 +54,9 @@ export const THEMES: readonly ThemeDefinition[] = deepFreeze([
     ambientSoundId: 'rain',
     notificationSoundId: 'chime',
   }),
-  photo('ocean', 'Ocean', 'ocean-coast', 'outfit-light', 0.25, {
+  // Overlays raised 2026-12-06 (Love Apple .35 → .45, Ocean .25 → .45): the new
+  // high-resolution portraits are brighter behind the clock.
+  photo('ocean', 'Ocean', 'ocean-coast', 'outfit-light', 0.45, {
     ambientSoundId: 'ocean',
     notificationSoundId: 'chime',
   }),

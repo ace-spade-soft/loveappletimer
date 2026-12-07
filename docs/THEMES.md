@@ -6,9 +6,9 @@ All themes have four focus sessions per cycle. IDs are stable; theme display nam
 
 | ID / name | Identity | Clock font | Foreground | Overlay | Ambient | Notification | Focus/short/long | Panel |
 |---|---|---|---|---|---|---|---|---|
-| love-apple / Love Apple | Home | Cormorant Garamond | #FFF4EB | .35 (raised from .25 after contrast QA, 2026-12-03) | kitchen (owner decision 2026-12-03; was none) | bell | 25/5/15 | #30251E |
+| love-apple / Love Apple | Home | Cormorant Garamond | #FFF4EB | .45 (raised from .25 after contrast QA, 2026-12-03, then .35 → .45 for the brighter high-resolution portrait, 2026-12-06) | kitchen (owner decision 2026-12-03; was none) | bell | 25/5/15 | #30251E |
 | rain / Rain | Comfort | Inter Light 300 | #F1F5F2 | .35 | rain | chime | 25/5/15 | #182521 |
-| ocean / Ocean | Freedom | Outfit Light | #F5F1E8 | .25 | ocean | chime | 25/5/15 | #182630 |
+| ocean / Ocean | Freedom | Outfit Light | #F5F1E8 | .45 (.25 → .45 for the brighter high-resolution portrait, 2026-12-06) | ocean | chime | 25/5/15 | #182630 |
 | cafe / Cafe | Companionship | Cormorant Garamond | #F5EBDD | .35 | cafe | bell | 25/5/15 | #2B211B |
 | office / Office | Clarity | IBM Plex Mono Regular | #F4F5F6 | .30 | office | wood | 50/10/20 | #20262C |
 | forest / Forest | Stillness | Nunito Sans Light (replaced DM Sans 2026-12-04: no tabular digits) | #E8EDDF | .30 | woodland | zen | 25/5/15 | #1B2920 |
