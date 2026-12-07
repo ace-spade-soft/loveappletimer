@@ -105,7 +105,18 @@ const routes = themeRoutes(import.meta.env.DEV);
       <p class="visually-hidden" aria-live="polite" data-session-announcer></p>
     </section>
 
-    <p class="music-credit" data-music-credit hidden></p>
+    <div class="music-credit" data-music-credit hidden>
+      <p class="music-credit-text" data-music-credit-text></p>
+      <button
+        type="button"
+        class="music-next"
+        data-action="next-song"
+        aria-label="Next song"
+        data-tooltip="Next song"
+      >
+        <Icon name="fast-forward" size={16} />
+      </button>
+    </div>
 
     <nav class="utility-controls" aria-label="Timer utilities">
       <button

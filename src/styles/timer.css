@@ -267,6 +267,18 @@ html[data-restoring] .timer-slogan {
   height: 16px;
 }
 
+/* Sound is on but the browser is waiting for a gesture (e.g. after coming back
+   from an article): a gentle pulse invites a click, which resumes it. */
+.utility.is-waiting .icon {
+  animation: sound-waiting 1.6s ease-in-out infinite;
+}
+
+@keyframes sound-waiting {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 /* ---- Ambient volume popover --------------------------------------------- */
 
 .volume-control {
@@ -329,13 +341,52 @@ html[data-restoring] .timer-slogan {
 
 /* ---- Music credit (Jamendo) ---------------------------------------------- */
 
-/* Title, artist, license and provider of the playing track. Narrow screens:
-   its own row above the utilities. Wider: bottom left, beside the utilities. */
+/* Title, artist, license and provider of the playing track, plus a "next
+   song" button. Narrow screens: its own row above the utilities. Wider:
+   bottom left, beside the utilities. Only the text and icon are translucent,
+   so the tooltip stays opaque. */
 .music-credit {
   margin: 0 0 var(--space-2);
   font-size: 0.75rem;
+}
+
+.music-credit:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.music-credit-text {
+  min-width: 0;
+  margin: 0;
   text-align: center;
+  text-wrap: balance;
   opacity: 0.85;
+}
+
+.music-next {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.music-next .icon {
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  .music-next:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
 }
 
 .music-credit a {
@@ -374,11 +425,16 @@ html[data-restoring] .timer-slogan {
   }
 
   .music-credit:not([hidden]) {
-    display: flex;
+    justify-content: flex-start;
     justify-self: start;
     align-self: center;
     max-width: calc(100% - 20rem);
     margin: 0;
+  }
+
+  .music-credit-text {
+    display: flex;
+    text-align: start;
     white-space: pre;
   }
 

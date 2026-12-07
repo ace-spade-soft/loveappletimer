@@ -79,14 +79,14 @@ test.describe('route skeleton', () => {
     await expect(explore.getByRole('link', { name: 'Piano', exact: true })).toHaveCount(1);
   });
 
-  test('legal links open in a new tab from the timer', async ({ page }) => {
+  test('legal links open in the same tab', async ({ page }) => {
     await page.goto('/');
     for (const name of ['Privacy', 'Terms of Service']) {
-      await expect(page.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+      await expect(page.getByRole('link', { name })).not.toHaveAttribute('target', /.*/);
     }
     await expect(page.getByRole('link', { name: 'Contact' })).toHaveAttribute(
       'href',
-      `mailto:${SITE.contactEmail}`,
+      `mailto:${SITE.contactEmail}?subject=Love%20Apple%20contact`,
     );
   });
 });

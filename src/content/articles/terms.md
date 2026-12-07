@@ -62,4 +62,4 @@ These terms are governed by the laws of the State of Washington, USA. [FOLLOW-UP
 
 ## Contact
 
-loveappletimer.com, Washington State, USA. Email: [ace.spades.studios@gmail.com](mailto:ace.spades.studios@gmail.com)
+loveappletimer.com, Washington State, USA. Email: [Support](mailto:ace.spades.studios@gmail.com?subject=Love%20Apple%20Terms)

@@ -18,7 +18,7 @@ Designed for students, developers, writers, remote workers and anyone seeking di
 - `/pomodoro-technique`: educational guide, accessible through the bottom-right tomato icon.
 - `/love-apple`: historical brand story, accessible through the top-left logo.
 - Theme landing pages: functional timer with a route-specific initial theme and useful supporting content below the first viewport; see SEO.md.
-- `/privacy` and `/terms`: editorial legal pages; Contact is `mailto:hello@loveappletimer.com` (alias must be configured). Links in settings footer and editorial footer; legal links open in a new tab from timer.
+- `/privacy` and `/terms`: editorial legal pages; Contact is `mailto:hello@loveappletimer.com` (alias must be configured). Links in settings footer and editorial footer; legal links open in the same tab (owner decision 2026-12-06; coming back resumes the timer and its music).
 - All navigation uses real links. Educational pages link back to the timer and to relevant themes. No timer reset on navigation.
 
 ## 4. Main timer interface

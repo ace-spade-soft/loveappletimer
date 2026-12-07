@@ -57,7 +57,7 @@ The music choices in the sound settings (such as Ambient music or Lo-fi music) a
 
 ## If you contact us
 
-If you email us at [ace.spades.studios@gmail.com](mailto:ace.spades.studios@gmail.com), we receive your email address and whatever you write. We use it only to reply and keep it only as long as needed for that purpose.
+If you email [Support](mailto:ace.spades.studios@gmail.com?subject=Love%20Apple%20privacy), we receive your email address and whatever you write. We use it only to reply and keep it only as long as needed for that purpose.
 
 ## Deleting your data
 
@@ -77,4 +77,4 @@ If this policy changes, we will update it on this page and change the effective 
 
 ## Contact
 
-loveappletimer.com, Washington State, USA. Email: [ace.spades.studios@gmail.com](mailto:ace.spades.studios@gmail.com)
+loveappletimer.com, Washington State, USA. Email: [Support](mailto:ace.spades.studios@gmail.com?subject=Love%20Apple%20privacy)

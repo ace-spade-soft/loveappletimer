@@ -1,27 +1,18 @@
 ---
-import { SITE } from '../../config/site.ts';
+import { mailtoHref, SITE } from '../../config/site.ts';
 
-export interface Props {
-  /** Legal links open in a new tab from the timer so the countdown view stays put. */
-  newTab?: boolean;
-}
-
-const { newTab = false } = Astro.props;
-const target = newTab ? { target: '_blank', rel: 'noopener' } : {};
+// Legal links open in the same tab everywhere (owner decision 2026-12-06);
+// coming back resumes the timer and its music.
 ---
 
 <ul class="legal-links">
   <li>
-    <a href="/privacy" {...target}>
-      Privacy
-    </a>
+    <a href="/privacy">Privacy</a>
   </li>
   <li>
-    <a href="/terms" {...target}>
-      Terms of Service
-    </a>
+    <a href="/terms">Terms of Service</a>
   </li>
   <li>
-    <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
+    <a href={mailtoHref(SITE.emailSubjects.contact)}>Contact</a>
   </li>
 </ul>

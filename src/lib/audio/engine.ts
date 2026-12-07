@@ -134,6 +134,7 @@ export class AudioEngine {
       this.ctx.addEventListener('statechange', () => {
         this.applyAmbient();
         if (this.ctx?.state === 'running') this.onRunning?.();
+        this.onStateChange?.();
       });
     }
     if (this.ctx.state !== 'running') {
@@ -149,6 +150,9 @@ export class AudioEngine {
 
   /** Called whenever the context starts running (after unlock or a resume). */
   onRunning: (() => void) | null = null;
+
+  /** Called on every audio context state change (running, suspended, interrupted). */
+  onStateChange: (() => void) | null = null;
 
   get isUnlocked(): boolean {
     return this.ctx?.state === 'running';
@@ -186,17 +190,20 @@ export class AudioEngine {
   }
 
   private applyAmbient(): void {
-    const ctx = this.ctx;
-    const bus = this.ambientBus;
-    if (!ctx || !bus || ctx.state !== 'running') return;
-
     const chosen = this.targetAmbient();
     const level =
       this.ambientPreview || !this.desired.muted ? perceptualGain(this.desired.volume) : 0;
-    // Music plays outside Web Audio; the Web Audio voices fall silent meanwhile.
+    // Music plays outside Web Audio, so it does not wait for the context to
+    // run: inside a click its play() call happens synchronously, which strict
+    // browsers (Safari) require; on page load it tries and reports when blocked.
     const playlist = musicPlaylistFor(chosen);
     if (playlist) this.options.music?.play(playlist, level);
     else this.options.music?.stop();
+
+    const ctx = this.ctx;
+    const bus = this.ambientBus;
+    if (!ctx || !bus || ctx.state !== 'running') return;
+    // The Web Audio voices fall silent while music plays.
     const target = playlist ? 'none' : chosen;
     bus.gain.setTargetAtTime(target === 'none' ? 0 : level, ctx.currentTime, MUTE_FADE_S / 3);
 

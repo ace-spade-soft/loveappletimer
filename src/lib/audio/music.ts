@@ -18,9 +18,17 @@ export interface MediaLike {
   src: string;
   volume: number;
   readonly paused: boolean;
+  readonly currentTime: number;
   play(): Promise<void>;
   pause(): void;
-  addEventListener(type: 'ended' | 'error' | 'playing', listener: () => void): void;
+  addEventListener(type: 'ended' | 'error' | 'playing' | 'pause', listener: () => void): void;
+}
+
+/** Where music was when the page was left, so the next page continues the same song. */
+export interface MusicPosition {
+  playlist: string;
+  trackId: number;
+  timeS: number;
 }
 
 export interface MusicPlayerOptions {
@@ -30,6 +38,13 @@ export interface MusicPlayerOptions {
   /** The track now playing, or null when music stops. */
   onTrack?(track: MusicTrack | null): void;
   onUnavailable?(playlist: string): void;
+  /** Continue this song at this position when its playlist next loads. */
+  resumeFrom?: MusicPosition | null;
+  /**
+   * Called when playback is blocked or paused by the browser (no user gesture
+   * yet, a page restored from the back/forward cache) or plays again.
+   */
+  onBlockedChange?(blocked: boolean): void;
 }
 
 /**
@@ -49,6 +64,8 @@ export function trackGain(track: Pick<MusicTrack, 'rmsDb'>): number {
   return 10 ** (db / 20);
 }
 const FADE_MS = 600;
+/** Quicker fade when the listener skips a track. */
+const SKIP_FADE_MS = 250;
 const FADE_STEP_MS = 50;
 
 export function shuffle<T>(items: readonly T[], random: () => number, avoidFirst?: T): T[] {
@@ -74,8 +91,42 @@ export class MusicPlayer {
   private fade: ReturnType<typeof setInterval> | null = null;
   private loadToken = 0;
   private readonly unavailable = new Set<string>();
+  /** Playlists fetched so far, so a later play() can start synchronously. */
+  private readonly lists = new Map<string, MusicTrack[]>();
+  private blocked = false;
+  /** Our own pause() calls, so the 'pause' event can tell them from the browser's. */
+  private expectPause = false;
+  private resumeFrom: MusicPosition | null;
+  /** Seconds to start the next track at (a resumed song). */
+  private pendingSeekS: number | null = null;
 
-  constructor(private readonly options: MusicPlayerOptions) {}
+  constructor(private readonly options: MusicPlayerOptions) {
+    this.resumeFrom = options.resumeFrom ?? null;
+  }
+
+  /** Music is wanted but the browser is not playing it (needs a user gesture). */
+  get isBlocked(): boolean {
+    return this.blocked;
+  }
+
+  /** The current song and position, to continue it on the next page. */
+  position(): MusicPosition | null {
+    const track = this.current;
+    if (!this.playlist || !track || !this.media || !this.desired) return null;
+    return { playlist: this.playlist, trackId: track.id, timeS: this.media.currentTime };
+  }
+
+  private setBlocked(blocked: boolean): void {
+    if (this.blocked === blocked) return;
+    this.blocked = blocked;
+    this.options.onBlockedChange?.(blocked);
+  }
+
+  private pauseMedia(media: MediaLike | null): void {
+    if (!media || media.paused) return;
+    this.expectPause = true;
+    media.pause();
+  }
 
   isUnavailable(playlist: string): boolean {
     return this.unavailable.has(playlist);
@@ -90,7 +141,16 @@ export class MusicPlayer {
     this.desired = { playlist, gain };
     if (this.unavailable.has(playlist)) return;
     if (this.playlist !== playlist) {
-      void this.load(playlist);
+      // A preloaded list starts synchronously, so inside a click play() is
+      // called during the click itself (strict browsers require that).
+      const cached = this.lists.get(playlist);
+      if (!cached) {
+        void this.load(playlist);
+        return;
+      }
+      this.loadToken += 1; // supersede any pending load
+      this.useList(playlist, cached);
+      this.next();
       return;
     }
     const media = this.media;
@@ -106,14 +166,21 @@ export class MusicPlayer {
     this.fadeTo(this.target());
   }
 
+  /** Skip to the next track after a short fade; does nothing unless music is playing. */
+  skipTrack(): void {
+    if (!this.desired || !this.media || !this.current) return;
+    this.fadeTo(0, () => this.next(), SKIP_FADE_MS);
+  }
+
   /** Fade out and pause, keeping the position for a later resume. */
   stop(): void {
     if (!this.desired) return;
     this.desired = null;
+    this.setBlocked(false);
     this.options.onTrack?.(null);
     const media = this.media;
     if (!media) return;
-    this.fadeTo(0, () => media.pause());
+    this.fadeTo(0, () => this.pauseMedia(media));
   }
 
   private target(): number {
@@ -122,20 +189,49 @@ export class MusicPlayer {
     return Math.min(1, Math.max(0, gain));
   }
 
+  /** Fetch a playlist ahead of time (our own small JSON, never Jamendo). */
+  preload(playlist: string): void {
+    if (this.lists.has(playlist) || this.unavailable.has(playlist)) return;
+    void this.fetchList(playlist);
+  }
+
+  private async fetchList(playlist: string): Promise<MusicTrack[]> {
+    const cached = this.lists.get(playlist);
+    if (cached) return cached;
+    const tracks = await this.options.loadPlaylist(playlist).catch((): MusicTrack[] => []);
+    if (tracks.length > 0) this.lists.set(playlist, tracks);
+    return tracks;
+  }
+
   private async load(playlist: string): Promise<void> {
     const token = ++this.loadToken;
-    const tracks = await this.options.loadPlaylist(playlist).catch((): MusicTrack[] => []);
+    const tracks = await this.fetchList(playlist);
     if (token !== this.loadToken) return;
     if (tracks.length === 0) {
       this.markUnavailable(playlist);
       return;
     }
-    this.media?.pause();
+    this.useList(playlist, tracks);
+    if (this.desired?.playlist === playlist) this.next();
+  }
+
+  /** Make a loaded list current: shuffled, with a resumed song first. */
+  private useList(playlist: string, tracks: readonly MusicTrack[]): void {
+    this.pauseMedia(this.media);
     this.playlist = playlist;
     this.queue = shuffle(tracks, this.options.random ?? Math.random);
     this.index = -1;
     this.failures = 0;
-    if (this.desired?.playlist === playlist) this.next();
+    // Continue the song from the previous page: put it first, at its position.
+    const resume = this.resumeFrom;
+    if (resume?.playlist === playlist) {
+      this.resumeFrom = null;
+      const at = this.queue.findIndex((track) => track.id === resume.trackId);
+      if (at >= 0) {
+        this.queue.unshift(...this.queue.splice(at, 1));
+        this.pendingSeekS = resume.timeS;
+      }
+    }
   }
 
   private next(): void {
@@ -150,7 +246,10 @@ export class MusicPlayer {
     const media = this.ensureMedia();
     this.clearFade();
     media.volume = 0;
-    media.src = track.audio;
+    // A media fragment starts a resumed song where it was left.
+    const seek = this.pendingSeekS;
+    this.pendingSeekS = null;
+    media.src = seek !== null && seek >= 1 ? `${track.audio}#t=${Math.floor(seek)}` : track.audio;
     if (!this.desired) return;
     this.start(media);
     this.fadeTo(this.target());
@@ -158,10 +257,15 @@ export class MusicPlayer {
   }
 
   private start(media: MediaLike): void {
-    media.play().catch(() => {
-      // Not allowed yet (no user gesture) or interrupted by a new source:
-      // the next play() call from the engine retries.
-    });
+    media.play().then(
+      () => this.setBlocked(false),
+      (error: unknown) => {
+        // Not allowed yet (no user gesture): wait for one; the next play() call
+        // from the engine retries. Other rejections (a new source interrupted
+        // this one) need nothing.
+        if (error instanceof Error && error.name === 'NotAllowedError') this.setBlocked(true);
+      },
+    );
   }
 
   private ensureMedia(): MediaLike {
@@ -171,6 +275,16 @@ export class MusicPlayer {
       Object.assign(new Audio(), { preload: 'auto' } satisfies Partial<HTMLAudioElement>);
     media.addEventListener('playing', () => {
       this.failures = 0;
+      this.setBlocked(false);
+    });
+    // Paused by the browser while music is wanted (page frozen for the
+    // back/forward cache, system interruption): needs a gesture to resume.
+    media.addEventListener('pause', () => {
+      if (this.expectPause) {
+        this.expectPause = false;
+        return;
+      }
+      if (this.desired) this.setBlocked(true);
     });
     media.addEventListener('ended', () => {
       if (this.desired) this.next();
@@ -190,7 +304,7 @@ export class MusicPlayer {
   private markUnavailable(playlist: string): void {
     this.unavailable.add(playlist);
     if (this.playlist === playlist) {
-      this.media?.pause();
+      this.pauseMedia(this.media);
       this.playlist = null;
       this.queue = [];
       this.index = -1;
@@ -204,12 +318,12 @@ export class MusicPlayer {
     this.fade = null;
   }
 
-  private fadeTo(target: number, then?: () => void): void {
+  private fadeTo(target: number, then?: () => void, durationMs = FADE_MS): void {
     const media = this.media;
     if (!media) return;
     this.clearFade();
     const from = media.volume;
-    const steps = Math.max(1, Math.round(FADE_MS / FADE_STEP_MS));
+    const steps = Math.max(1, Math.round(durationMs / FADE_STEP_MS));
     let step = 0;
     this.fade = setInterval(() => {
       step += 1;

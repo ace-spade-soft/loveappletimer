@@ -18,20 +18,28 @@ class FakeMedia implements MediaLike {
   src = '';
   volume = 1;
   paused = true;
+  currentTime = 0;
+  /** When set, play() is rejected as a browser without a user gesture would. */
+  blockPlay = false;
   plays: string[] = [];
   private listeners = new Map<string, (() => void)[]>();
   play(): Promise<void> {
+    if (this.blockPlay) {
+      return Promise.reject(Object.assign(new Error('blocked'), { name: 'NotAllowedError' }));
+    }
     this.paused = false;
     this.plays.push(this.src);
     return Promise.resolve();
   }
   pause(): void {
+    if (this.paused) return;
     this.paused = true;
+    this.emit('pause');
   }
   addEventListener(type: string, listener: () => void): void {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
   }
-  emit(type: 'ended' | 'error' | 'playing'): void {
+  emit(type: 'ended' | 'error' | 'playing' | 'pause'): void {
     for (const listener of this.listeners.get(type) ?? []) listener();
   }
 }
@@ -48,11 +56,15 @@ const track = (id: number): MusicTrack => ({
 });
 const TRACKS = [1, 2, 3].map(track);
 
-function setup(tracks: MusicTrack[] | Error = TRACKS) {
+function setup(
+  tracks: MusicTrack[] | Error = TRACKS,
+  extra: Partial<ConstructorParameters<typeof MusicPlayer>[0]> = {},
+) {
   const media = new FakeMedia();
   const onTrack = vi.fn();
   const onUnavailable = vi.fn();
   const player = new MusicPlayer({
+    ...extra,
     loadPlaylist: () =>
       tracks instanceof Error ? Promise.reject(tracks) : Promise.resolve(tracks),
     createMedia: () => media,
@@ -131,6 +143,24 @@ describe('music player', () => {
     expect(media.plays[3]).not.toBe(media.plays[2]);
   });
 
+  it('skips to the next track after a short fade, and only while playing', async () => {
+    const { player, media, onTrack } = setup();
+    player.skipTrack(); // nothing playing yet
+    expect(media.plays).toHaveLength(0);
+    player.play('ambient', 1);
+    await vi.waitFor(() => expect(media.plays).toHaveLength(1));
+    const first = player.current;
+    player.skipTrack();
+    vi.advanceTimersByTime(300);
+    expect(media.plays).toHaveLength(2);
+    expect(player.current).not.toBe(first);
+    expect(onTrack).toHaveBeenLastCalledWith(player.current);
+    player.stop();
+    player.skipTrack(); // stopped: no-op
+    vi.advanceTimersByTime(1000);
+    expect(media.plays).toHaveLength(2);
+  });
+
   it('pauses on stop and resumes the same track', async () => {
     const { player, media, onTrack } = setup();
     player.play('ambient', 1);
@@ -184,5 +214,55 @@ describe('music player', () => {
     expect(media.plays).toHaveLength(0);
     player.play('ambient', 1);
     expect(media.plays).toHaveLength(1);
+  });
+
+  it('continues the song from the previous page at its position', async () => {
+    const { player, media } = setup(TRACKS, {
+      resumeFrom: { playlist: 'ambient', trackId: 3, timeS: 83.6 },
+    });
+    player.play('ambient', 1);
+    await vi.waitFor(() => expect(media.plays).toHaveLength(1));
+    expect(player.current?.id).toBe(3);
+    expect(media.plays[0]).toBe('https://audio.test/3#t=83');
+    media.currentTime = 90;
+    expect(player.position()).toEqual({ playlist: 'ambient', trackId: 3, timeS: 90 });
+    // The next song starts from the beginning.
+    media.emit('ended');
+    expect(media.plays[1]).not.toContain('#t=');
+  });
+
+  it('reports a blocked start and clears it once playing', async () => {
+    const onBlockedChange = vi.fn();
+    const { player, media } = setup(TRACKS, { onBlockedChange });
+    media.blockPlay = true;
+    player.play('ambient', 1);
+    await vi.waitFor(() => expect(player.isBlocked).toBe(true));
+    expect(onBlockedChange).toHaveBeenLastCalledWith(true);
+    media.blockPlay = false;
+    player.play('ambient', 1); // retried after a gesture
+    await vi.waitFor(() => expect(player.isBlocked).toBe(false));
+  });
+
+  it('treats a pause by the browser as blocked, but not its own pauses', async () => {
+    const { player, media } = setup();
+    player.play('ambient', 1);
+    await vi.waitFor(() => expect(media.plays).toHaveLength(1));
+    media.pause(); // e.g. the page entered the back/forward cache
+    expect(player.isBlocked).toBe(true);
+    player.play('ambient', 1);
+    await vi.waitFor(() => expect(player.isBlocked).toBe(false));
+    player.stop();
+    vi.advanceTimersByTime(1000);
+    expect(media.paused).toBe(true);
+    expect(player.isBlocked).toBe(false);
+  });
+
+  it('starts a preloaded playlist synchronously (inside the click)', async () => {
+    const { player, media } = setup();
+    player.preload('ambient');
+    await Promise.resolve();
+    await Promise.resolve();
+    player.play('ambient', 1);
+    expect(media.plays).toHaveLength(1); // no await: same call stack
   });
 });

@@ -8,6 +8,12 @@ export const SITE = {
   // FOLLOW-UP: interim contact address (owner decision 2026-12-02). Replace with
   // a domain alias (e.g. hello@loveappletimer.com) once configured.
   contactEmail: 'ace.spades.studios@gmail.com',
+  /** Default email subjects per page (owner decision 2026-12-06). */
+  emailSubjects: {
+    contact: 'Love Apple contact',
+    privacy: 'Love Apple privacy',
+    terms: 'Love Apple Terms',
+  },
   /** Charcoal from the brand palette; used for the browser UI theme color. */
   themeColor: '#242424',
   publisher: {
@@ -33,3 +39,8 @@ export const BRAND_COLORS = {
   cream: '#FFF4EB',
   charcoal: '#242424',
 } as const;
+
+/** mailto: link to the contact address with a prefilled subject. */
+export function mailtoHref(subject: string): string {
+  return `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}`;
+}

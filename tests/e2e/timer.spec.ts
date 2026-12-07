@@ -250,7 +250,8 @@ test.describe('timer', () => {
     await expect(slider).toHaveAttribute('aria-valuetext', '30%');
     await page.reload();
     await expect(page.locator('[data-volume-slider]')).toHaveValue('30');
-    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    // After a reload the sound button may be waiting ("Resume ambient sound").
+    await expect(page.locator('[data-action="mute"]')).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('volume 0 means muted; unmuting restores the previous level', async ({ page }) => {
@@ -306,7 +307,8 @@ test.describe('timer', () => {
     await mute.click();
     await expect(mute).toHaveAttribute('aria-pressed', 'false');
     await page.reload();
-    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    // After a reload the sound button may be waiting ("Resume ambient sound").
+    await expect(page.locator('[data-action="mute"]')).toHaveAttribute('aria-pressed', 'false');
   });
 });
 

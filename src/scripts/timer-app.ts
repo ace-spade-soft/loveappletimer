@@ -36,7 +36,7 @@ import { ALERT_URLS } from '../config/alert-files.ts';
 import { AMBIENT_FILES } from '../config/ambient-files.ts';
 import { alertKindFor } from '../lib/audio/alerts.ts';
 import { AudioEngine, isAmbientAvailable } from '../lib/audio/engine.ts';
-import { MusicPlayer } from '../lib/audio/music.ts';
+import { MusicPlayer, type MusicPosition } from '../lib/audio/music.ts';
 import {
   licenseLabel,
   licenseSymbols,
@@ -103,6 +103,8 @@ const els = {
   fullscreen: required<HTMLButtonElement>(root, '[data-action="fullscreen"]'),
   pip: required<HTMLButtonElement>(root, '[data-action="pip"]'),
   musicCredit: required<HTMLElement>(root, '[data-music-credit]'),
+  musicCreditText: required<HTMLElement>(root, '[data-music-credit-text]'),
+  nextSong: required<HTMLButtonElement>(root, '[data-action="next-song"]'),
   backdrop: required<HTMLElement>(root, '[data-backdrop]'),
   resetDialog: required<HTMLDialogElement>(root, '[data-reset-dialog]'),
 };
@@ -179,7 +181,44 @@ function applyTiming(): void {
 const PLACEHOLDERS = import.meta.env.DEV;
 /** Notified when a music playlist turns out to be unavailable. */
 const availabilityListeners = new Set<() => void>();
+
+/**
+ * The song playing when this tab left a page, so the next page (an article and
+ * back) continues it instead of starting a new one. Session storage is per tab;
+ * positions older than ten minutes are ignored.
+ */
+const MUSIC_POSITION_KEY = 'loveappletimer:music-position';
+const MUSIC_POSITION_MAX_AGE_MS = 10 * 60_000;
+function readMusicPosition(): MusicPosition | null {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(MUSIC_POSITION_KEY) ?? 'null') as
+      (MusicPosition & { savedAt: number }) | null;
+    if (!raw || Date.now() - raw.savedAt > MUSIC_POSITION_MAX_AGE_MS) return null;
+    if (typeof raw.playlist !== 'string' || !Number.isFinite(raw.trackId)) return null;
+    return { playlist: raw.playlist, trackId: raw.trackId, timeS: Number(raw.timeS) || 0 };
+  } catch {
+    return null;
+  }
+}
+function saveMusicPosition(): void {
+  try {
+    const position = music.position();
+    if (position) {
+      sessionStorage.setItem(
+        MUSIC_POSITION_KEY,
+        JSON.stringify({ ...position, savedAt: Date.now() }),
+      );
+    } else {
+      sessionStorage.removeItem(MUSIC_POSITION_KEY);
+    }
+  } catch {
+    // Storage unavailable: the next page simply starts a new song.
+  }
+}
+
 const music = new MusicPlayer({
+  resumeFrom: readMusicPosition(),
+  onBlockedChange: () => renderSoundButton(store.get()),
   async loadPlaylist(playlist) {
     const response = await fetch(musicPlaylistUrl(playlist));
     if (!response.ok) throw new Error(`Playlist ${playlist}: HTTP ${response.status}`);
@@ -212,7 +251,7 @@ function decodeEntities(text: string): string {
 function renderMusicCredit(track: MusicTrack | null): void {
   els.musicCredit.hidden = track === null;
   if (!track) {
-    els.musicCredit.replaceChildren();
+    els.musicCreditText.replaceChildren();
     return;
   }
   const link = (href: string, text: string) =>
@@ -246,7 +285,7 @@ function renderMusicCredit(track: MusicTrack | null): void {
     license.dataset['tooltip'] = `License: ${label}`;
   }
   // Only the title and artist may be shortened; license and provider always show.
-  els.musicCredit.replaceChildren(
+  els.musicCreditText.replaceChildren(
     note,
     span(
       'music-track',
@@ -264,6 +303,20 @@ const ownership = createTabOwnership({
 
 // Resuming is asynchronous: schedule the pending alert once audio is running.
 if (audio) audio.onRunning = () => syncAlert();
+if (audio) audio.onStateChange = () => renderSoundButton(store.get());
+
+/**
+ * Sound is on, but the browser has not let it start yet: a new page load (for
+ * example coming back from an article) before any interaction. Browsers only
+ * allow audio after a user gesture, though some allow it sooner on a site the
+ * visitor has already used.
+ */
+function soundWaiting(): boolean {
+  if (!audio || store.get().global.ambientMuted) return false;
+  // Music has its own element: it waits only while the browser blocks it.
+  if (musicPlaylistFor(activeAudio().audioConfig.ambientSoundId)) return music.isBlocked;
+  return !audio.isUnlocked;
+}
 
 function audioGesture(): void {
   audio?.unlock();
@@ -334,8 +387,14 @@ function syncWakeLock(): void {
 
 // Browsers block audio until the user interacts. If sound was left on, the
 // first interaction anywhere on the page resumes it.
-const resumeOnInteraction = () => {
-  if (audio && !audio.isUnlocked && !store.get().global.ambientMuted) audioGesture();
+/** Set when the gesture that resumes sound lands on the sound button: it must not also mute. */
+let resumingFromSoundButton = false;
+const resumeOnInteraction = (event: Event) => {
+  // Decided fresh on every press, so a press without a click can't leave it set.
+  resumingFromSoundButton = false;
+  if (!soundWaiting()) return;
+  resumingFromSoundButton = event.target instanceof Node && els.mute.contains(event.target);
+  audioGesture();
 };
 document.addEventListener('pointerdown', resumeOnInteraction, true);
 document.addEventListener('keydown', resumeOnInteraction, true);
@@ -544,13 +603,25 @@ function renderTheme(state: PersistedState): void {
   });
 }
 
+/** Sound button: muted, playing, or waiting for the browser to allow sound. */
+function renderSoundButton(state: PersistedState): void {
+  const muted = state.global.ambientMuted;
+  const waiting = soundWaiting();
+  els.mute.setAttribute('aria-pressed', String(muted));
+  els.mute.setAttribute('aria-label', waiting ? 'Resume ambient sound' : 'Mute ambient sound');
+  els.mute.classList.toggle('is-waiting', waiting);
+  // Muted, the tooltip names the click action; unmuted, the button both mutes
+  // and opens the volume slider; waiting, a click starts the sound.
+  els.mute.dataset['tooltip'] = waiting
+    ? 'Resume sound'
+    : muted
+      ? 'Unmute ambient sound'
+      : 'Control ambient sound';
+}
+
 function renderGlobal(state: PersistedState): void {
   const muted = state.global.ambientMuted;
-  els.mute.setAttribute('aria-pressed', String(muted));
-  els.mute.setAttribute('aria-label', 'Mute ambient sound');
-  // The name stays fixed (aria-pressed carries the state). Muted, the tooltip names the
-  // click action; unmuted, the button both mutes and opens the volume slider.
-  els.mute.dataset['tooltip'] = muted ? 'Unmute ambient sound' : 'Control ambient sound';
+  renderSoundButton(state);
   required<HTMLElement>(els.mute, '[data-icon-muted]').hidden = !muted;
   required<HTMLElement>(els.mute, '[data-icon-unmuted]').hidden = muted;
   // Like most players, the slider reads 0 while muted.
@@ -610,6 +681,8 @@ function toggleTimer(): void {
 const skipSession = () => controller.skip();
 els.toggle.addEventListener('click', toggleTimer);
 els.skip.addEventListener('click', skipSession);
+// Shown only while music plays (it sits in the credit line).
+els.nextSong.addEventListener('click', () => music.skipTrack());
 els.reset.addEventListener('click', () => {
   if (isCycleUnderway(controller.getState())) {
     els.resetDialog.returnValue = '';
@@ -637,6 +710,11 @@ function revealVolume(): void {
 }
 
 els.mute.addEventListener('click', () => {
+  if (resumingFromSoundButton) {
+    // This click resumed waiting sound (see resumeOnInteraction); don't mute it.
+    resumingFromSoundButton = false;
+    return;
+  }
   audioGesture();
   const { ambientMuted } = store.get().global;
   actions.editGlobal(
@@ -893,7 +971,38 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') reconcile();
   syncWakeLock();
 });
-window.addEventListener('pageshow', reconcile);
+window.addEventListener('pageshow', (event) => {
+  reconcile();
+  // Restored from the back/forward cache: the browser paused the media on the
+  // way out. Re-apply sound: it plays where allowed, otherwise the sound
+  // button waits for a click.
+  if (event.persisted && audio && !store.get().global.ambientMuted) {
+    audio.unlock();
+    renderSoundButton(store.get());
+  }
+});
+window.addEventListener('pagehide', saveMusicPosition);
+
+/**
+ * Start sound without waiting for a gesture where the browser allows it (it
+ * may, on a site the visitor has used). Otherwise the sound button shows
+ * "Resume sound" and the first interaction starts it.
+ */
+function tryResumeSound(): void {
+  if (!soundWaiting()) return;
+  audio?.unlock();
+  renderSoundButton(store.get());
+}
+tryResumeSound();
+
+// Keep the active theme's playlist (our own small JSON) ready, so turning
+// music on can start it inside the click.
+function preloadActiveMusic(): void {
+  const playlist = musicPlaylistFor(activeAudio().audioConfig.ambientSoundId);
+  if (playlist) music.preload(playlist);
+}
+preloadActiveMusic();
+store.subscribe(preloadActiveMusic);
 window.addEventListener('focus', reconcile);
 window.addEventListener('storage', (event) => {
   if (event.key !== STORAGE_KEY) return;
