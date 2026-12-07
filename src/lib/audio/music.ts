@@ -41,10 +41,10 @@ export interface MusicPlayerOptions {
   /** Continue this song at this position when its playlist next loads. */
   resumeFrom?: MusicPosition | null;
   /**
-   * Called when playback is blocked or paused by the browser (no user gesture
-   * yet, a page restored from the back/forward cache) or plays again.
+   * Called when playback starts, pauses or is blocked by the browser (no user
+   * gesture yet, a page restored from the back/forward cache).
    */
-  onBlockedChange?(blocked: boolean): void;
+  onPlaybackChange?(): void;
 }
 
 /**
@@ -109,6 +109,16 @@ export class MusicPlayer {
     return this.blocked;
   }
 
+  /**
+   * Music is wanted but not audible yet: loading, starting or blocked. A click
+   * in this state should start it, never mute it.
+   */
+  get isPending(): boolean {
+    const desired = this.desired;
+    if (!desired || this.unavailable.has(desired.playlist)) return false;
+    return this.blocked || !this.media || this.media.paused;
+  }
+
   /** The current song and position, to continue it on the next page. */
   position(): MusicPosition | null {
     const track = this.current;
@@ -119,7 +129,7 @@ export class MusicPlayer {
   private setBlocked(blocked: boolean): void {
     if (this.blocked === blocked) return;
     this.blocked = blocked;
-    this.options.onBlockedChange?.(blocked);
+    this.options.onPlaybackChange?.();
   }
 
   private pauseMedia(media: MediaLike | null): void {
@@ -276,12 +286,14 @@ export class MusicPlayer {
     media.addEventListener('playing', () => {
       this.failures = 0;
       this.setBlocked(false);
+      this.options.onPlaybackChange?.();
     });
     // Paused by the browser while music is wanted (page frozen for the
     // back/forward cache, system interruption): needs a gesture to resume.
     media.addEventListener('pause', () => {
       if (this.expectPause) {
         this.expectPause = false;
+        this.options.onPlaybackChange?.();
         return;
       }
       if (this.desired) this.setBlocked(true);

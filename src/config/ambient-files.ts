@@ -18,11 +18,16 @@ const files = import.meta.glob<string>(
 
 /** Measured 2026-12-03 (target lowered to −28 dBFS after listening); see tools/analyze-ambient.mjs. */
 const GAIN_DB: Partial<Record<AmbientSoundId, number>> = {
-  kitchen: 12.8,
+  // Re-measured 2026-12-07 after the owner cut the clangs at 2:58 and 3:17.
+  // Kept after the remaining clangs were softened ~8 dB (compression): the
+  // tool's RMS figure (+16.8) is skewed by the clangs, and the everyday level
+  // in the file is unchanged, so the same trim keeps it sounding as before.
+  kitchen: 13.7,
   rain: 5.1,
-  ocean: -7.7,
-  cafe: 13.6,
-  office: 14.9,
+  ocean: -7.3, // re-measured 2026-12-07 after re-encoding to 128 kbps
+  // Re-measured 2026-12-07 after re-encoding to 96 kbps mono.
+  cafe: 14.0,
+  office: 15.3,
   woodland: 15.3,
   // Measured 2026-12-04 (+15.5 dB to the common level), then lowered 6 dB at the
   // owner's request: a library should sound quieter than an office.

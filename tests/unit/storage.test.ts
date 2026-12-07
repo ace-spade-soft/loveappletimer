@@ -42,7 +42,7 @@ describe('parseState', () => {
   it('defaults match the documented globals', () => {
     expect(defaultState().global).toEqual({
       ambientMuted: true,
-      ambientVolume: 0.5,
+      ambientVolume: 0.4,
       notificationVolume: 0.6,
       keepAwake: false,
       notificationEnabled: true,
@@ -102,7 +102,7 @@ describe('parseState', () => {
     });
     expect(state.global).toMatchObject({
       ambientMuted: true,
-      ambientVolume: 0.5,
+      ambientVolume: 0.4, // invalid 2 falls back to the default
       notificationVolume: 0.2,
       enabledSloganIds: ['make-time'],
     });

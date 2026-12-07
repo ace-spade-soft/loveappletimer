@@ -218,7 +218,7 @@ function saveMusicPosition(): void {
 
 const music = new MusicPlayer({
   resumeFrom: readMusicPosition(),
-  onBlockedChange: () => renderSoundButton(store.get()),
+  onPlaybackChange: () => renderSoundButton(store.get()),
   async loadPlaylist(playlist) {
     const response = await fetch(musicPlaylistUrl(playlist));
     if (!response.ok) throw new Error(`Playlist ${playlist}: HTTP ${response.status}`);
@@ -313,8 +313,8 @@ if (audio) audio.onStateChange = () => renderSoundButton(store.get());
  */
 function soundWaiting(): boolean {
   if (!audio || store.get().global.ambientMuted) return false;
-  // Music has its own element: it waits only while the browser blocks it.
-  if (musicPlaylistFor(activeAudio().audioConfig.ambientSoundId)) return music.isBlocked;
+  // Music has its own element: it waits while loading, starting or blocked.
+  if (musicPlaylistFor(activeAudio().audioConfig.ambientSoundId)) return music.isPending;
   return !audio.isUnlocked;
 }
 

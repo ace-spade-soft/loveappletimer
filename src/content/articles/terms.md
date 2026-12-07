@@ -38,7 +38,7 @@ The timer runs in your browser. Browsers and devices may pause or delay web page
 
 ## Content and trademarks
 
-The site's design, text, images and sounds belong to us or to their licensors and are protected by intellectual property laws. Third-party content is used under its own license; see the credits where provided. The Pomodoro Technique® was developed by Francesco Cirillo; the Pomodoro Technique® is a registered trademark by Francesco Cirillo. This website is not affiliated with, associated with, or endorsed by the Pomodoro Technique® or Francesco Cirillo. <!-- Wording follows francescocirillo.com and pomodorotechnique.com (Dec 2026); confirm with legal review. -->
+The site's design, text, images and sounds belong to us or to their licensors and are protected by intellectual property laws. Third-party content is used under its own license; see [Licenses and credits](/licenses). The Pomodoro Technique® was developed by Francesco Cirillo; the Pomodoro Technique® is a registered trademark by Francesco Cirillo. This website is not affiliated with, associated with, or endorsed by the Pomodoro Technique® or Francesco Cirillo. <!-- Wording follows francescocirillo.com and pomodorotechnique.com (Dec 2026); confirm with legal review. -->
 
 ## Disclaimer
 

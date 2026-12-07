@@ -52,17 +52,17 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 **Rights and assets**
 
-- [ ] Pixelcut terms confirmed for commercial use and redistribution of the background photos (record plan and date in `docs/ASSET-LICENSES.md`).
-- [ ] Source and license recorded for all seven ambient recordings (including Library) and the notification sounds.
+- [ ] Pixelcut (free credits, recorded 2026-12-07): save dated copies of the Terms and commercial-use pages and read their AI Generation Policy; optionally ask support to confirm free-credit use. Exclusivity is not a concern (owner decision 2026-12-07; see `docs/ASSET-LICENSES.md`).
+- [x] Ambient sound sources recorded and credited on `/licenses` (2026-12-07): six Freesound CC0 recordings and Rain from Pixabay ("Relaxing Rain Sounds" by DRAGON-STUDIO, Pixabay Content License). The alert sounds are original.
 - [ ] Jamendo music: refresh the playlists (`node --env-file=.env tools/jamendo-refresh.mjs`) shortly before launch, and consider confirming the build-time list approach with api@jamendo.com. The site must stay free of ads and affiliate income while music is offered.
-- [ ] Library photos: provenance recorded, and the garbled "ABSTRN ALGEBRA" spine (landscape) retouched. (The portrait was replaced on 2026-12-04 without the "UW CLASS OF 2026" backpack.)
-- [ ] Green apple logo (generated with ChatGPT, 2026-12-05): record account/plan and date in `docs/ASSET-LICENSES.md`, and run a trademark clearance search before launch. After any change to `public/favicon.svg`, regenerate icons with `node tools/generate-icons.mjs`.
+- [x] Library photos: the garbled "ABSTRN ALGEBRA" spine was brushed out of the landscape by the owner (2026-12-07; the Study social card was regenerated), and the portrait has no university branding. Provenance follows the Pixelcut item above.
+- [x] Green apple logo: generated with ChatGPT (Plus subscription) around 2026-12-05, recorded in `docs/ASSET-LICENSES.md`; trademark search done by the owner on 2026-12-07 with no relevant results. After any change to `public/favicon.svg`, regenerate icons with `node tools/generate-icons.mjs`.
 - [ ] Licensed historical illustration for the Love Apple story (optional but planned).
-- [ ] Font and icon license notices reachable from the site.
+- [x] Font and icon license notices reachable from the site: `/licenses` ("Licenses and credits", linked from Terms) with the license texts in `public/license-texts/` (2026-12-07). Add the ambient recordings' credits there once their sources are recorded.
 
 **Content**
 
-- [ ] Owner fact-check of `/pomodoro-technique` and `/love-apple`. Resolve the `[VERIFY]` notes in the HTML comments at the top of each file, then remove those comments.
+- [ ] Owner fact-check of `/pomodoro-technique` and `/love-apple`. Love Apple: OED date confirmed (1578) and its review comment removed (2026-12-07). Pomodoro Technique: resolve the `[VERIFY]` notes in the HTML comment at the top of the file, then remove it.
 - [ ] Add real `publishedDate` values to the articles on launch day (enables Article structured data and visible dates).
 - [ ] Review the seven ambience theme page texts against the final recordings (Cafe: no intelligible speech; Forest: stream and birds; Library: hushed reading room), and the four music pages against their playlists.
 
@@ -74,8 +74,8 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 **Audio listening pass**
 
-- [ ] Kitchen clangs around 2:58 and 3:17; Office spikes and seam; loop seams of Office and Woodland; overall balance.
-- [ ] Re-encode Ocean and Cafe to about 128 kbps.
+- [ ] Kitchen done (2026-12-07: clangs at 2:58 and 3:17 cut, other loud moments softened ~8 dB, approved by the owner; some clutter kept on purpose). Still to listen: Office spikes and seam; the Office loop seam (Woodland's gap on the first loop fixed by preloading the next pass, confirmed by the owner in Chrome, 2026-12-07); overall balance.
+- [x] Re-encodes done 2026-12-07: Ocean 128 kbps stereo (6.7 → 2.7 MB), Office and Cafe 96 kbps mono.
 
 **Testing and deployment** (milestones 7–8)
 
@@ -188,18 +188,18 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
 
 - **Files:** `src/assets/audio/ambient/{kitchen,rain,ocean,cafe,office,woodland}.mp3`, supplied by the owner. They play in every build, so the "(dev placeholder)" and "(coming soon)" labels apply only to sounds without a file. Other files in that folder are ignored and not bundled.
 - **Kitchen** (owner decision 2026-12-03) is a new tenth ambient sound and the Love Apple theme's default (THEMES.md had none; THEMES, AUDIO and PRD are updated). The file has a ~6 s quiet intro and a ~5 s quiet stretch near the end, so it loops from 6.5 s to 6.5 s before the end (`loopStartS`/`loopEndTrimS` in `src/config/ambient-files.ts`). Its loudest moments (around 2:58 and 3:17) are about 25 dB above average; the limiter softens them, but they need a listening check. Ambient is muted by default, so first-time visitors don't hear it until they unmute. Users who never customized Love Apple's sound get Kitchen; anyone who chose another sound keeps it.
-- **Streaming loop:** recordings are never fully decoded into memory, which would take about 60–100 MB for a 3–5 minute stereo file on a phone. Each streams through an HTMLAudioElement into Web Audio. Two elements alternate, with a 3 s equal-power crossfade at the loop point. That hides MP3 encoder padding gaps and level jumps at the seam. Only the first element preloads; the second loads at its first handover, normally from the HTTP cache. Loop handovers are driven by media `timeupdate` events, which keep firing in background tabs.
-- **Loudness:** each file has a measured gain trim to −28 dBFS RMS (lowered from −22 after the first listening test) (`src/config/ambient-files.ts`), followed by a gentle limiter (−6 dB threshold) so boosted quiet files can't clip on peaks. The generated noises were lowered to the same range. The ambient volume slider uses a perceptual curve (gain = volume²), so the default 50% is about −12 dB. Re-measure with `node tools/analyze-ambient.mjs` after replacing a file. Levels are RMS-based, not perceptual, so confirm by listening.
+- **Streaming loop:** recordings are never fully decoded into memory, which would take about 60–100 MB for a 3–5 minute stereo file on a phone. Each streams through an HTMLAudioElement into Web Audio. Two elements alternate, with a 3 s equal-power crossfade at the loop point. That hides MP3 encoder padding gaps and level jumps at the seam. Only the first element preloads; the second loads at its first handover, normally from the HTTP cache. Loop handovers are driven by media `timeupdate` events, which keep firing in background tabs. Since 2026-12-07 the next player starts loading 15 s before the handover (owner heard a short gap at the end of Woodland; the file itself is seamless and the handover tested clean, so this guards against a late-loading second player).
+- **Loudness:** each file has a measured gain trim to −28 dBFS RMS (lowered from −22 after the first listening test) (`src/config/ambient-files.ts`), followed by a gentle limiter (−6 dB threshold) so boosted quiet files can't clip on peaks. The generated noises were lowered to the same range. The ambient volume slider uses a perceptual curve (gain = volume²), so the default 40% (lowered from 50% on 2026-12-07) is about −16 dB. Re-measure with `node tools/analyze-ambient.mjs` after replacing a file. Levels are RMS-based, not perceptual, so confirm by listening.
 - **Measured 2026-12-03:**
 
-  | File     | Length | Format               | Level    | Peak     | Trim     | Notes                                                                                |
-  | -------- | ------ | -------------------- | -------- | -------- | -------- | ------------------------------------------------------------------------------------ |
-  | kitchen  | 5:24   | stereo 128 kbps      | −40.8 dB | −3.0 dB  | +12.8 dB | Quiet intro/outro skipped by loop points; clatter peaks ~25 dB above average         |
-  | rain     | 3:00   | stereo 128 kbps      | −33.1 dB | −1.6 dB  | +5.1 dB  | On spec                                                                              |
-  | woodland | 2:07   | stereo ~128 kbps VBR | −43.3 dB | −21.0 dB | +15.3 dB | Shorter than the 3–5 min spec                                                        |
-  | office   | 1:41   | mono 192 kbps        | −42.9 dB | −3.4 dB  | +14.9 dB | Short. Peaks 40 dB above average (sudden sounds?) and an 8 dB level jump at the seam |
-  | ocean    | 2:47   | stereo 320 kbps      | −20.3 dB | −3.1 dB  | −7.7 dB  | 6.4 MB: re-encode to 128 kbps (about 2.6 MB)                                         |
-  | cafe     | 4:56   | mono 192 kbps        | −41.6 dB | −23.0 dB | +13.6 dB | 6.8 MB: re-encode to 96–128 kbps                                                     |
+  | File     | Length | Format               | Level    | Peak     | Trim     | Notes                                                                                                                                                                                                                                                                                                          |
+  | -------- | ------ | -------------------- | -------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | kitchen  | 5:22   | stereo ~109 kbps VBR | −44.8 dB | −10.1 dB | +13.7 dB | Quiet intro/outro skipped by loop points. Clangs at 2:58 and 3:17 cut by the owner; the remaining loud moments (0:43, 4:27, 0:55, 1:44…) softened ~8 dB by gentle compression (threshold −22 dB, 3:1), everyday level unchanged (2026-12-07). Trim kept at +13.7 (the RMS-based +16.8 is skewed by the clangs) |
+  | rain     | 3:00   | stereo 128 kbps      | −33.1 dB | −1.6 dB  | +5.1 dB  | On spec                                                                                                                                                                                                                                                                                                        |
+  | woodland | 2:07   | stereo ~128 kbps VBR | −43.3 dB | −21.0 dB | +15.3 dB | Shorter than the 3–5 min spec                                                                                                                                                                                                                                                                                  |
+  | office   | 1:41   | mono 96 kbps         | −43.3 dB | −3.9 dB  | +15.3 dB | Short. Peaks 40 dB above average (sudden sounds?) and an 8 dB level jump at the seam. Re-encoded 2026-12-07 (2.4 → 1.2 MB)                                                                                                                                                                                     |
+  | ocean    | 2:47   | stereo 128 kbps      | −20.7 dB | −3.0 dB  | −7.3 dB  | Re-encoded 2026-12-07 (6.7 → 2.7 MB)                                                                                                                                                                                                                                                                           |
+  | cafe     | 4:56   | mono 96 kbps         | −42.0 dB | −23.3 dB | +14.0 dB | Re-encoded 2026-12-07 (7.1 → 3.6 MB)                                                                                                                                                                                                                                                                           |
 
 - **Gates:** the Rain landing page's "real sound" requirement is met technically, pending the recordings' rights review.
 
@@ -247,7 +247,7 @@ Going to an article is a full page load, which always ends the old page's audio.
 
 ### Volume control on the timer (2026-12-03)
 
-The sound button stays a one-tap mute toggle (PRD: muting is a quick action). A small ambient volume slider floats above it and never shifts the layout. It appears on hover (pointer devices only), whenever the button or slider has keyboard focus (Tab moves from the button to the slider), and for 4 s after a tap on touch screens. Moving the slider while muted unmutes, as in most players. As on YouTube, dragging to 0 mutes (muted icon), muting with the button shows the slider at 0, and unmuting restores the last level you settled on, or the 50% default if that level was under 10%. Keyboard focus keeps the slider open; after a mouse or touch adjustment it hides 4 s after the last change. The slider and the Settings → Sound volume control the same global setting.
+The sound button stays a one-tap mute toggle (PRD: muting is a quick action). A small ambient volume slider floats above it and never shifts the layout. It appears on hover (pointer devices only), whenever the button or slider has keyboard focus (Tab moves from the button to the slider), and for 4 s after a tap on touch screens. Moving the slider while muted unmutes, as in most players. As on YouTube, dragging to 0 mutes (muted icon), muting with the button shows the slider at 0, and unmuting restores the last level you settled on, or the 40% default if that level was under 10%. Keyboard focus keeps the slider open; after a mouse or touch adjustment it hides 4 s after the last change. The slider and the Settings → Sound volume control the same global setting.
 
 ### Theme landing pages (2026-12-04)
 

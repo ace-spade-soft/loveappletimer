@@ -232,12 +232,13 @@ describe('music player', () => {
   });
 
   it('reports a blocked start and clears it once playing', async () => {
-    const onBlockedChange = vi.fn();
-    const { player, media } = setup(TRACKS, { onBlockedChange });
+    const onPlaybackChange = vi.fn();
+    const { player, media } = setup(TRACKS, { onPlaybackChange });
     media.blockPlay = true;
     player.play('ambient', 1);
     await vi.waitFor(() => expect(player.isBlocked).toBe(true));
-    expect(onBlockedChange).toHaveBeenLastCalledWith(true);
+    expect(onPlaybackChange).toHaveBeenCalled();
+    expect(player.isPending).toBe(true);
     media.blockPlay = false;
     player.play('ambient', 1); // retried after a gesture
     await vi.waitFor(() => expect(player.isBlocked).toBe(false));
@@ -264,5 +265,16 @@ describe('music player', () => {
     await Promise.resolve();
     player.play('ambient', 1);
     expect(media.plays).toHaveLength(1); // no await: same call stack
+  });
+
+  it('is pending while wanted but not yet playing, and not once stopped', async () => {
+    const { player, media } = setup();
+    expect(player.isPending).toBe(false);
+    player.play('ambient', 1);
+    expect(player.isPending).toBe(true); // playlist still loading
+    await vi.waitFor(() => expect(media.plays).toHaveLength(1));
+    expect(player.isPending).toBe(false);
+    player.stop();
+    expect(player.isPending).toBe(false);
   });
 });

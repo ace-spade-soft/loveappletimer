@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page, type Route } from '@playwright/test';
 
 const MIN = 60_000;
 
@@ -279,10 +280,35 @@ test.describe('sound after navigation', () => {
 });
 
 test.describe('music after navigation', () => {
+  /**
+   * Stand-in for Jamendo's audio server, which supports range requests (206):
+   * a continued song starts mid-track (#t=…), and browsers need byte ranges to
+   * seek there.
+   */
+  const AUDIO = readFileSync('src/assets/audio/ambient/library.mp3');
+  function serveAudio(route: Route) {
+    const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers()['range'] ?? '');
+    if (!range) {
+      return route.fulfill({
+        body: AUDIO,
+        headers: { 'content-type': 'audio/mpeg', 'accept-ranges': 'bytes' },
+      });
+    }
+    const start = Number(range[1]);
+    const end = range[2] ? Math.min(Number(range[2]), AUDIO.length - 1) : AUDIO.length - 1;
+    return route.fulfill({
+      status: 206,
+      body: AUDIO.subarray(start, end + 1),
+      headers: {
+        'content-type': 'audio/mpeg',
+        'accept-ranges': 'bytes',
+        'content-range': `bytes ${start}-${end}/${AUDIO.length}`,
+      },
+    });
+  }
+
   async function playMusic(page: Page) {
-    await page.route('https://*.storage.jamendo.com/**', (route) =>
-      route.fulfill({ path: 'src/assets/audio/ambient/library.mp3' }),
-    );
+    await page.route('https://*.storage.jamendo.com/**', serveAudio);
     await page.goto('/focus-timer-with-piano-music');
     await expect(page.locator('[data-action="settings"]')).toBeEnabled();
     await page.locator('[data-action="mute"]').click();
@@ -291,10 +317,7 @@ test.describe('music after navigation', () => {
     return { credit, song: await credit.locator('a').first().getAttribute('href') };
   }
 
-  test('the same song continues after an article and its Timer link', async ({
-    page,
-    browserName,
-  }) => {
+  test('the same song continues after an article and its Timer link', async ({ page }) => {
     const { credit, song } = await playMusic(page);
     await page.getByRole('link', { name: 'The Pomodoro Technique' }).first().click();
     await page.waitForURL('**/pomodoro-technique');
@@ -304,8 +327,12 @@ test.describe('music after navigation', () => {
       .click();
     await page.waitForURL('**/focus-timer-with-piano-music');
     const sound = page.locator('[data-action="mute"]');
-    if (browserName === 'firefox') await sound.click(); // Firefox waits for a gesture
+    // The browser may start it on its own, or wait for a click (only then
+    // click: a click on playing music would mute it).
+    await expect(credit.locator('a').first()).toHaveAttribute('href', song ?? '');
+    if ((await sound.getAttribute('class'))?.includes('is-waiting')) await sound.click();
     await expect(sound).not.toHaveClass(/is-waiting/);
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
     await expect(credit.locator('a').first()).toHaveAttribute('href', song ?? '');
   });
 

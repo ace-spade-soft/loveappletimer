@@ -369,6 +369,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   'love-apple',
   'privacy',
   'terms',
+  'licenses',
   '404',
 ];
 

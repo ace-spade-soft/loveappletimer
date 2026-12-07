@@ -6,17 +6,6 @@ kind: guide
 draft: false
 ---
 
-<!--
-DRAFT. Before publishing:
-- Fact-check against the sources below.
-- [VERIFY] the earliest English use of "love apple" in the OED (sources range
-  from the 1570s to 1785). The text deliberately gives no English date.
-- Add licensed historical illustrations (e.g. a 16th-century herbal woodcut),
-  with credits and alt text.
-- Then set draft: false and add publishedDate, and remove the path from
-  src/config/indexing.ts.
--->
-
 Long before it became the symbol of a famous focus method, the tomato had another name in Europe: the _love apple_. It is also the name behind Love Apple Timer. Here is how a fruit from the Americas ended up as a golden apple in Italy and an apple of love in France and England, and why its romantic name is still a bit of a mystery.
 
 ## From the Americas to Europe
@@ -33,7 +22,7 @@ In a 1554 edition of his work, Mattioli added that the fruits were "colloquially
 
 ## Apples of love
 
-At around the same time, another name was spreading. In Venice, the writer Michiel recorded that the fruits were called _poma amoris_, apples of love, "by some" [1]. In French they became _pommes d'amour_, and in English _love apples_ [1][3].
+At around the same time, another name was spreading. In Venice, the writer Michiel recorded that the fruits were called _poma amoris_, apples of love, "by some" [1]. In French they became _pommes d'amour_, and in English _love apples_ [1][3]. The Oxford English Dictionary's earliest English record of the name dates from 1578 [6].
 
 ## Why "love"?
 
@@ -66,5 +55,6 @@ We named this timer after the tomato's other name: a little reminder to give you
 3. Wiktionary, ["love apple"](https://en.wiktionary.org/wiki/love_apple), accessed December 2026.
 4. K. Annabelle Smith, "Why the Tomato Was Feared in Europe for More Than 200 Years", _Smithsonian Magazine_, [reposted by FreshPlaza](https://www.freshplaza.com/north-america/article/9019887/why-the-tomato-was-feared-in-europe-for-more-than-200-years/) (2018).
 5. Francesco Cirillo, [_The Pomodoro Technique_, version 1.3](https://internal.info.umd.edu/wp-content/uploads/2020/12/ThePomodoroTechnique_v1-3.pdf) (2006/2007).
+6. _Oxford English Dictionary_, "love apple, n.", earliest quotation 1578 (checked by the site owner, December 2026).
 
 </div>

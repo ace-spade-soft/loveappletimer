@@ -7,7 +7,8 @@ export const DEFAULT_THEME_ID = 'love-apple';
 export function defaultGlobalPreferences(): GlobalPreferences {
   return {
     ambientMuted: true,
-    ambientVolume: 0.5,
+    // 40% (owner decision 2026-12-07; was 50%): about −16 dB on the perceptual curve.
+    ambientVolume: 0.4,
     notificationVolume: 0.6,
     keepAwake: false,
     notificationEnabled: true,

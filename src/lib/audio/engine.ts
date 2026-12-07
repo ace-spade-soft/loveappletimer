@@ -88,6 +88,8 @@ export function perceptualGain(volume: number): number {
 
 /** Overlap between the end of one pass of a recording and the start of the next. */
 const LOOP_CROSSFADE_S = 3;
+/** Start loading the next pass this long before the handover, so it is ready in time. */
+const LOOP_WARMUP_S = 15;
 
 export function isAmbientAvailable(
   id: AmbientSoundId,
@@ -422,7 +424,15 @@ export class AudioEngine {
       element.addEventListener('timeupdate', () => {
         if (stopped || handingOver || index !== current) return;
         const remaining = element.duration - loopEndTrim - element.currentTime;
-        if (Number.isFinite(remaining) && remaining <= LOOP_CROSSFADE_S) handOver();
+        if (!Number.isFinite(remaining)) return;
+        // Warm up the next pass first: a player that only starts loading at the
+        // handover can leave a gap (slow device or network, dev server).
+        const next = players[1 - current]?.element;
+        if (next && remaining <= LOOP_WARMUP_S && next.preload !== 'auto') {
+          next.preload = 'auto';
+          next.load();
+        }
+        if (remaining <= LOOP_CROSSFADE_S) handOver();
       });
       // Safety net if a handover was missed: restart from the beginning.
       element.addEventListener('ended', () => {
