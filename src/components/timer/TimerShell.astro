@@ -10,6 +10,7 @@ import ResetDialog from './ResetDialog.astro';
 import SettingsDrawer from '../settings/SettingsDrawer.astro';
 import { getBackgroundSources } from '../../lib/backgrounds/images.ts';
 import { getThemeOrDefault } from '../../lib/themes/index.ts';
+import { DEFAULT_THEME_ID } from '../../config/defaults.ts';
 import { getSloganText, SLOGAN_IDS } from '../../config/slogans.ts';
 import { formatCountdown, MINUTE_MS } from '../../lib/timer/engine.ts';
 import type { PageContext } from '../../lib/state/init.ts';
@@ -20,7 +21,7 @@ export interface Props {
 }
 
 const { page } = Astro.props;
-const theme = getThemeOrDefault(page.kind === 'landing' ? page.themeId : 'love-apple');
+const theme = getThemeOrDefault(page.kind === 'landing' ? page.themeId : DEFAULT_THEME_ID);
 const focusMinutes =
   (page.kind === 'landing' ? page.preset?.focusMinutes : undefined) ?? theme.timer.focusMinutes;
 const sources = await getBackgroundSources();

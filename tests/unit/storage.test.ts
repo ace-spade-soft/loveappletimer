@@ -56,7 +56,7 @@ describe('parseState', () => {
         'do-what-you-love',
       ],
     });
-    expect(defaultState().theme).toEqual({ activeThemeId: 'love-apple', overrides: {} });
+    expect(defaultState().theme).toEqual({ activeThemeId: 'cafe', overrides: {} });
   });
 
   it('keeps a replaced slogan switched on under its new ID', () => {
@@ -97,7 +97,7 @@ describe('parseState', () => {
     };
     const { state } = parseState(JSON.stringify(raw));
     expect(state.theme).toEqual({
-      activeThemeId: 'love-apple',
+      activeThemeId: 'cafe', // invalid theme falls back to the default
       overrides: { rain: { timer: { shortBreakMinutes: 7 } } },
     });
     expect(state.global).toMatchObject({

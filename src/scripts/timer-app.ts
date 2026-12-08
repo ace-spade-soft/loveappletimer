@@ -886,7 +886,7 @@ function applyThemeSelection(themeId: string): string {
 async function showThemePage(themeId: string, mode: 'push' | 'replace' | 'restore'): Promise<void> {
   const path = mode === 'restore' ? location.pathname : routes[themeId];
   if (!path) return;
-  // "/" is Love Apple's front door: choosing Love Apple there stays home.
+  // "/" is the default theme's front door (Cafe since 2026-12-08): choosing it there stays home.
   if (mode !== 'restore' && themeId === DEFAULT_THEME_ID && location.pathname === '/') {
     history.replaceState({ themeId } satisfies ThemeHistoryState, '');
     return;
@@ -937,7 +937,7 @@ if (!(history.state as ThemeHistoryState | null)?.themeId) {
 // directly keep their own theme (initialization precedence, TDD §4).
 if (page.kind === 'home') {
   const saved = store.get().theme.activeThemeId;
-  // Love Apple (also every first visit) stays on the homepage.
+  // The default theme (also every first visit) stays on the homepage.
   if (saved !== DEFAULT_THEME_ID && routes[saved]) void showThemePage(saved, 'replace');
 }
 

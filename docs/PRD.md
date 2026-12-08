@@ -14,7 +14,7 @@ Designed for students, developers, writers, remote workers and anyone seeking di
 
 ## 3. Pages and navigation
 
-- `/`: full-viewport timer; restore last selected theme on return, Love Apple on first visit.
+- `/`: full-viewport timer; restore last selected theme on return, Cafe on first visit (owner decision 2026-12-08; previously Love Apple).
 - `/pomodoro-technique`: educational guide, accessible through the bottom-right tomato icon.
 - `/love-apple`: historical brand story, accessible through the top-left logo.
 - Theme landing pages: functional timer with a route-specific initial theme and useful supporting content below the first viewport; see SEO.md.

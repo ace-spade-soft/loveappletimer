@@ -119,18 +119,16 @@ test.describe('audio', () => {
     await expect.poll(async () => ambientVoices(await starts(page)).length).toBe(1);
   });
 
-  test('Love Apple defaults to the Kitchen recording, streamed only after unmuting', async ({
-    page,
-  }) => {
-    const kitchen: string[] = [];
+  test('the default theme (Cafe) streams its recording only after unmuting', async ({ page }) => {
+    const cafe: string[] = [];
     page.on('request', (r) => {
-      if (/\/kitchen\.[^/]*\.mp3/.test(r.url())) kitchen.push(r.url());
+      if (/\/cafe\.[^/]*\.mp3/.test(r.url())) cafe.push(r.url());
     });
     await open(page);
     await page.waitForTimeout(300);
-    expect(kitchen).toEqual([]);
+    expect(cafe).toEqual([]);
     await page.getByRole('button', { name: 'Mute ambient sound' }).click();
-    await expect.poll(() => kitchen.length).toBeGreaterThan(0);
+    await expect.poll(() => cafe.length).toBeGreaterThan(0);
   });
 
   test('recordings stream only after unmuting, and loop through two players', async ({ page }) => {

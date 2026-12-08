@@ -33,9 +33,9 @@ function withTimer(
 }
 
 describe('initializeState', () => {
-  it('first visit: Love Apple, idle standard Pomodoro, first slogan', () => {
+  it('first visit: the default theme (Cafe), idle standard Pomodoro, first slogan', () => {
     const { state } = initializeState(defaultState(), { kind: 'home' }, T0);
-    expect(state.theme.activeThemeId).toBe('love-apple');
+    expect(state.theme.activeThemeId).toBe('cafe');
     expect(state.timer).toMatchObject({
       status: 'idle',
       sessionType: 'focus',
@@ -111,9 +111,9 @@ describe('initializeState', () => {
     expect(state.timer).toEqual(timer);
   });
 
-  it('falls back to Love Apple for an unknown route theme', () => {
+  it('falls back to the default theme for an unknown route theme', () => {
     const { state } = initializeState(defaultState(), { kind: 'landing', themeId: 'gone' }, T0);
-    expect(state.theme.activeThemeId).toBe('love-apple');
+    expect(state.theme.activeThemeId).toBe('cafe');
   });
 });
 

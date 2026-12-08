@@ -69,8 +69,8 @@ describe('theme registry', () => {
     }).toThrow();
   });
 
-  it('falls back to Love Apple for unknown IDs and maps legacy classic', () => {
-    expect(getThemeOrDefault('nope').id).toBe('love-apple');
+  it('falls back to the default theme (Cafe) for unknown IDs and maps legacy classic', () => {
+    expect(getThemeOrDefault('nope').id).toBe('cafe');
     expect(getThemeOrDefault('classic').id).toBe('love-apple');
   });
 

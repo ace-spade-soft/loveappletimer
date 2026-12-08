@@ -2,7 +2,7 @@
 Version 2.0 · 2026-12-02
 
 ## Registry defaults
-All themes have four focus sessions per cycle. IDs are stable; theme display name is `Love Apple` (capitalized by owner decision 2026-12-04; the logo wordmark stays lowercase `love apple`); internal ID `love-apple` replaces `classic`. Default first visit: love-apple. Colors and overlay values are design starting points subject to contrast QA.
+All themes have four focus sessions per cycle. IDs are stable; theme display name is `Love Apple` (capitalized by owner decision 2026-12-04; the logo wordmark stays lowercase `love apple`); internal ID `love-apple` replaces `classic`. Default first visit: cafe (owner decision 2026-12-08; previously love-apple). Colors and overlay values are design starting points subject to contrast QA.
 
 | ID / name | Identity | Clock font | Foreground | Overlay | Ambient | Notification | Focus/short/long | Panel |
 |---|---|---|---|---|---|---|---|---|

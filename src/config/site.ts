@@ -21,15 +21,16 @@ export const SITE = {
     name: 'Love Apple Timer',
   },
   /**
-   * 1200x630 social card cropped from the Love Apple background. Interim until a
-   * dedicated card is designed (see docs/ASSET-LICENSES.md).
+   * 1200x630 social card for the homepage and pages without their own image,
+   * cropped from the default theme's background (Cafe since 2026-12-08), so it
+   * matches what "/" shows. Theme pages use cards cropped from their own image.
    */
   defaultSocialImage: {
     src: '/social/love-apple-timer.jpg',
     width: 1200,
     height: 630,
     type: 'image/jpeg',
-    alt: 'Love Apple Timer: a sunlit Italian kitchen with blue-and-white tiles, a pot on the stove, a tomato kitchen timer and sliced tomatoes.',
+    alt: 'Love Apple Timer: a cappuccino and croissant on a cafe table by an open window looking onto a sunny Italian piazza with a fountain.',
   },
 } as const;
 

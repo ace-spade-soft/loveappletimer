@@ -347,7 +347,7 @@ test.describe('settings and themes', () => {
     await open(page);
     await openSettings(page);
     await expect(page.locator('input[name="theme"]')).toHaveCount(12);
-    await expect(page.locator('input[name="theme"][value="love-apple"]')).toBeChecked();
+    await expect(page.locator('input[name="theme"][value="cafe"]')).toBeChecked();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Make it yours.' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
@@ -403,13 +403,25 @@ test.describe('settings and themes', () => {
     await expect(page.locator('#page-heading')).toHaveText('Focus Timer with Kitchen Sounds');
   });
 
-  test('choosing Love Apple on the homepage stays on the homepage', async ({ page }) => {
+  test('choosing the default theme (Cafe) on the homepage stays on the homepage', async ({
+    page,
+  }) => {
     await open(page);
     await openSettings(page);
-    await page.locator('[data-theme-card="love-apple"]').click();
+    await page.locator('[data-theme-card="cafe"]').click();
     await page.waitForTimeout(300);
     expect(new URL(page.url()).pathname).toBe('/');
     await expect(page.locator('#page-heading')).toHaveText('Free Online Focus Timer');
+  });
+
+  test('Love Apple is a regular theme now: choosing it opens its Kitchen page', async ({
+    page,
+  }) => {
+    await open(page);
+    await openSettings(page);
+    await page.locator('[data-theme-card="love-apple"]').click();
+    await page.waitForURL('**/focus-timer-with-kitchen-sounds');
+    await expect(page.locator('#page-heading')).toHaveText('Focus Timer with Kitchen Sounds');
   });
 
   test('Back and Forward return to the previous theme and page', async ({ page }) => {
@@ -429,7 +441,7 @@ test.describe('settings and themes', () => {
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'love-apple');
+    await expect(page.locator('[data-timer-app]')).toHaveAttribute('data-theme', 'cafe');
     await expect(page.locator('#page-heading')).toHaveText('Free Online Focus Timer');
 
     await page.goForward();
@@ -450,7 +462,7 @@ test.describe('settings and themes', () => {
     await expect(page).toHaveTitle(/Deep Work Timer/);
   });
 
-  test('Love Apple and first visits stay on the homepage', async ({ page }) => {
+  test('the default theme and first visits stay on the homepage', async ({ page }) => {
     await open(page);
     await page.waitForTimeout(500);
     expect(new URL(page.url()).pathname).toBe('/');
@@ -518,10 +530,10 @@ test.describe('settings and themes', () => {
     await openSettings(page);
     await page.locator('details[data-section="timing"] summary').click();
     await page.getByRole('button', { name: 'Increase short break' }).click();
-    const name = page.locator('[data-theme-card="love-apple"] [data-card-name]');
-    await expect(name).toHaveText('Custom Love Apple');
+    const name = page.locator('[data-theme-card="cafe"] [data-card-name]');
+    await expect(name).toHaveText('Custom Cafe');
     await page.getByRole('button', { name: 'Decrease short break' }).click();
-    await expect(name).toHaveText('Love Apple');
+    await expect(name).toHaveText('Cafe');
   });
 
   test('global preferences do not rename themes; slogans can be hidden', async ({ page }) => {
@@ -636,7 +648,7 @@ test.describe('reload without theme flash', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-restoring');
     await expect(page.locator('.bg-layer.is-active')).toHaveAttribute(
       'data-background-id',
-      'love-apple-kitchen',
+      'cafe-piazza',
     );
   });
 });

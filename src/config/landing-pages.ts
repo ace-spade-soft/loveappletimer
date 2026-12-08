@@ -11,7 +11,7 @@ import type { TimerLandingPage } from '../types/landing-page.ts';
  */
 export const LANDING_PAGES: readonly TimerLandingPage[] = [
   {
-    // Love Apple's own page (owner decision 2026-12-07); the homepage stays its front door.
+    // Love Apple's own page (owner decision 2026-12-07).
     slug: 'focus-timer-with-kitchen-sounds',
     themeId: 'love-apple',
     seo: {
@@ -383,8 +383,8 @@ export function getPublishedLandingPages(): TimerLandingPage[] {
  * absent (the URL stays as it is).
  */
 export function themeRoutes(includeDrafts: boolean): Record<string, string> {
-  // Love Apple has its own page too (owner decision 2026-12-07), but stays the
-  // homepage's theme: see the "/" exceptions in timer-app.ts.
+  // Every theme has a page; the default theme (Cafe) also keeps "/" as its
+  // front door: see the "/" exceptions in timer-app.ts.
   const routes: Record<string, string> = {};
   for (const page of getBuildableLandingPages(includeDrafts)) {
     routes[page.themeId] ??= `/${page.slug}`;

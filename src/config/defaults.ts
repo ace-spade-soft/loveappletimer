@@ -1,7 +1,11 @@
 import type { GlobalPreferences } from '../types/theme.ts';
 import { SLOGAN_IDS } from './slogans.ts';
 
-export const DEFAULT_THEME_ID = 'love-apple';
+/**
+ * Theme for first visits, and the theme "/" stays on (owner decision
+ * 2026-12-08: Cafe; previously Love Apple, which now has its Kitchen page).
+ */
+export const DEFAULT_THEME_ID = 'cafe';
 
 /** Global defaults (docs/TDD.md §3). keepAwake false is a proposed default. */
 export function defaultGlobalPreferences(): GlobalPreferences {
