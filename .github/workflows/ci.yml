@@ -25,6 +25,14 @@ jobs:
       - run: npm run build
       - run: npm run test:seo
       - run: npx playwright install --with-deps chromium firefox webkit
+      # Runners have no sound device; without one Firefox's AudioContext never
+      # runs and the audio tests fail. A PulseAudio null sink stands in for it.
+      - name: Virtual audio device
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ci_null
+          pactl set-default-sink ci_null
       - run: npm run test:e2e
       - name: Lighthouse CI
         run: npm run lhci
