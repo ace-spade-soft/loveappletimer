@@ -81,7 +81,7 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 - [ ] Real devices: Android Chrome, iPhone Safari, desktop Safari/Chrome/Firefox; zoom, landscape, background-tab chimes, home-screen install.
 - [ ] Push to GitHub so CI runs (including WebKit); consider Git LFS for media first.
-- [ ] Deploy (Cloudflare Pages proposed), set up www→apex and HTTPS redirects, verify headers and enforce the CSP, add HSTS, then Search Console and Bing Webmaster Tools with the sitemap.
+- [ ] Deploy to Cloudflare Pages (owner decision 2026-12-08), set up www→apex and HTTPS redirects, verify headers and enforce the CSP, add HSTS, then Search Console and Bing Webmaster Tools with the sitemap.
 
 ## Implementation notes and deviations
 

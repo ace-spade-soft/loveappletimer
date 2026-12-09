@@ -4,7 +4,7 @@ Version 2.0 · 2026-12-02 · MVP specification
 
 ## 1. Architecture
 
-Astro static output, strict TypeScript, native CSS and browser APIs. No React/Vue, backend, database, authentication or client router. Deploy static dist/ to a CDN (Cloudflare Pages proposed). Use npm lockfile, pinned supported Node version, Astro check, ESLint, Prettier, Vitest, Playwright, axe-core and Lighthouse CI. Select compatible stable versions during implementation. Static HTML must contain all SEO content and metadata; JS enhances timer functionality.
+Astro static output, strict TypeScript, native CSS and browser APIs. No React/Vue, backend, database, authentication or client router. Deploy static dist/ to a CDN: Cloudflare Pages (owner decision 2026-12-08; free plan, no bandwidth charge; Netlify considered). Use npm lockfile, pinned supported Node version, Astro check, ESLint, Prettier, Vitest, Playwright, axe-core and Lighthouse CI. Select compatible stable versions during implementation. Static HTML must contain all SEO content and metadata; JS enhances timer functionality.
 
 ## 2. Repository structure
 
