@@ -272,7 +272,8 @@ test.describe('timer', () => {
     await expect(slider).toHaveValue('0');
   });
 
-  test('after a mouse adjustment the slider hides again', async ({ page }) => {
+  test('after a mouse adjustment the slider hides again', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Phones have no hover; the slider is revealed by a tap');
     await open(page);
     await page.getByRole('button', { name: 'Mute ambient sound' }).hover();
     const slider = page.locator('[data-volume-slider]');
@@ -551,7 +552,9 @@ test.describe('settings and themes', () => {
 
   test('closes on a backdrop click but not when a drag ends outside the panel', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, 'The drawer is full width on phones: no backdrop to click');
     await open(page);
     await openSettings(page);
     const dialog = page.getByRole('dialog', { name: 'Make it yours.' });

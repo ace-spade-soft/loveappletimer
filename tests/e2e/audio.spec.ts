@@ -154,6 +154,25 @@ test.describe('audio', () => {
     await page.getByRole('button', { name: 'Preview alerts' }).click();
     await expect.poll(async () => (await starts(page)).filter((s) => !s.loop).length).toBe(2);
   });
+
+  test('alert preview plays when the same click is still starting the audio', async ({ page }) => {
+    // The context is not running yet when the click handler runs, as on slow
+    // devices (and Firefox on CI's virtual sound device).
+    await page.addInitScript(() => {
+      const Original = window.AudioContext;
+      window.AudioContext = class extends Original {
+        constructor(options?: AudioContextOptions) {
+          super(options);
+          void super.suspend();
+        }
+      };
+    });
+    await open(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('details[data-section="sound"] summary').click();
+    await page.getByRole('button', { name: 'Preview alerts' }).click();
+    await expect.poll(async () => (await starts(page)).filter((s) => !s.loop).length).toBe(2);
+  });
 });
 
 test.describe('browser features', () => {
@@ -221,9 +240,9 @@ test.describe('sound after navigation', () => {
       .click();
     await page.waitForURL((url) => !url.pathname.startsWith('/pomodoro-technique'));
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
-    if (browserName === 'firefox') {
-      // Firefox blocks sound on the new page: the button waits, and one click
-      // resumes it (without muting).
+    if (browserName !== 'chromium') {
+      // Firefox and WebKit (Safari) block sound on the new page: the button
+      // waits, and one click resumes it (without muting).
       await expect(sound).toHaveClass(/is-waiting/);
       await sound.click();
     }
@@ -326,9 +345,14 @@ test.describe('music after navigation', () => {
     await page.waitForURL('**/focus-timer-with-piano-music');
     const sound = page.locator('[data-action="mute"]');
     // The browser may start it on its own, or wait for a click (only then
-    // click: a click on playing music would mute it).
+    // click: a click on playing music would mute it). Give it time to start
+    // first: checking once raced with an auto-start that came a moment later.
     await expect(credit.locator('a').first()).toHaveAttribute('href', song ?? '');
-    if ((await sound.getAttribute('class'))?.includes('is-waiting')) await sound.click();
+    const started = await expect(sound)
+      .not.toHaveClass(/is-waiting/, { timeout: 2000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!started) await sound.click();
     await expect(sound).not.toHaveClass(/is-waiting/);
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
     await expect(credit.locator('a').first()).toHaveAttribute('href', song ?? '');

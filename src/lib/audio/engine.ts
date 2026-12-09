@@ -597,18 +597,36 @@ export class AudioEngine {
   previewAlerts(family: NotificationSoundId, volume: number): void {
     const urls = this.options.alertUrls[family];
     this.stopPreviews();
-    if (!urls || !this.isUnlocked) return;
+    if (!urls || !this.ctx) return;
     void Promise.all([
+      this.whenRunningSoon(),
       this.loadAlert(urls['focus-complete']),
       this.loadAlert(urls['break-complete']),
-    ]).then(([first, second]) => {
+    ]).then(([running, first, second]) => {
       const ctx = this.ctx;
-      if (!ctx || !first || !second) return;
+      if (!running || !ctx || !first || !second) return;
       const start = ctx.currentTime + 0.05;
       const a = this.startAlert(first, volume, start);
       const b = this.startAlert(second, volume, start + first.duration + 0.4);
       this.previewSources = [a, b].filter((s): s is AudioBufferSourceNode => s !== null);
     });
+  }
+
+  /**
+   * True once the context runs. The click that unlocks audio only starts the
+   * switch to running, which can take a moment (slow devices, some Firefox
+   * setups), so a preview from that same click waits for it. A context the
+   * browser keeps blocked and only allows much later doesn't play it then.
+   */
+  private whenRunningSoon(): Promise<boolean> {
+    const ctx = this.ctx;
+    if (!ctx) return Promise.resolve(false);
+    if (ctx.state === 'running') return Promise.resolve(true);
+    const started = performance.now();
+    return ctx.resume().then(
+      () => ctx.state === 'running' && performance.now() - started < 2000,
+      () => false,
+    );
   }
 
   /** Temporarily replaces ambient with a sample; previous playback resumes afterwards. */
@@ -619,7 +637,8 @@ export class AudioEngine {
       this.options.placeholdersEnabled,
       this.options.recordings,
     );
-    if (!this.isUnlocked || id === 'none' || !available) return;
+    // Starts with the context if this same click is still switching it on.
+    if (!this.ctx || id === 'none' || !available) return;
     const timer = window.setTimeout(() => this.stopAmbientPreview(), AMBIENT_PREVIEW_MS);
     this.ambientPreview = { id, timer };
     this.applyAmbient();
