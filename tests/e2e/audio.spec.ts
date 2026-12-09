@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 
 const MIN = 60_000;
 
@@ -42,6 +42,22 @@ async function open(page: Page) {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Settings' })).toBeEnabled();
   await page.clock.pauseAt(new Date('2026-12-02T09:01:00Z'));
+}
+
+/**
+ * After a navigation the browser may start sound again on its own, sometimes a
+ * moment later, or the button waits for a click. Click only if it is still
+ * waiting after a grace period: a click on playing sound would mute it, and a
+ * single check raced with a late auto-start (seen in Chromium and WebKit).
+ */
+async function clickIfStillWaiting(sound: Locator, beforeClick?: () => Promise<void>) {
+  const started = await expect(sound)
+    .not.toHaveClass(/is-waiting/, { timeout: 2000 })
+    .then(() => true)
+    .catch(() => false);
+  if (started) return;
+  await beforeClick?.();
+  await sound.click();
 }
 
 const button = (page: Page, name: string) =>
@@ -344,15 +360,8 @@ test.describe('music after navigation', () => {
       .click();
     await page.waitForURL('**/focus-timer-with-piano-music');
     const sound = page.locator('[data-action="mute"]');
-    // The browser may start it on its own, or wait for a click (only then
-    // click: a click on playing music would mute it). Give it time to start
-    // first: checking once raced with an auto-start that came a moment later.
     await expect(credit.locator('a').first()).toHaveAttribute('href', song ?? '');
-    const started = await expect(sound)
-      .not.toHaveClass(/is-waiting/, { timeout: 2000 })
-      .then(() => true)
-      .catch(() => false);
-    if (!started) await sound.click();
+    await clickIfStillWaiting(sound);
     await expect(sound).not.toHaveClass(/is-waiting/);
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
     await expect(credit.locator('a').first()).toHaveAttribute('href', song ?? '');
@@ -449,11 +458,10 @@ test.describe('music after navigation', () => {
     await page.goBack();
     const sound = page.locator('[data-action="mute"]');
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
-    // Either the browser let it play again, or the button waits for a click.
-    if ((await sound.getAttribute('class'))?.includes('is-waiting')) {
+    // Either the browser lets it play again, or the button waits for a click.
+    await clickIfStillWaiting(sound, async () => {
       await expect(sound).toHaveAttribute('data-tooltip', 'Resume sound');
-      await sound.click();
-    }
+    });
     await expect(sound).not.toHaveClass(/is-waiting/);
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
     await expect(credit.locator('a').first()).toHaveAttribute('href', song ?? '');
