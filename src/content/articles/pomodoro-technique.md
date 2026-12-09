@@ -4,13 +4,8 @@ description: 'Where the Pomodoro Technique® comes from, how a pomodoro works st
 heading: 'The Pomodoro Technique®'
 kind: guide
 draft: false
+publishedDate: 2026-12-08
 ---
-
-<!--
-DRAFT. Facts are sourced below. Before publishing: editorial review and a
-fact-check against the linked sources, then set draft: false and add
-publishedDate (and remove this path from src/config/indexing.ts).
--->
 
 The Pomodoro Technique® is a simple way to work in focused intervals with regular breaks. You pick a task, set a timer for 25 minutes, work on that one task until the timer rings, and then rest for a few minutes. Each 25-minute interval is called a _pomodoro_.
 

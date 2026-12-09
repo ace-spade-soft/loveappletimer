@@ -6,26 +6,7 @@ kind: legal
 draft: false
 ---
 
-<!--
-DRAFT FOR LEGAL REVIEW. Not published (noindex, excluded from the sitemap).
-FOLLOW-UP before publishing:
-- Operator is listed as "loveappletimer.com", Washington State, USA, with no
-  street address (owner decision 2026-12-02). Confirm the legal entity name.
-- Contact email is an interim address; replace with the domain alias when set up.
-- Confirm the email retention statement.
-- Confirm the analytics decision. This draft states that there is none; if
-  analytics are added, update "What we do not collect" and add a section.
-- Music from Jamendo (owner decision 2026-12-04): confirm the wording of the
-  "Music from Jamendo" section with legal review. Operator verified as Jamendo
-  S.A., Luxembourg (its privacy policy, 2026-12-04); confirm the privacy policy
-  link is the right one for listeners (it is on licensing.jamendo.com).
-- The hosting provider is intentionally not named (owner preference); only the
-  generic "Technical data" note remains. Confirm with legal review, especially
-  if EU/UK visitors are in scope (GDPR asks for categories of recipients).
-- Have a qualified lawyer review the rights section.
--->
-
-**Effective date:** December 3, 2026
+**Effective date:** December 8, 2026
 
 Love Apple Timer ("we", "us") is a free online focus timer at loveappletimer.com, operated by loveappletimer.com, based in Washington State, USA. This policy explains what information the site uses and why. The short version: there are no accounts and no cookies, and your settings stay in your own browser.
 
@@ -44,7 +25,7 @@ This information is created and stored on your device. It is not sent to us, and
 
 - **No accounts:** there is no sign-up, login or profile.
 - **No cookies:** the site does not set cookies.
-- **No analytics or tracking:** the site does not use analytics, advertising or tracking tools, and it does not load third-party scripts. <!-- REVIEW if analytics are added. -->
+- **No analytics or tracking:** the site does not use analytics, advertising or tracking tools, and it does not load third-party scripts.
 - **No third-party resources by default:** fonts, images and sounds are served from our own website, so loading them does not tell another company that you visited. The one exception is music, which you can choose to play (see below).
 
 ## Technical data
@@ -65,11 +46,11 @@ You are in control of what is saved on your device. To remove it, clear this sit
 
 ## Your rights
 
-Depending on where you live, you may have rights over personal information, such as access, correction or deletion. Because the site does not collect personal information beyond the technical data needed to deliver it and any emails you send, most requests can be met by clearing your browser data or by contacting us. [FOLLOW-UP: CONFIRM RIGHTS WORDING WITH LEGAL REVIEW]
+Depending on where you live, you may have rights over personal information, such as access, correction or deletion. Because the site does not collect personal information beyond the technical data needed to deliver it and any emails you send, most requests can be met by clearing your browser data or by contacting us.
 
 ## Children
 
-The site does not knowingly collect personal information from children. [CONFIRM AGE STATEMENT WITH LEGAL REVIEW]
+The site does not knowingly collect personal information from children.
 
 ## Changes to this policy
 

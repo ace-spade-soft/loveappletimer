@@ -62,14 +62,14 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 **Content**
 
-- [ ] Owner fact-check of `/pomodoro-technique` and `/love-apple`. Love Apple: OED date confirmed (1578) and its review comment removed (2026-12-07). Pomodoro Technique: resolve the `[VERIFY]` notes in the HTML comment at the top of the file, then remove it.
-- [ ] Add real `publishedDate` values to the articles on launch day (enables Article structured data and visible dates).
+- [x] Owner fact-check of `/pomodoro-technique` and `/love-apple`. Love Apple: OED date confirmed (1578) and its review comment removed (2026-12-07). Pomodoro Technique: no `[VERIFY]` notes left; signed off by the owner with the release and its draft comment removed (2026-12-08).
+- [x] Launch day 2026-12-08: `publishedDate` set on both articles (Article structured data and visible dates), and the Privacy and Terms effective dates moved to December 8, 2026.
 - [ ] Review the seven ambience theme page texts against the final recordings (Cafe: no intelligible speech; Forest: stream and birds; Library: hushed reading room), and the four music pages against their playlists.
 
 **Legal**
 
-- [ ] Lawyer review of `/privacy` and `/terms`. Replace every visible `[FOLLOW-UP …]` placeholder and remove the review comments.
-- [ ] Confirm the operator name ("loveappletimer.com", Washington State) and switch the contact address to a domain alias.
+- [x] Review of `/privacy` and `/terms`: reviewed by the owner on 2026-12-08; every `[FOLLOW-UP …]` placeholder and review comment removed. A lawyer's review remains optional.
+- [ ] Switch the contact address to a domain alias (operator name "loveappletimer.com", Washington State, accepted with the owner's review on 2026-12-08).
 - [ ] Confirm the analytics decision (currently "none").
 
 **Audio listening pass**
@@ -156,13 +156,13 @@ Code: registries in [src/config/](src/config/); pure logic in [src/lib/themes](s
 Originally drafted with `noindex`; since 2026-12-04 all of these pages are published in the build (see the pre-launch checklist).
 
 - **Articles** (`src/content/articles/`): the Pomodoro Technique guide and the Love Apple story are full articles with numbered sources. The facts were researched on 2026-12-02 from primary or peer-reviewed sources where possible: Cirillo's own 2006/2007 text, the publisher's page, van Andel et al. 2022 (_PeerJ_) and the cited studies. They avoid claims that common web copy gets wrong or that sources don't support: no "1987" or "in Rome" for Cirillo, Mattioli's 1544 first mention versus his 1554 "pomi d'oro", every "why love?" theory presented as unproven, the pewter story called unproven, and research on benefits presented as modest and mixed. Remaining `[VERIFY]` items are listed in HTML comments at the top of each file. The Pomodoro guide includes an original SVG cycle diagram (`src/assets/editorial/pomodoro-cycle.svg`) and a visible FAQ (no FAQ schema). The Love Apple story still needs a licensed historical illustration.
-- **Legal** (`privacy.md`, `terms.md`): written from what the code actually stores and sends, pending legal review. Owner decisions on 2026-12-02, all flagged for follow-up in each file's review comment:
+- **Legal** (`privacy.md`, `terms.md`): written from what the code actually stores and sends; reviewed by the owner on 2026-12-08, when the follow-up placeholders and review comments were removed. Owner decisions on 2026-12-02, originally flagged for follow-up in each file's review comment:
   - The operator is listed as "loveappletimer.com", Washington State, USA, with no street address.
   - Governing law is the State of Washington.
   - The interim contact address is `ace.spades.studios@gmail.com` (set in `src/config/site.ts`; replace with a domain alias later).
   - The hosting provider is not named; a generic "Technical data" note says servers receive IP addresses to deliver pages.
   - Analytics are stated as "none" and flagged for update if that changes.
-  - Effective date: December 3, 2026. The lawyer's review is still open. The trademark wording follows Cirillo's official sites.
+  - Effective date: December 8, 2026 (launch day; drafted with December 3). The trademark wording follows Cirillo's official sites.
   - The contact email was removed from the JSON-LD publisher node; it is optional there and mostly attracts scrapers. It still appears in the visible Contact links.
 - **Homepage** below-the-fold copy now covers how to start, the standard cycle and customization (CONTENT.md brief).
 - **Landing routes:** copy lives in a `landingPages` content collection; the typed registry holds SEO metadata and the `published` flag. Build-time validation covers slugs, reserved routes, themes, presets, related links and content references. The `published` flag remains for future pages (unpublished entries render only in `astro dev`, with a draft banner and `noindex`); all eleven theme pages are published (see "Theme landing pages" below).

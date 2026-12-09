@@ -4,6 +4,7 @@ description: 'How the tomato reached Europe, became the golden apple of Italy an
 heading: 'The Story of the Love Apple'
 kind: guide
 draft: false
+publishedDate: 2026-12-08
 ---
 
 Long before it became the symbol of a famous focus method, the tomato had another name in Europe: the _love apple_. It is also the name behind Love Apple Timer. Here is how a fruit from the Americas ended up as a golden apple in Italy and an apple of love in France and England, and why its romantic name is still a bit of a mystery.
