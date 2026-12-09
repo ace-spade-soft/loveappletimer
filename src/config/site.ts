@@ -5,9 +5,8 @@ export const SITE = {
   wordmark: 'love apple',
   lang: 'en',
   locale: 'en_US',
-  // FOLLOW-UP: interim contact address (owner decision 2026-12-02). Replace with
-  // a domain alias (e.g. hello@loveappletimer.com) once configured.
-  contactEmail: 'ace.spades.studios@gmail.com',
+  // Contact address (owner decision 2026-12-08; replaced the interim Gmail address).
+  contactEmail: 'ace@spade-soft.com',
   /** Default email subjects per page (owner decision 2026-12-06). */
   emailSubjects: {
     contact: 'Love Apple contact',

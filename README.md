@@ -69,7 +69,7 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 **Legal**
 
 - [x] Review of `/privacy` and `/terms`: reviewed by the owner on 2026-12-08; every `[FOLLOW-UP …]` placeholder and review comment removed. A lawyer's review remains optional.
-- [ ] Switch the contact address to a domain alias (operator name "loveappletimer.com", Washington State, accepted with the owner's review on 2026-12-08).
+- [x] Contact address `ace@spade-soft.com` (owner decision 2026-12-08, instead of a loveappletimer.com alias); operator name "loveappletimer.com", Washington State, accepted with the owner's review on 2026-12-08.
 - [ ] Confirm the analytics decision (currently "none").
 
 **Audio listening pass**
@@ -159,7 +159,7 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
 - **Legal** (`privacy.md`, `terms.md`): written from what the code actually stores and sends; reviewed by the owner on 2026-12-08, when the follow-up placeholders and review comments were removed. Owner decisions on 2026-12-02, originally flagged for follow-up in each file's review comment:
   - The operator is listed as "loveappletimer.com", Washington State, USA, with no street address.
   - Governing law is the State of Washington.
-  - The interim contact address is `ace.spades.studios@gmail.com` (set in `src/config/site.ts`; replace with a domain alias later).
+  - The contact address is `ace@spade-soft.com` (set in `src/config/site.ts`; owner decision 2026-12-08, replacing the interim Gmail address).
   - The hosting provider is not named; a generic "Technical data" note says servers receive IP addresses to deliver pages.
   - Analytics are stated as "none" and flagged for update if that changes.
   - Effective date: December 8, 2026 (launch day; drafted with December 3). The trademark wording follows Cirillo's official sites.
