@@ -1,5 +1,5 @@
 ---
-title: 'Privacy Policy | LoveAppleTimer'
+title: 'Privacy Policy | Love Apple Timer'
 description: 'How Love Apple Timer handles your data: no accounts, no cookies, settings kept in your own browser.'
 heading: 'Privacy Policy'
 kind: legal

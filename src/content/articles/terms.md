@@ -1,5 +1,5 @@
 ---
-title: 'Terms of Service | LoveAppleTimer'
+title: 'Terms of Service | Love Apple Timer'
 description: 'The terms for using Love Apple Timer, a free online focus timer.'
 heading: 'Terms of Service'
 kind: legal

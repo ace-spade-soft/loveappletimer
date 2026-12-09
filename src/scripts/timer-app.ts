@@ -433,7 +433,7 @@ function renderCountdown(remainingMs: number, timer: TimerState): void {
   document.title =
     timer.status === 'idle'
       ? baseTitle
-      : `${text} · ${SESSION_LABELS[timer.sessionType]} | LoveAppleTimer`;
+      : `${text} · ${SESSION_LABELS[timer.sessionType]} | Love Apple Timer`;
 }
 
 function renderTimer(timer: TimerState): void {

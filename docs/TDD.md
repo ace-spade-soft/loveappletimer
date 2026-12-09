@@ -1,4 +1,4 @@
-# LoveAppleTimer — Technical Design Document
+# Love Apple Timer — Technical Design Document
 
 Version 2.0 · 2026-12-02 · MVP specification
 

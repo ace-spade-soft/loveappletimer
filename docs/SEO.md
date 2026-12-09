@@ -1,4 +1,4 @@
-# LoveAppleTimer — SEO Strategy
+# Love Apple Timer — SEO Strategy
 
 Version 2.0 · Theme-first revision · Draft
 
@@ -45,10 +45,10 @@ One shared Astro timer implementation; typed landing registry references theme a
 
 | Page | Proposed title | H1 |
 |---|---|---|
-| Home | Free Online Focus Timer \| LoveAppleTimer | Free Online Focus Timer |
-| Rain | Focus Timer with Rain Sounds \| LoveAppleTimer | Focus Timer with Rain Sounds |
-| Ocean | Focus Timer with Ocean Sounds \| LoveAppleTimer | Focus Timer with Ocean Sounds |
-| Cafe | Focus Timer with Cafe Sounds \| LoveAppleTimer | Focus Timer with Cafe Sounds |
+| Home | Free Online Focus Timer \| Love Apple Timer | Free Online Focus Timer |
+| Rain | Focus Timer with Rain Sounds \| Love Apple Timer | Focus Timer with Rain Sounds |
+| Ocean | Focus Timer with Ocean Sounds \| Love Apple Timer | Focus Timer with Ocean Sounds |
+| Cafe | Focus Timer with Cafe Sounds \| Love Apple Timer | Focus Timer with Cafe Sounds |
 | Technique | What Is the Pomodoro Technique? A Complete Guide | The Pomodoro Technique |
 | Love Apple | Why Is a Tomato Called a Love Apple? | The Story of the Love Apple |
 

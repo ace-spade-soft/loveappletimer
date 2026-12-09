@@ -1,4 +1,4 @@
-# LoveAppleTimer — Product Requirements Document
+# Love Apple Timer — Product Requirements Document
 
 Version 2.0 · 2026-12-02 · MVP specification
 
@@ -6,7 +6,7 @@ Domain: https://loveappletimer.com
 
 ## 1. Vision
 
-Fall in love with focus. LoveAppleTimer is a free, immersive, browser-based Pomodoro timer. Its distinguishing feature is a collection of curated focus environments that combine photography, clock typography, ambient audio and timer rhythms. Choose an atmosphere, make it yours, and start focusing. No registration, onboarding, dashboard or task management.
+Fall in love with focus. Love Apple Timer is a free, immersive, browser-based Pomodoro timer. Its distinguishing feature is a collection of curated focus environments that combine photography, clock typography, ambient audio and timer rhythms. Choose an atmosphere, make it yours, and start focusing. No registration, onboarding, dashboard or task management.
 
 ## 2. Experience and audience
 

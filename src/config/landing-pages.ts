@@ -15,7 +15,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-kitchen-sounds',
     themeId: 'love-apple',
     seo: {
-      title: 'Focus Timer with Kitchen Sounds | LoveAppleTimer',
+      title: 'Focus Timer with Kitchen Sounds | Love Apple Timer',
       description:
         'Focus in a sunlit Italian kitchen with a free online focus timer and the gentle sounds of a simmering pot. Customize every interval.',
       heading: 'Focus Timer with Kitchen Sounds',
@@ -44,7 +44,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-rain-sounds',
     themeId: 'rain',
     seo: {
-      title: 'Focus Timer with Rain Sounds | LoveAppleTimer',
+      title: 'Focus Timer with Rain Sounds | Love Apple Timer',
       description:
         'Work with a free online focus timer, gentle rain sounds and a calming rainy-window background. Customize your focus and break sessions.',
       heading: 'Focus Timer with Rain Sounds',
@@ -73,7 +73,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-ocean-sounds',
     themeId: 'ocean',
     seo: {
-      title: 'Focus Timer with Ocean Sounds | LoveAppleTimer',
+      title: 'Focus Timer with Ocean Sounds | Love Apple Timer',
       description:
         'A free online focus timer with the sound of gentle waves and a view over a rugged, tree-lined coast. Set your own focus and break lengths.',
       heading: 'Focus Timer with Ocean Sounds',
@@ -102,7 +102,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-cafe-sounds',
     themeId: 'cafe',
     seo: {
-      title: 'Focus Timer with Cafe Sounds | LoveAppleTimer',
+      title: 'Focus Timer with Cafe Sounds | Love Apple Timer',
       description:
         'Work to the soft murmur of an Italian cafe with a free online focus timer, a cappuccino by the window and a sunny piazza outside.',
       heading: 'Focus Timer with Cafe Sounds',
@@ -131,7 +131,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'deep-work-timer',
     themeId: 'office',
     seo: {
-      title: 'Deep Work Timer | LoveAppleTimer',
+      title: 'Deep Work Timer | Love Apple Timer',
       description:
         'A free online timer for deep work: 50-minute focus sessions with 10-minute breaks, quiet office ambience and a calm city view. Adjust every interval.',
       heading: 'Deep Work Timer',
@@ -160,7 +160,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-forest-sounds',
     themeId: 'forest',
     seo: {
-      title: 'Focus Timer with Forest Sounds | LoveAppleTimer',
+      title: 'Focus Timer with Forest Sounds | Love Apple Timer',
       description:
         'Focus in a misty evergreen forest with a free online timer and the sound of a gentle stream and distant birds. Customize your sessions.',
       heading: 'Focus Timer with Forest Sounds',
@@ -189,7 +189,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'study-timer',
     themeId: 'library',
     seo: {
-      title: 'Study Timer with Library Sounds | LoveAppleTimer',
+      title: 'Study Timer with Library Sounds | Love Apple Timer',
       description:
         'A free online study timer with timed focus sessions and breaks, quiet library ambience and a grand reading room view. Adjust focus and break lengths to fit your studying.',
       heading: 'Study Timer with Library Sounds',
@@ -218,7 +218,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'minimalist-focus-timer',
     themeId: 'plain',
     seo: {
-      title: 'Minimalist Focus Timer | LoveAppleTimer',
+      title: 'Minimalist Focus Timer | Love Apple Timer',
       description:
         'A simple, distraction-free online focus timer: a solid color, a clear clock and nothing else. Pick your color, font and session lengths.',
       heading: 'Minimalist Focus Timer',
@@ -247,7 +247,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-piano-music',
     themeId: 'twilight-bar',
     seo: {
-      title: 'Focus Timer with Piano Music | LoveAppleTimer',
+      title: 'Focus Timer with Piano Music | Love Apple Timer',
       description:
         'A free online focus timer with calm piano music and an illustrated Parisian jazz café at dusk. Set your own focus and break lengths.',
       heading: 'Focus Timer with Piano Music',
@@ -276,7 +276,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-lofi-music',
     themeId: 'attic-study',
     seo: {
-      title: 'Focus Timer with Lo-fi Music | LoveAppleTimer',
+      title: 'Focus Timer with Lo-fi Music | Love Apple Timer',
       description:
         'A free online focus timer with lo-fi music and a cozy illustrated attic study at night. Customize your focus sessions and breaks.',
       heading: 'Focus Timer with Lo-fi Music',
@@ -305,7 +305,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-chillout-music',
     themeId: 'golden-hour',
     seo: {
-      title: 'Focus Timer with Chillout Music | LoveAppleTimer',
+      title: 'Focus Timer with Chillout Music | Love Apple Timer',
       description:
         'A free online focus timer with chillout music and an illustrated terrace above a sunset bay. Adjust every interval to your rhythm.',
       heading: 'Focus Timer with Chillout Music',
@@ -334,7 +334,7 @@ export const LANDING_PAGES: readonly TimerLandingPage[] = [
     slug: 'focus-timer-with-ambient-music',
     themeId: 'starlight-camping',
     seo: {
-      title: 'Focus Timer with Ambient Music | LoveAppleTimer',
+      title: 'Focus Timer with Ambient Music | Love Apple Timer',
       description:
         'A free online focus timer with ambient music and an illustrated lakeside camp under the Milky Way. Set your own sessions and breaks.',
       heading: 'Focus Timer with Ambient Music',

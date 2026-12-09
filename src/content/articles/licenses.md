@@ -1,5 +1,5 @@
 ---
-title: 'Licenses and Credits | LoveAppleTimer'
+title: 'Licenses and Credits | Love Apple Timer'
 description: 'The fonts, icons, music and images behind Love Apple Timer, with their licenses and credits.'
 heading: 'Licenses and credits'
 kind: legal

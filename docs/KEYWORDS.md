@@ -1,4 +1,4 @@
-# LoveAppleTimer — Keyword Research and URL Map
+# Love Apple Timer — Keyword Research and URL Map
 
 Version 2.0 (mapping update only) | Research date: 2026-12-02 | Status: preliminary research / validation backlog
 
