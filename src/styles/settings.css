@@ -15,7 +15,9 @@
   border: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: color-mix(in srgb, var(--panel-bg, #242424) 97%, transparent);
+  /* Solid: color-mix() here left the panel transparent on iOS before 16.2
+     (a declaration with var() can't fall back to an earlier one). */
+  background: var(--panel-bg, #242424);
   color: var(--panel-text);
 }
 

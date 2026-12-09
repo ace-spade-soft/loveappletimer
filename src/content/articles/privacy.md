@@ -6,7 +6,7 @@ kind: legal
 draft: false
 ---
 
-**Effective date:** December 8, 2026
+**Effective date:** December 9, 2026
 
 Love Apple Timer ("we", "us") is a free online focus timer at loveappletimer.com, operated by loveappletimer.com, based in Washington State, USA. This policy explains what information the site uses and why. The short version: there are no accounts and no cookies, and your settings stay in your own browser.
 
@@ -25,12 +25,16 @@ This information is created and stored on your device. It is not sent to us, and
 
 - **No accounts:** there is no sign-up, login or profile.
 - **No cookies:** the site does not set cookies.
-- **No analytics or tracking:** the site does not use analytics, advertising or tracking tools, and it does not load third-party scripts.
-- **No third-party resources by default:** fonts, images and sounds are served from our own website, so loading them does not tell another company that you visited. The one exception is music, which you can choose to play (see below).
+- **No advertising or tracking:** the site does not use advertising, and it does not track you across websites. It counts visits with one privacy-focused statistics service, described under "Visitor statistics" below.
+- **Few third-party resources:** fonts, images and sounds are served from our own website. The exceptions are the visitor statistics script and music, which you can choose to play (both described below).
 
 ## Technical data
 
 Like any website, the servers that deliver the site necessarily receive technical information such as your IP address and browser type in order to send you the pages. We do not use this information to identify or track you.
+
+## Visitor statistics
+
+To see how many people visit and how quickly the pages load, the site uses [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), provided by Cloudflare, Inc., which also delivers the site. A small script from Cloudflare loads with each page and reports the page address, the page you came from, your browser and device type, your country (which Cloudflare derives from your IP address) and how long the page took to load. It does not use cookies or local storage, and it does not build a profile of you. We see only totals, such as visits per page or per country, never individual visitors. Cloudflare's handling of this information is described in [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
 
 ## Music from Jamendo
 
@@ -46,7 +50,7 @@ You are in control of what is saved on your device. To remove it, clear this sit
 
 ## Your rights
 
-Depending on where you live, you may have rights over personal information, such as access, correction or deletion. Because the site does not collect personal information beyond the technical data needed to deliver it and any emails you send, most requests can be met by clearing your browser data or by contacting us.
+Depending on where you live, you may have rights over personal information, such as access, correction or deletion. Because the site does not collect personal information beyond the technical data needed to deliver it, the visitor statistics described above and any emails you send, most requests can be met by clearing your browser data or by contacting us.
 
 ## Children
 

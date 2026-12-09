@@ -70,7 +70,7 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 - [x] Review of `/privacy` and `/terms`: reviewed by the owner on 2026-12-08; every `[FOLLOW-UP …]` placeholder and review comment removed. A lawyer's review remains optional.
 - [x] Contact address `ace@spade-soft.com` (owner decision 2026-12-08, instead of a loveappletimer.com alias); operator name "loveappletimer.com", Washington State, accepted with the owner's review on 2026-12-08.
-- [ ] Confirm the analytics decision (currently "none").
+- [x] Analytics: Cloudflare Web Analytics (owner decision 2026-12-09; cookieless, injected by Cloudflare). Privacy page section "Visitor statistics" added, effective December 9, 2026; CSP allows its script and reporting endpoint.
 
 **Audio listening pass**
 
@@ -81,23 +81,24 @@ Owner decision 2026-12-04: there is no per-page draft state before launch. Every
 
 - [ ] Real devices: Android Chrome, iPhone Safari, desktop Safari/Chrome/Firefox; zoom, landscape, background-tab chimes, home-screen install.
 - [ ] Push to GitHub so CI runs (including WebKit); consider Git LFS for media first.
-- [ ] Deploy to Cloudflare Pages (owner decision 2026-12-08), set up www→apex and HTTPS redirects, verify headers and enforce the CSP, add HSTS, then Search Console and Bing Webmaster Tools with the sitemap.
+- [x] Deployed to Cloudflare Pages (owner decision 2026-12-08) at https://loveappletimer.com, built from GitHub `main`. Verified 2026-12-09: www → apex (Redirect Rule) and http → https (Always Use HTTPS), clean-URL redirects, real 404, audio byte ranges (206 from Cloudflare's cache on the real domain; the pages.dev address ignores ranges), CSP enforced, HSTS added.
+- [ ] Search Console and Bing Webmaster Tools with the sitemap.
 
 ## Implementation notes and deviations
 
 Minor defaults and deviations, recorded per AGENTS.md:
 
-- **Build format:** `build.format: 'file'` emits `/page.html` so Cloudflare Pages serves `/page` without trailing slashes, matching `trailingSlash: 'never'`. Verify redirect behavior on the first preview deployment.
+- **Build format:** `build.format: 'file'` emits `/page.html` so Cloudflare Pages serves `/page` without trailing slashes, matching `trailingSlash: 'never'`. Verified on the live site: `/page/` and `/page.html` redirect (308) to `/page`.
 - **Inline CSS disabled:** `inlineStylesheets: 'never'` keeps the CSP free of `'unsafe-inline'` styles. Revisit if the extra stylesheet request hurts LCP.
-- **CSP is report-only** in `public/_headers` until tested against real output. HSTS is deferred until HTTPS on the apex is verified.
-- **www → apex and http → https** must be configured at the Cloudflare zone level; `_redirects` cannot match hostnames.
+- **CSP enforced** in `public/_headers` since 2026-12-09, after a report-only check of every page and the main interactions on the live site. It allows Cloudflare Web Analytics (script and reporting endpoint). HSTS: one year with subdomains, no preload.
+- **www → apex and http → https** are configured at the Cloudflare zone level (`_redirects` cannot match hostnames): a proxied placeholder `AAAA www 100::`, the "Redirect from WWW to root" Redirect Rule, and Always Use HTTPS. http://www takes two hops.
 - **Indexing:** only `/404` is `noindex` ([src/config/indexing.ts](src/config/indexing.ts)); every other page is in the sitemap. The SEO test fails if robots metadata and the sitemap disagree.
 - **Article JSON-LD** is emitted only for published guides with real dates. Drafts get WebPage and BreadcrumbList only. The author is the publishing organization; no individual author is invented.
 - **Publisher:** Organization "Love Apple Timer" in JSON-LD; the legal pages name the operator as loveappletimer.com, Washington State, USA.
 - **Landing registry** ([src/config/landing-pages.ts](src/config/landing-pages.ts)) is empty: sound-specific routes need real audio and SEO validation first. `[slug].astro` generates nothing until entries are published.
 - **Icons:** Lucide SVG paths are copied inline (v1.86.0, ISC; license in `src/components/common/icons/`) instead of adding a dependency.
 - **Provisional assets:** the social cards are provisional (the green apple logo of 2026-12-05 replaced the provisional tomato mark); the background photos await provenance and rights review. See [docs/ASSET-LICENSES.md](docs/ASSET-LICENSES.md).
-- **Not yet configured:** CDN deployment and preview-deployment noindex headers (verify that Cloudflare Pages adds `X-Robots-Tag: noindex` on `*.pages.dev` previews).
+- **pages.dev copy:** https://loveappletimer.pages.dev serves the same build without a noindex header; every page's canonical URL points to loveappletimer.com.
 
 ### Milestones 2–3: themes, persistence, timer engine
 
@@ -161,7 +162,7 @@ Originally drafted with `noindex`; since 2026-12-04 all of these pages are publi
   - Governing law is the State of Washington.
   - The contact address is `ace@spade-soft.com` (set in `src/config/site.ts`; owner decision 2026-12-08, replacing the interim Gmail address).
   - The hosting provider is not named; a generic "Technical data" note says servers receive IP addresses to deliver pages.
-  - Analytics are stated as "none" and flagged for update if that changes.
+  - Analytics: originally "none"; since 2026-12-09 Cloudflare Web Analytics, described in the "Visitor statistics" section.
   - Effective date: December 8, 2026 (launch day; drafted with December 3). The trademark wording follows Cirillo's official sites.
   - The contact email was removed from the JSON-LD publisher node; it is optional there and mostly attracts scrapers. It still appears in the visible Contact links.
 - **Homepage** below-the-fold copy now covers how to start, the standard cycle and customization (CONTENT.md brief).
